@@ -18,6 +18,7 @@ jobs:
       - run: python -m surgiguard.benchmark --seeds 16
       - run: python -m surgiguard.render
       - run: python -m surgiguard.rcm_benchmark
+      - run: python -m surgiguard.rcm_compare
       - uses: actions/upload-artifact@v4
         with:
           name: surgiguard-simulation-results
