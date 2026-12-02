@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1
+- Execute paired planar planning validation in a locally reconstructed Python environment; publish measured aggregate evidence and limitations.
+
 ## 0.4.0
 - Experimental visibility-graph planning ablation; runtime verification pending.
 

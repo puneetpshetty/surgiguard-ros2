@@ -1,0 +1,6 @@
+scenario,baseline_completed,planned_completed,baseline_violations,planned_violations,episodes_per_mode
+soft_tissue,12,16,0,0,16
+orthopedic,15,16,0,0,16
+endoscopic,2,9,0,0,16
+multi_arm,16,16,0,0,16
+suturing,16,16,0,0,16
