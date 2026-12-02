@@ -1,0 +1,5 @@
+# v0.4.0 — Experimental planar planning
+
+Adds a finite visibility graph over inflated discs, with exact segment-to-disc clearance checks and Dijkstra shortest path. Replans every eight simulation steps using estimated centers and a heuristic velocity allowance. The existing adaptive filter and random draws are preserved; planning defaults off. Only single-tip obstacle scenarios use the planner; multi-arm is a negative control. No route yields a hold target, not a safety guarantee. The graph is not complete for arbitrary geometry; the velocity allowance is not a certified swept envelope.
+
+Run python -m surgiguard.planning_compare to generate 160 paired synthetic episodes, compressed telemetry, summary, plot and MP4. Metrics include completion, violations, clearance, path length, infeasibility and total episode wall time (not real-time latency). Original baseline remains unchanged. Python execution and CI evidence unavailable during this development cycle; no measured improvement or generated media is claimed. Six regression tests added, pending execution. Next: execute and inspect results, especially no-route cases, then evaluate held-out seeds and geometry.

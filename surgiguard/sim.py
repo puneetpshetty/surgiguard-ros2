@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import numpy as np
 from .control import barrier, project_velocity
 from .scenarios import SCENARIOS
+from .planner import route
 
 MODES=('raw','fixed','adaptive')
 @dataclass(frozen=True)
@@ -19,12 +20,14 @@ class Config:
     fault_end: float=2.05
 
 
-def run(name, mode, seed=0, cfg=Config()):
+def run(name, mode, seed=0, cfg=Config(), *, planning=False):
+    if planning and mode!='adaptive': raise ValueError('planning requires adaptive mode')
     if mode not in MODES: raise ValueError(mode)
     s=SCENARIOS[name]; rng=np.random.default_rng(seed)
     p=np.array(s.starts,dtype=float); goals=np.array(s.goals,dtype=float); n=len(p)
     phase=rng.uniform(0,2*np.pi,(n,2)); bias=rng.normal(0,.002,(len(s.obstacles),2))
     steps=int(round(cfg.seconds/cfg.dt)); noise=rng.normal(0,cfg.sigma,(steps,len(s.obstacles),2))
+    paths=[None]*n; indices=[1]*n
     rows=[]; last_centers=None; last_time=0.; filt=np.zeros_like(p); prev=np.zeros_like(p)
     for k in range(steps):
         t=k*cfg.dt
@@ -35,7 +38,21 @@ def run(name, mode, seed=0, cfg=Config()):
             # Deliberately imperfect registration, noise and gradually increasing drift.
             last_centers=centers+bias+noise[k]+np.array([.00065*t,0.]); last_time=t
         age=t-last_time
-        desired=np.clip(2.3*(goals-p),-cfg.vmax,cfg.vmax)
+        targets=goals.copy()
+        if planning and len(s.obstacles) and n==1:
+            if k%8==0 and age<=cfg.max_age:
+                margin=cfg.fixed_margin+3*cfg.sigma+.00065*t+age*.025
+                # Conservative short-horizon motion envelope using known model velocity.
+                radii=[o.radius+cfg.tip_radius+margin+.2*np.linalg.norm(v) for o,v in zip(s.obstacles,vel)]
+                paths[0]=route(p[0],goals[0],last_centers,radii)
+                indices[0]=1
+            path=paths[0]
+            if path is None: targets[0]=p[0]
+            else:
+                while indices[0]<len(path)-1 and np.linalg.norm(p[0]-path[indices[0]])<.004:
+                    indices[0]+=1
+                targets[0]=path[indices[0]]
+        desired=np.clip(2.3*(targets-p),-cfg.vmax,cfg.vmax)
         desired+=.006*np.sin(2*np.pi*8*t+phase)
         desired=np.clip(desired,-cfg.vmax,cfg.vmax)
         filt=.52*filt+.48*desired
