@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.0
+- Independent continuous interval tip clearance audit with conservative curvature bound; execution pending.
+
 ## 0.4.1
 - Execute paired planar planning validation in a locally reconstructed Python environment; publish measured aggregate evidence and limitations.
 
