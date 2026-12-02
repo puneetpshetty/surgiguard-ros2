@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0
+- Add articulated gimbal/slider geometry, torque-driven lumped dynamics and model-compensation ablation.
+- Execute 4,000 integration steps and seven targeted tests; generate articulated render, video and measured summary.
+- Add original MJCF model and separate native MuJoCo CI gate; native engine execution pending.
+
 ## 0.7.0
 - Add fixed-pivot dual-RCM shaft motion supervisor with nonlinear joint interpolation clearance bound.
 - Execute 48 paired synthetic trials, 7680 telemetry rows and 8 targeted tests in reconstructed local environment.

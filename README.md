@@ -1,6 +1,8 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.1.0 — executable planar research foundation, not a medical device.**
+**Release 0.8.0 — articulated robot research surrogate, not a medical device.**
+
+Latest milestone: an original 3-DOF gimbal/slider model, executed torque-driven tracking experiments and reproducible articulated video. See [robot model report](docs/ROBOT_MODEL_REPORT.md). Native MuJoCo and ROS 2 execution remain separate verification gates; the MJCF is not a commercial robot model.
 
 Research question: can uncertainty-aware shared control reduce geometric boundary violations without unacceptable losses in task completion, across different robotic surgical task analogues?
 
@@ -17,6 +19,7 @@ pip install -e '.[test,visual]'
 python -m pytest -q
 python -m surgiguard.benchmark --seeds 16
 python -m surgiguard.render
+python -m surgiguard.robot_benchmark
 cmake -S cpp -B build/cpp
 cmake --build build/cpp
 ctest --test-dir build/cpp --output-on-failure

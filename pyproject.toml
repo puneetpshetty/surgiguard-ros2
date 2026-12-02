@@ -3,12 +3,13 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "surgiguard-research"
-version = "0.7.0"
+version = "0.8.0"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24,<3"]
 [project.optional-dependencies]
 visual = ["matplotlib>=3.7", "pillow>=10"]
 test = ["pytest>=7"]
+physics = ["mujoco==3.3.7"]
 [tool.setuptools.packages.find]
 include = ["surgiguard*"]
 [tool.pytest.ini_options]

@@ -1,0 +1,40 @@
+<mujoco model="SurgiGuard original gimbal RCM surrogate">
+  <compiler angle="radian"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <default>
+    <joint limited="true" damping="0.008"/>
+    <geom rgba="0.3 0.5 0.65 1" contype="0" conaffinity="0"/>
+  </default>
+  <worldbody>
+    <light pos="0 -0.3 0.4" dir="0 0.5 -1"/>
+    <geom name="base" type="cylinder" pos="0 0 -0.055" size="0.055 0.012" rgba="0.16 0.22 0.28 1"/>
+    <geom type="box" pos="-0.052 0 -0.025" size="0.006 0.01 0.025"/>
+    <geom type="box" pos="0.052 0 -0.025" size="0.006 0.01 0.025"/>
+    <site name="trocar" pos="0 0 0" size="0.004" rgba="1 0.5 0 1"/>
+    <body name="yaw_frame">
+      <joint name="yaw" type="hinge" axis="0 1 0" range="-1 1" armature="0.003"/>
+      <geom type="box" pos="0 -0.035 0" size="0.04 0.004 0.004" mass="0.025"/>
+      <geom type="box" pos="0 0.035 0" size="0.04 0.004 0.004" mass="0.025"/>
+      <geom type="box" pos="-0.036 0 0" size="0.004 0.035 0.004" mass="0.025"/>
+      <geom type="box" pos="0.036 0 0" size="0.004 0.035 0.004" mass="0.025"/>
+      <body name="pitch_frame">
+        <joint name="pitch" type="hinge" axis="-1 0 0" range="-0.7 0.7" armature="0.002"/>
+        <geom type="box" pos="0 0 -0.02" size="0.02 0.004 0.004" mass="0.025" rgba="0.8 0.65 0.25 1"/>
+        <geom type="box" pos="0 0 0.02" size="0.02 0.004 0.004" mass="0.025" rgba="0.8 0.65 0.25 1"/>
+        <geom type="box" pos="-0.016 0 0" size="0.004 0.004 0.02" mass="0.025" rgba="0.8 0.65 0.25 1"/>
+        <geom type="box" pos="0.016 0 0" size="0.004 0.004 0.02" mass="0.025" rgba="0.8 0.65 0.25 1"/>
+        <body name="slider">
+          <joint name="insertion" type="slide" axis="0 0 1" range="0.04 0.16" damping="0.25"/>
+          <geom name="shaft" type="capsule" fromto="0 0 -0.20 0 0 0" size="0.002" mass="0.04" rgba="0.7 0.75 0.8 1"/>
+          <geom type="sphere" pos="0 0 0" size="0.004" mass="0.08" rgba="0.15 0.6 0.7 1"/>
+          <site name="tip" pos="0 0 0" size="0.002"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor joint="yaw" ctrlrange="-0.12 0.12" ctrllimited="true"/>
+    <motor joint="pitch" ctrlrange="-0.12 0.12" ctrllimited="true"/>
+    <motor joint="insertion" ctrlrange="-3 3" ctrllimited="true"/>
+  </actuator>
+</mujoco>

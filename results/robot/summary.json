@@ -1,0 +1,27 @@
+{
+  "source": "original synthetic lumped rigid-body gimbal surrogate",
+  "dt_s": 0.002,
+  "duration_s": 4,
+  "groups": {
+    "pd": {
+      "samples": 2000,
+      "tip_rmse_mm": 23.504065281694555,
+      "peak_error_mm": 24.502222900526288,
+      "saturated_steps": 0,
+      "insertion_range_mm": [
+        66.26209036161615,
+        104.9822896500883
+      ]
+    },
+    "compensated": {
+      "samples": 2000,
+      "tip_rmse_mm": 0.19121883728928163,
+      "peak_error_mm": 1.2653116760102587,
+      "saturated_steps": 0,
+      "insertion_range_mm": [
+        89.99969662335917,
+        120.00014257656446
+      ]
+    }
+  }
+}

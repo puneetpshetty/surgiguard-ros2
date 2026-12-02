@@ -23,6 +23,7 @@ jobs:
       - run: python -m surgiguard.swept
       - run: python -m surgiguard.shaft_benchmark
       - run: python -m surgiguard.dual_benchmark
+      - run: python -m surgiguard.robot_benchmark
       - uses: actions/upload-artifact@v4
         with:
           name: surgiguard-simulation-results
@@ -32,3 +33,15 @@ jobs:
             dashboard/data.json
           if-no-files-found: error
           retention-days: 30
+
+  physics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install '.[test,physics]'
+      - run: python -c 'import mujoco; print(mujoco.__version__)'
+      - run: python -m pytest -q tests/test_mujoco_gimbal.py
