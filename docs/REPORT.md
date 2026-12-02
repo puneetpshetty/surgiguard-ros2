@@ -1,0 +1,30 @@
+# Experimental report — Release 0.1.0
+
+## Abstract
+
+A planar synthetic benchmark compares unassisted goal-seeking motion, fixed-margin constraint filtering, and uncertainty-augmented filtering with smoothing, moving geometry compensation and stale-data hold. Across 240 paired episodes (five task analogues, 16 seeds, three modes), the adaptive mode yielded no observed discrete-time geometric intersections, versus 34/80 fixed-margin and 80/80 unassisted episodes. Adaptive completion fell to 61/80 versus 78/80 for fixed margin. This establishes a reproducible toy-model trade-off, not clinical efficacy or safety assurance.
+
+## Methods
+
+Each 6 s trial uses 25 ms steps (40 Hz), an ideal single-integrator planar tip model, a 2 mm tip radius, componentwise 35 mm/s command limits, proportional goal-seeking and an 8 Hz synthetic perturbation. The same seed generates identical obstacle measurement biases, noise and perturbation phases across conditions. Obstacles are circles with optional sinusoidal motion. A synthetic tracking stream drops out from 1.60 to 2.05 s; the adaptive mode holds after 100 ms data age. No physically modeled forces, robot dynamics or tissue mechanics are present. The multi-arm case includes two tips and symmetric constraints, not link-level collision. Obstacles use idealized velocities in adaptive mode; this is privileged model knowledge, not a validated estimator. A six-millimeter endpoint tolerance defines completion; a trial can complete despite prior violations. A violation is negative ground-truth geometric clearance at a sampled step. Between-step collisions are not evaluated. Multiple arms may contribute to per-step counts. Episodes, not samples, are the unit of comparison.
+
+## Results
+
+| Scenario | Violating episodes raw/fixed/adaptive (of 16) | Completed raw/fixed/adaptive (of 16) |
+|---|---|---|
+| Soft tissue | 16 / 8 / 0 | 16 / 16 / 12 |
+| Orthopedic | 16 / 11 / 0 | 16 / 16 / 15 |
+| Endoscopic | 16 / 11 / 0 | 16 / 14 / 2 |
+| Multi-instrument | 16 / 0 / 0 | 16 / 16 / 16 |
+| Needle path | 16 / 4 / 0 | 16 / 16 / 16 |
+| Total | 80 / 34 / 0 | 80 / 78 / 61 |
+
+Adaptive sacrifices 17 completed trials relative to fixed margins. The narrow-passage analogue is the principal failure, illustrating local-filter deadlock and overconservative constraints. The adaptive condition recorded 13 infeasible arm-steps; the fixed condition recorded 2. Zero command on infeasibility is an explicit simulation fallback only. A moving obstacle may strike a stationary tip. The raw baseline was designed to encounter geometry; the observed rates cannot be extrapolated to clinical procedures. The 0/80 result is limited to the particular seeds and scenario set. Repeated modes are paired; no inferential statistics are asserted. A Wilson interval for an independent binomial sample of 80 with zero events would have an upper 95% bound around 4.6%, but independence/representativeness are not established across these five designed geometries.
+
+## Discussion and next experiment
+
+The adaptive method combines several changes; attribution to any one component is not established. A factorial ablation should separate fixed margin, dynamic margin, velocity compensation, stale hold and smoothing. Use held-out scenario geometry and seeds, matched velocity limits, swept sensor noise and bias, and continuous or higher-resolution collision evaluation. Compare with waypoint/trajectory planning to escape local minima. Include detection delay and false intervention metrics for explicit faults. Track task completion, minimum clearance, path length, latency and solver infeasibility as co-primary outcomes. Add calibrated uncertainty estimates and robust handling of infeasible constraints before claiming formal safety. Use full robot geometry and physics with open dVRK/AMBF models, then evaluate on permitted dry-lab data. Commercial interfaces and patient outcome validation are outside current scope.
+
+## Reproduction and verification
+
+Run python -m surgiguard.benchmark --seeds 16 and python -m surgiguard.render. The generated run manifest, per-step telemetry, episode-level metrics and aggregate summary are in results/. Original release: Python 28 tests passed; C++ analytic cases and 1,000 seeded randomized feasibility checks passed. C++ tests check feasibility, not numerical equivalence across all Python conditions. ROS 2 and Docker runtime were unavailable in the original execution environment; their artifacts are source/configuration only. All media is generated from this simulator, not operating-room recordings. GitHub CI status is separate from the original local verification.
