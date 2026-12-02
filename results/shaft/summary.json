@@ -1,0 +1,43 @@
+{
+  "source": "synthetic analytic perpendicular capsule fixtures",
+  "seeds": 32,
+  "episodes": 128,
+  "radius_m": 0.002,
+  "subdivisions": 32,
+  "uncertainty_m": 0.001,
+  "negative_counts": {
+    "sweep_crossing": {
+      "tip_endpoint": 0,
+      "shaft_endpoint": 0,
+      "sampled_min": 32,
+      "lower": 32,
+      "robust_lower": 32,
+      "exact": 32
+    },
+    "shaft_overlap": {
+      "tip_endpoint": 0,
+      "shaft_endpoint": 32,
+      "sampled_min": 32,
+      "lower": 32,
+      "robust_lower": 32,
+      "exact": 32
+    },
+    "near_miss": {
+      "tip_endpoint": 0,
+      "shaft_endpoint": 0,
+      "sampled_min": 0,
+      "lower": 0,
+      "robust_lower": 17,
+      "exact": 0
+    },
+    "clear": {
+      "tip_endpoint": 0,
+      "shaft_endpoint": 0,
+      "sampled_min": 0,
+      "lower": 0,
+      "robust_lower": 0,
+      "exact": 0
+    }
+  },
+  "max_lower_bound_excess_m": 4.336808689942018e-19
+}

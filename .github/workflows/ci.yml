@@ -21,6 +21,7 @@ jobs:
       - run: python -m surgiguard.rcm_compare
       - run: python -m surgiguard.planning_compare
       - run: python -m surgiguard.swept
+      - run: python -m surgiguard.shaft_benchmark
       - uses: actions/upload-artifact@v4
         with:
           name: surgiguard-simulation-results
