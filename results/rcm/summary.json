@@ -1,0 +1,20 @@
+{
+  "circle": {
+    "samples": 1200,
+    "steady_rmse_mm": 6.371685345488811,
+    "steady_p95_mm": 6.37962633930064,
+    "max_rcm_residual_mm": 6.942281208919284e-15
+  },
+  "insertion": {
+    "samples": 1200,
+    "steady_rmse_mm": 6.254882854079826,
+    "steady_p95_mm": 8.797634590080765,
+    "max_rcm_residual_mm": 3.903127820947816e-15
+  },
+  "sweep": {
+    "samples": 1200,
+    "steady_rmse_mm": 9.395769079348566,
+    "steady_p95_mm": 13.304688477621792,
+    "max_rcm_residual_mm": 7.949501638480627e-15
+  }
+}

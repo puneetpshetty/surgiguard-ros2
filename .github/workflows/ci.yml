@@ -17,6 +17,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python -m surgiguard.benchmark --seeds 16
       - run: python -m surgiguard.render
+      - run: python -m surgiguard.rcm_benchmark
       - uses: actions/upload-artifact@v4
         with:
           name: surgiguard-simulation-results
