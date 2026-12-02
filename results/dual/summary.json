@@ -1,0 +1,74 @@
+{
+  "source": "synthetic dual fixed-pivot RCM kinematics",
+  "episodes": 48,
+  "samples": 7680,
+  "seeds": 8,
+  "groups": [
+    {
+      "kind": "crossing",
+      "mode": "baseline",
+      "n": 8,
+      "contacts": 8,
+      "worst_dense_mm": -3.9998866555575763,
+      "worst_lower_mm": -5.139905454941154,
+      "mean_rmse_mm": 0.16026230447565165,
+      "mean_intervention": 0,
+      "unresolved": 0
+    },
+    {
+      "kind": "crossing",
+      "mode": "supervised",
+      "n": 8,
+      "contacts": 0,
+      "worst_dense_mm": 2.0067784927455334,
+      "worst_lower_mm": 2.000792406598285,
+      "mean_rmse_mm": 13.546989294467277,
+      "mean_intervention": 0.4671875,
+      "unresolved": 0
+    },
+    {
+      "kind": "offset",
+      "mode": "baseline",
+      "n": 8,
+      "contacts": 0,
+      "worst_dense_mm": 6.846175072957402,
+      "worst_lower_mm": 6.713342829116969,
+      "mean_rmse_mm": 0.16049695710355963,
+      "mean_intervention": 0,
+      "unresolved": 0
+    },
+    {
+      "kind": "offset",
+      "mode": "supervised",
+      "n": 8,
+      "contacts": 0,
+      "worst_dense_mm": 6.846175072957402,
+      "worst_lower_mm": 6.713342829116969,
+      "mean_rmse_mm": 0.16049695710355963,
+      "mean_intervention": 0,
+      "unresolved": 0
+    },
+    {
+      "kind": "parallel",
+      "mode": "baseline",
+      "n": 8,
+      "contacts": 0,
+      "worst_dense_mm": 24.013222359871502,
+      "worst_lower_mm": 24.0131688317706,
+      "mean_rmse_mm": 0.037189358763697763,
+      "mean_intervention": 0,
+      "unresolved": 0
+    },
+    {
+      "kind": "parallel",
+      "mode": "supervised",
+      "n": 8,
+      "contacts": 0,
+      "worst_dense_mm": 24.013222359871502,
+      "worst_lower_mm": 24.0131688317706,
+      "mean_rmse_mm": 0.037189358763697763,
+      "mean_intervention": 0,
+      "unresolved": 0
+    }
+  ]
+}

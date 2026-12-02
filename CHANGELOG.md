@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0
+- Add fixed-pivot dual-RCM shaft motion supervisor with nonlinear joint interpolation clearance bound.
+- Execute 48 paired synthetic trials, 7680 telemetry rows and 8 targeted tests in reconstructed local environment.
+- Generate comparison video and plot; document substantial crossing tracking tradeoff.
+
 ## 0.6.0
 - Add independent 3D capsule clearance and interval audit with supplied uncertainty bound.
 - Execute 128 analytic synthetic fixture trials and 13 targeted tests; generate CSV, JSON, plot and MP4.
