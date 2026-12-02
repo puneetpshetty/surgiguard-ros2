@@ -1,0 +1,14 @@
+name: Simulation verification
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install '.[test]'
+      - run: python -m pytest -q
+      - run: cmake -S cpp -B /tmp/sg-build && cmake --build /tmp/sg-build && ctest --test-dir /tmp/sg-build --output-on-failure
+      - run: python -m surgiguard.benchmark --seeds 2 --out /tmp/sg-results
