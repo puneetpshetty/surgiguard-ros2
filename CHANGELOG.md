@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.0
+- Correct missing native actuator application in a new paired active/passive experiment; preserve and relabel historical passive baseline.
+- Configure 168 trials, including coupled excitation, strict sampling, sustained settling and applied-force telemetry; five local tests passed, one native test skipped.
+- Add versioned comparison plot and MP4 generation to CI; native measurements and video pending.
+
 ## 0.14.0
 - Add independent all-axis displacement and sustained terminal settling audit of native braking traces, with regression fixtures and cross-axis plot. Execution pending CI.
 

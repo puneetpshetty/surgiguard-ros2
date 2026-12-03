@@ -1,3 +1,5 @@
 # Independent braking trace audit
 
+**Integrity note (v0.15.0):** The legacy calibration omitted assignment to data.ctrl; these trajectories reflect zero actuator command, not active braking. Historical saturation refers to proposed commands. See [corrected experiment](ACTIVE_BRAKING_REPORT.md). Do not calibrate an active stopping envelope from these traces.
+
 Preserves the 72-trial native braking baseline. The audit measures maximum sampled displacement on all three axes, including initially unexcited axes, and requires all velocities to remain below existing thresholds for a terminal 100 ms interval after reaction delay. It reports unsettled trials and cross-axis extrema separately in radians and meters. Run python -m surgiguard.brake_calibration then python -m surgiguard.brake_audit. Outputs audit.json and cross_axis_audit.png alongside existing native trajectory videos. This is a sampled retrospective audit, not a continuous-time guarantee or a coupled excitation experiment. Native CI and new tests pending; no measured results claimed.
