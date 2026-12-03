@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.13.0
+- Add native braking characterization across 72 initial-state and delay fixtures; preserve previous baselines. Execution pending CI.
+
 ## 0.12.0
 - Verify v0.11 native feedback results from CI logs.
 - Add conditional stopping envelope, braking ablation and intervention telemetry; new execution pending.
