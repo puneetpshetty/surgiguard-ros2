@@ -1,8 +1,8 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.9.0 — articulated robot and native-contact experiment, not a medical device.**
+**Release 0.10.0 — dual articulated native-contact fixture, not a medical device.**
 
-Latest milestone: an isolated MuJoCo tip-contact experiment with force telemetry and a paired axial reference guard. See [contact report](docs/CONTACT_REPORT.md). The original 3-DOF gimbal model and native MuJoCo tests passed v0.8.0 [CI](https://github.com/puneetpshetty/surgiguard-ros2/actions/runs/46931292401); new contact physics execution remains pending verification. ROS 2 runtime and commercial robot geometry are not established.
+Latest milestone: an isolated MuJoCo tip-contact experiment with force telemetry and a paired axial reference guard. See [contact report](docs/CONTACT_REPORT.md). The original 3-DOF gimbal model and native MuJoCo tests passed v0.8.0 [CI](https://github.com/puneetpshetty/surgiguard-ros2/actions/runs/46931292401); v0.9.0 contact physics CI passed. The new [dual fixture](docs/NATIVE_DUAL_REPORT.md) is pending native verification. ROS 2 runtime and commercial robot geometry are not established.
 
 Research question: can uncertainty-aware shared control reduce geometric boundary violations without unacceptable losses in task completion, across different robotic surgical task analogues?
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0
+- Verify v0.9 native contact CI and artifact availability.
+- Add dual articulated native model, inter-arm shaft/tip contact and staggered-reference ablation; new execution pending CI.
+
 ## 0.9.0
 - Verify previous native MuJoCo and full regression CI success (run 46931292401).
 - Add isolated tip-sphere contact scenario, axial reference guard, native force telemetry and paired benchmark/video generation.
