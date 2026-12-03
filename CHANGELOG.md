@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.14.0
+- Add independent all-axis displacement and sustained terminal settling audit of native braking traces, with regression fixtures and cross-axis plot. Execution pending CI.
+
 ## 0.13.0
 - Add native braking characterization across 72 initial-state and delay fixtures; preserve previous baselines. Execution pending CI.
 

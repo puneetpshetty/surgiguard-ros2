@@ -51,6 +51,7 @@ jobs:
       - run: python -m surgiguard.feedback_benchmark
       - run: python -m surgiguard.stopping_benchmark
       - run: python -m surgiguard.brake_calibration
+      - run: python -m surgiguard.brake_audit
       - uses: actions/upload-artifact@v4
         with:
           name: surgiguard-native-contact-results
