@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0
+- Verify v0.11 native feedback results from CI logs.
+- Add conditional stopping envelope, braking ablation and intervention telemetry; new execution pending.
+
 ## 0.11.0
 - Verify v0.10 native dual physics CI and artifact publication.
 - Add feedback reference governor and paired native ablation; execution pending CI.

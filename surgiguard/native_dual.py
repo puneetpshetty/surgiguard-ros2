@@ -29,9 +29,9 @@ def build_xml(source, gap=.06):
             m=copy.deepcopy(motor);m.set("joint",prefix+m.get("joint"));actuator.append(m)
     return ET.tostring(root,encoding="unicode")
 
-def run(source, mode, gap=.06):
+def run(source, mode, gap=.06, *, audit=False):
     import mujoco as mj
-    if mode not in ("baseline","staggered","feedback"): raise ValueError(mode)
+    if mode not in ("baseline","staggered","feedback","braking"): raise ValueError(mode)
     model=mj.MjModel.from_xml_string(build_xml(source,gap))
     data=mj.MjData(model)
     data.qpos[:]=[0,0,.105,0,0,.105]
@@ -46,9 +46,17 @@ def run(source, mode, gap=.06):
         target=requested.copy()
         if mode=="staggered": target[3]=-.55*phase(t-2)
         mj.mj_forward(model,data)
-        if mode=="feedback":
+        status="nominal"
+        lower=0.
+        if audit or mode=="braking":
+            from .stopping import envelope
+            lower=envelope(data.qpos,data.qvel,gap)
+        if mode in ("feedback","braking"):
             from .feedback_dual import govern
-            target,_=govern(data.qpos,data.qvel,requested,gap)
+            target,status=govern(data.qpos,data.qvel,requested,gap)
+        if mode=="braking" and lower<.006:
+            target=data.qpos.copy()
+            status="brake"
         u=data.qfrc_bias-data.qfrc_passive+np.tile([1.5,1.5,65],2)*(target-data.qpos)-np.tile([.15,.15,7],2)*data.qvel
         data.ctrl[:]=np.clip(u,model.actuator_ctrlrange[:,0],model.actuator_ctrlrange[:,1])
         mj.mj_step(model,data);mj.mj_forward(model,data)
@@ -63,7 +71,10 @@ def run(source, mode, gap=.06):
         force=0.
         for i in range(data.ncon):
             wrench=np.zeros(6);mj.mj_contactForce(model,data,i,wrench);force+=max(0.,wrench[0])
-        rows.append([data.time,gap_m,force,np.linalg.norm(data.qpos[[0,3]]-requested[[0,3]]),*tips.ravel()])
+        row=[data.time,gap_m,force,np.linalg.norm(data.qpos[[0,3]]-requested[[0,3]]),*tips.ravel()]
+        if audit:
+            row.extend([lower if np.isfinite(lower) else -1.,int(not np.isfinite(lower)),{"nominal":0,"pass":1,"asymmetric":2,"symmetric":3,"unresolved":4,"brake":5}[status]])
+        rows.append(row)
     result=np.asarray(rows)
     if not np.all(np.isfinite(result)): raise RuntimeError("nonfinite telemetry")
     return result
