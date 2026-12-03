@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0
+- Verify previous native MuJoCo and full regression CI success (run 46931292401).
+- Add isolated tip-sphere contact scenario, axial reference guard, native force telemetry and paired benchmark/video generation.
+- Eight local tests passed, one native test skipped; new contact physics metrics pending CI.
+
 ## 0.8.0
 - Add articulated gimbal/slider geometry, torque-driven lumped dynamics and model-compensation ablation.
 - Execute 4,000 integration steps and seven targeted tests; generate articulated render, video and measured summary.
