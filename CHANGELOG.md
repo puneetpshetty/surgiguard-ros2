@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0
+- Verify v0.10 native dual physics CI and artifact publication.
+- Add feedback reference governor and paired native ablation; execution pending CI.
+
 ## 0.10.0
 - Verify v0.9 native contact CI and artifact availability.
 - Add dual articulated native model, inter-arm shaft/tip contact and staggered-reference ablation; new execution pending CI.

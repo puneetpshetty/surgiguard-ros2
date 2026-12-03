@@ -31,7 +31,7 @@ def build_xml(source, gap=.06):
 
 def run(source, mode, gap=.06):
     import mujoco as mj
-    if mode not in ("baseline","staggered"): raise ValueError(mode)
+    if mode not in ("baseline","staggered","feedback"): raise ValueError(mode)
     model=mj.MjModel.from_xml_string(build_xml(source,gap))
     data=mj.MjData(model)
     data.qpos[:]=[0,0,.105,0,0,.105]
@@ -46,6 +46,9 @@ def run(source, mode, gap=.06):
         target=requested.copy()
         if mode=="staggered": target[3]=-.55*phase(t-2)
         mj.mj_forward(model,data)
+        if mode=="feedback":
+            from .feedback_dual import govern
+            target,_=govern(data.qpos,data.qvel,requested,gap)
         u=data.qfrc_bias-data.qfrc_passive+np.tile([1.5,1.5,65],2)*(target-data.qpos)-np.tile([.15,.15,7],2)*data.qvel
         data.ctrl[:]=np.clip(u,model.actuator_ctrlrange[:,0],model.actuator_ctrlrange[:,1])
         mj.mj_step(model,data);mj.mj_forward(model,data)
