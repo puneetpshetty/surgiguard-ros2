@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.37.2
+- Supply explicit synthetic acceleration limits for all 16 MoveIt axes and declare PyYAML test dependency. Runtime pending.
+
 ## 0.37.1
 - Repair malformed MoveIt CI YAML and add structural regression; runtime pending.
 

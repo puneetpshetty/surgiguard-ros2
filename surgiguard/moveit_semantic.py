@@ -19,3 +19,21 @@ def srdf(urdf):
         for a,b in itertools.combinations(links,2):
             ET.SubElement(root,"disable_collisions",link1=a,link2=b,reason="SyntheticNativeMask")
     return ET.tostring(root,encoding="unicode")
+
+def planning_limits(urdf):
+    """Explicit synthetic planning limits, not measured hardware ratings."""
+    import math
+    model=ET.fromstring(urdf)
+    joints={j.attrib["name"]:j for j in model.findall("joint") if j.attrib["type"]!="fixed"}
+    if set(joints)!=set(NAMES):
+        raise ValueError("unexpected planning joint set")
+    limits={}
+    for name in NAMES:
+        j=joints[name]
+        velocity=float(j.find("limit").attrib["velocity"])
+        if not math.isfinite(velocity) or velocity<=0:
+            raise ValueError("invalid velocity limit")
+        slide=j.attrib["type"]=="prismatic"
+        limits[name]={"has_velocity_limits":True,"max_velocity":min(velocity,.04 if slide else 1.0),
+                      "has_acceleration_limits":True,"max_acceleration":.08 if slide else 2.0}
+    return {"joint_limits":limits}

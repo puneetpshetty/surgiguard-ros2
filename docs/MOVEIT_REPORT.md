@@ -9,3 +9,7 @@ Recovered original failed run 47606904598 artifact 15969885515: launch.log repor
 
 ## v0.37.1 workflow repair
 Run 47616174875 failed before job creation (zero jobs, zero artifacts); general regression run 47616175933 succeeded. Inspection found an accidentally inserted path-filter list item inside the steps block, breaking YAML structure and detaching the colcon build command. Move the filter to push.paths, restore the build command to the activated shell block, and add a YAML parser regression checking job step mappings and build context. Runtime evidence remains pending; no new MP4 exists yet. Next inspect actual MoveIt service and trajectory execution results.
+
+
+## v0.37.2 time parameterization repair
+Run 47620863766 reached MoveGroup initialization and OMPL planning; start and negative collision checks passed before planning request. AddTimeOptimalParameterization failed because a_yaw lacked acceleration limits. Supply robot_description_planning.joint_limits for all 16 axes, using URDF velocity bounds and synthetic acceleration limits 0.08 m/s² insertion and 2 rad/s² angular. These are research parameters, not hardware ratings. General run 47620863772 failed with missing yaml (203 passed, 54 skipped, 1 failed); declare PyYAML in test extras. New runtime and video pending. Next verify time parameterization and explicit action execution, then native controller integration.
