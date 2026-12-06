@@ -1,6 +1,8 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.23.0 — vectorized and pruned collision forecast, not a medical device.**
+**Release 0.24.0 — deadline-aware collision governor, not a medical device.**
+
+New [deadline-aware governor](docs/DEADLINE_DUAL_REPORT.md) adds cooperative interruption and a separately evaluated retreat fallback; native validation pending.
 
 New [optimized collision forecast](docs/OPTIMIZED_DUAL_REPORT.md) vectorizes primitive geometry and prunes provably noncompetitive candidate rollouts; performance and equivalence pending native CI.
 

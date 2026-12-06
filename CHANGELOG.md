@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.24.0
+- Add soft deadline, integration step budget, completed-forecast-only candidate selection, explicit retreat fallback and paired timing/clearance tests and render. Native results pending.
+- Verify v0.23 optimization: 4 tests passed, p95 196.84 to 41.61 ms offset and 196.45 to 37.16 ms crossing, identical reference/state traces.
+
 ## 0.23.0
 - Cache and vectorize full-link geometry, add incumbent-based exact pruning, paired runtime/work/equivalence telemetry and native video, four tests; native results pending.
 - Verify v0.22 native results: 3 tests passed, offset obstacle contact samples 333 vs 0, with insertion and deadline tradeoffs.
