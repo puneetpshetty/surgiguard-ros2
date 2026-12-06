@@ -7,7 +7,7 @@ from surgiguard.modular_twin import setup
 from PIL import Image,ImageDraw,ImageFont
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--trace",type=Path,required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--model",type=Path,required=True)
+    p=argparse.ArgumentParser();p.add_argument("--trace",type=Path,required=True);p.add_argument("--out",type=Path,required=True);p.add_argument("--model",type=Path,required=True);p.add_argument("--label",default="SurgiGuard v0.32 | recorded ROS 2 JointState replay")
     a=p.parse_args();rows=np.loadtxt(a.trace,delimiter=",",skiprows=1,ndmin=2)
     if rows.shape[1]!=17 or len(rows)<2 or not np.isfinite(rows).all() or np.any(np.diff(rows[:,0])<=0):raise ValueError("invalid ROS trace")
     mj,m=setup(a.model);d=mj.MjData(m);d.mocap_pos[:]=[[0.,.3,.15],[0.,-.3,.15]]
@@ -21,7 +21,7 @@ def main():
             mj.mj_forward(m,d);renderer.update_scene(d,camera=cam)
             im=Image.fromarray(renderer.render());draw=ImageDraw.Draw(im)
             draw.rectangle((0,0,800,65),fill=(17,24,39));font=ImageFont.load_default(size=18)
-            draw.text((12,8),"SurgiGuard v0.32 | recorded ROS 2 JointState replay",font=font,fill="white")
+            draw.text((12,8),a.label,font=font,fill="white")
             draw.text((12,34),f"Sim clock {t:.2f} s | axial roll {d.qpos[3]:+.3f}, {d.qpos[11]:+.3f} rad",font=font,fill="white")
             proc.stdin.write(im.tobytes())
     finally:

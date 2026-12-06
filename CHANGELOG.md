@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.33.0
+- Implement limited position-only FollowJointTrajectory action, simulation-time interpolation, validation, feedback and cancellation, seven contract regression cases and native ROS action smoke/video. Runtime CI pending. Record v0.32 actual graph evidence.
+
 ## 0.32.0
 - Add ROS 2 Jazzy installable simulation package, generated URDF, named joint commands, simulation clock, TF graph integration test and recorded telemetry video; runtime CI pending. Record verified v0.31 native parity and motion results.
 

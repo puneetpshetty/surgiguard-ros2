@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="3">
   <name>surgiguard_sim</name>
-  <version>0.32.0</version>
+  <version>0.33.0</version>
   <description>Original 16-axis synthetic MuJoCo twin and ROS 2 simulation bridge.</description>
   <maintainer email="maintainer@example.invalid">SurgiGuard research maintainers</maintainer>
   <license>See repository</license>
@@ -10,6 +10,9 @@
   <exec_depend>rclpy</exec_depend>
   <exec_depend>builtin_interfaces</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>control_msgs</exec_depend>
+  <exec_depend>trajectory_msgs</exec_depend>
+  <exec_depend>action_msgs</exec_depend>
   <exec_depend>rosgraph_msgs</exec_depend>
   <exec_depend>robot_state_publisher</exec_depend>
   <exec_depend>launch</exec_depend>
