@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.42.1
+- Validate passive mount layout separately from strict 16-axis robot loader; retain original failed CI evidence.
+
 ## 0.42.0
 - Add passive spring-mounted contact surrogate with displacement telemetry and native regression tests.
 

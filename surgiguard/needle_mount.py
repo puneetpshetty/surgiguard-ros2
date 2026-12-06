@@ -6,7 +6,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 import numpy as np
 from surgiguard.needle_task import build, cartesian_target, solve_tip
-from surgiguard.modular_twin import setup, HOME, KP, KD
+from surgiguard.modular_twin import setup, HOME, KP, KD, NAMES
 
 def contact_model(path, offset=(0.,0.,.006)):
     build(path)
@@ -24,7 +24,16 @@ def contact_model(path, offset=(0.,0.,.006)):
                   type="sphere",size=".003",pos="0 0 0",
                   contype="4",conaffinity="4",solref=".02 1",rgba=".9 .3 .2 .7")
     ET.ElementTree(root).write(path,encoding="unicode")
-    return setup(path)
+    # Keep the strict robot-only loader unchanged; validate this separate layout.
+    m=mj.MjModel.from_xml_path(str(path))
+    names=tuple(mj.mj_id2name(m,mj.mjtObj.mjOBJ_JOINT,i) for i in range(m.njnt))
+    if (m.nq,m.nv,m.nu,m.nmocap)!=(17,17,16,2) or names!=NAMES+('mount_slide',):
+        raise ValueError('unexpected passive mount layout')
+    if not np.array_equal(m.actuator_trnid[:,0],np.arange(16)) or not np.allclose(m.actuator_gear[:,0],1):
+        raise ValueError('incorrect robot actuator mapping')
+    if not np.array_equal(m.jnt_qposadr,np.arange(17)) or not np.array_equal(m.jnt_dofadr,np.arange(17)):
+        raise ValueError('unexpected joint addresses')
+    return mj,m
 
 def measure(mj,m,frame=None):
     obstacle=mj.mj_name2id(m,mj.mjtObj.mjOBJ_GEOM,"contact_surrogate")
@@ -71,7 +80,7 @@ def main():
     cam=mj.MjvCamera(); mj.mjv_defaultCamera(cam)
     cam.lookat[:]=[-.09,0,.12]; cam.distance=.30; cam.azimuth=90; cam.elevation=-15
     r=mj.Renderer(m,height=600,width=800)
-    proc=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","800x600","-r","25","-i","-","-an","-c:v","libx264","-pix_fmt","yuv420p",str(media/"v0.42.0_needle_mount.mp4")],stdin=subprocess.PIPE)
+    proc=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","800x600","-r","25","-i","-","-an","-c:v","libx264","-pix_fmt","yuv420p",str(media/"v0.42.1_needle_mount.mp4")],stdin=subprocess.PIPE)
     try:
         def frame(d):
             r.update_scene(d,camera=cam); proc.stdin.write(r.render().tobytes())

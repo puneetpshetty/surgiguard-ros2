@@ -11,3 +11,7 @@ v0.40.0 native CI 47652874702 passed four tests; 2000 samples, Cartesian tip RMS
 
 ## v0.42.0
 v0.41.0 native CI 47658573719 passed six tests including positive and negative controls; artifact 15991209102 reports 32/100 contact frames, peak sampled normal force 0.166876 N, tip RMSE 3.495474 mm. General CI 47658573734 passed. Separate spring-mounted surrogate adds one passive slide DOF (80 N/m, 0.4 N s/m), retaining 16 controlled robot axes; displacement telemetry and positive/negative tests, native MP4. Native validation pending. No tissue constitutive model, physical grasp or puncture claim.
+
+
+## v0.42.1
+Native CI 47664430323, job 146129056317: 6 passed, 2 failed, both mount controls rejected by strict 16-axis setup before simulation. No artifact generated. General CI 47664430333 succeeded. Separate 17-DOF loader now checks joint names, addresses and 16 actuator mappings without weakening robot-only validation. Existing acceptance tests unchanged; added strict-loader rejection regression. Corrected native runtime and MP4 pending.

@@ -20,7 +20,7 @@ jobs:
       - run: MUJOCO_GL=egl python -m surgiguard.needle_mount
       - uses: actions/upload-artifact@v4
         with:
-          name: surgiguard-needle-v0420
+          name: surgiguard-needle-v0421
           path: |
             results/needle_cartesian/
             media/needle_cartesian/
