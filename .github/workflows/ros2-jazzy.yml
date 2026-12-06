@@ -1,0 +1,50 @@
+name: ROS 2 Jazzy simulation graph
+on:
+  push:
+    branches: [surgiguard-ros2]
+    paths:
+      - 'ros2_ws/src/surgiguard_sim/**'
+      - 'tools/ros2_graph_smoke.py'
+      - 'surgiguard/ros_trace_video.py'
+      - '.github/workflows/ros2-jazzy.yml'
+  workflow_dispatch:
+jobs:
+  jazzy:
+    runs-on: ubuntu-latest
+    container: ros:jazzy-ros-base
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          apt-get update
+          apt-get install -y python3-venv python3-colcon-common-extensions ros-jazzy-robot-state-publisher ros-jazzy-tf2-msgs ros-jazzy-rosgraph-msgs ros-jazzy-sensor-msgs ffmpeg libegl1 libgl1-mesa-dri
+          python3 -m venv --system-site-packages /tmp/sgvenv
+          source /tmp/sgvenv/bin/activate
+          pip install '.[test,visual,physics,mpc]' 'numpy<2'
+      - run: |
+          source /opt/ros/jazzy/setup.bash
+          source /tmp/sgvenv/bin/activate
+          colcon --log-base /tmp/sglog build --base-paths ros2_ws/src/surgiguard_sim --build-base /tmp/sgbuild --install-base /tmp/sginstall --cmake-args -DPython3_EXECUTABLE=/tmp/sgvenv/bin/python
+      - run: |
+          source /opt/ros/jazzy/setup.bash
+          source /tmp/sgvenv/bin/activate
+          source /tmp/sginstall/setup.bash
+          export ROS_DOMAIN_ID=71
+          mkdir -p results/ros2_graph media/ros2_graph
+          ros2 launch surgiguard_sim twin.launch.py mode:=command > results/ros2_graph/launch.log 2>&1 &
+          pid=$!
+          trap 'kill $pid 2>/dev/null || true' EXIT
+          python tools/ros2_graph_smoke.py --out results/ros2_graph --model models/modular_dual.xml
+          MUJOCO_GL=egl python -m surgiguard.ros_trace_video --trace results/ros2_graph/ros_joint_trace.csv --out media/ros2_graph/v0.32.0_ros2_graph.mp4 --model models/modular_dual.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: surgiguard-ros2-graph-v032
+          path: |
+            results/ros2_graph/
+            media/ros2_graph/
+          if-no-files-found: warn
+          retention-days: 30

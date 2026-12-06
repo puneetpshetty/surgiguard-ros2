@@ -17,9 +17,9 @@ HOME=np.tile([0.,0.,.105,0.,0.,0.,.15,.15],2)
 KP=np.tile([1.5,1.5,65.,.2,.12,.12,.035,.035],2)
 KD=np.tile([.15,.15,7.,.02,.009,.009,.003,.003],2)
 
-def setup():
+def setup(model_path=MODEL):
     import mujoco as mj
-    m=mj.MjModel.from_xml_path(str(MODEL))
+    m=mj.MjModel.from_xml_path(str(model_path))
     names=tuple(mj.mj_id2name(m,mj.mjtObj.mjOBJ_JOINT,i) for i in range(m.njnt))
     if (m.nq,m.nv,m.nu,m.nmocap)!=(16,16,16,2) or names!=NAMES:
         raise ValueError("unexpected modular model layout")

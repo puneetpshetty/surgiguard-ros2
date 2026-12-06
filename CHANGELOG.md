@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.32.0
+- Add ROS 2 Jazzy installable simulation package, generated URDF, named joint commands, simulation clock, TF graph integration test and recorded telemetry video; runtime CI pending. Record verified v0.31 native parity and motion results.
+
 ## 0.31.0
 - Start modular twin phase: separate 16-axis model, axial roll, collar/jaw-pad geometry, native URDF export, independent FK parity and motion benchmark, tests and video pending. Preserve v0.30 evidence.
 

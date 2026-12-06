@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.16)
+project(surgiguard_sim)
+find_package(ament_cmake REQUIRED)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+get_filename_component(REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
+set(MODEL "${REPO_ROOT}/models/modular_dual.xml")
+set(URDF "${CMAKE_CURRENT_BINARY_DIR}/surgiguard_modular.urdf")
+execute_process(COMMAND "${Python3_EXECUTABLE}" -c
+  "from pathlib import Path; from surgiguard.modular_twin import setup, export_urdf; mj,m=setup(); export_urdf(mj,m,Path(r'${URDF}'))"
+  WORKING_DIRECTORY "${REPO_ROOT}" RESULT_VARIABLE export_status)
+if(NOT export_status EQUAL 0)
+  message(FATAL_ERROR "Native URDF export failed; activate the research Python environment")
+endif()
+install(FILES "${MODEL}" "${URDF}" DESTINATION share/${PROJECT_NAME}/models)
+install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/sim_bridge DESTINATION lib/${PROJECT_NAME})
+ament_package()
