@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.44.0
+- Add exploratory bounded scalar force feedback and native telemetry; record verified physics-rate baseline.
+
 ## 0.43.0
 - Add physics-rate compliant contact audit and record verified v0.42.1 baseline.
 

@@ -60,3 +60,7 @@ Native CI 47664430323, job 146129056317: 6 passed, 2 failed, both mount controls
 
 ## v0.43.0 physics-rate force audit
 Native v0.42.1 run 47676415580 and general run 47676415592 succeeded. Artifact 15999052860: 30/100 contact frames, peak sampled normal force 0.131207965 N, peak mount displacement 2.493294 mm, tip RMSE 2.431965 mm. New opt-in physics-rate audit retains 25 Hz video and prior default sampling, records 2000 post-step solver samples, normal magnitude time integral, spring load proxy and distant negative control. Not a net wrench, tissue model or force controller. New runtime pending. Next validate audit then closed-loop synthetic force regulation.
+
+
+## v0.44.0 exploratory force feedback
+v0.43.0 native run 47682712398 and general run 47682712444 passed. Artifact 16002055709: 2000 samples, peak 0.131218676 N, integral 0.098210176 Ns, contact duration 1.17 s, peak displacement 2.498980 mm; negative control zero contact force but 1.832843 mm displacement, so spring load is not contact force. New bounded scalar admittance adjusts world-Z needle reference at physics rate, target 0.08 N, offset limit 4 mm, rate limit 8 mm/s. Exploratory only: native tracking performance pending; no acceptance claim. Next inspect contact fraction, saturation and tracking error, tune direction and recovery using measured evidence.
