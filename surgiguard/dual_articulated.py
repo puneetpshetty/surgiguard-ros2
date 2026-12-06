@@ -22,7 +22,8 @@ def command(t, separated):
     b[0] = -a[0]
     a[2] = b[2] = .105 + .043 * envelope
     a[3] = b[3] = .12 * np.sin(phase)
-    a[4] = -b[4] = .12 * np.sin(phase)
+    a[4] = .12 * np.sin(phase)
+    b[4] = -a[4]
     a[5:] = b[5:] = .15 + .20 * envelope
     return np.r_[a, b]
 

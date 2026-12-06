@@ -4,6 +4,7 @@
 - Add dual seven-DOF articulated assemblies with named motors, all-cross-arm primitive collision masks, paired native contact telemetry and side-by-side engine MP4. Native verification pending CI.
 
 ## 0.16.0
+- Verified native CI 47596953145: 43 tests passed; 2,000 motion samples and 4-second engine MP4.
 - Add original seven-DOF articulated wrist/jaws model, coupled native motion benchmark, regression tests and native camera MP4 pipeline. Native verification pending CI.
 
 ## 0.15.0

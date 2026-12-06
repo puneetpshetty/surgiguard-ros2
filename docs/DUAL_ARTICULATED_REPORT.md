@@ -9,3 +9,5 @@ Paired experiment: identical insertion, wrist and jaw commands, with crossing ve
 Reproduce: `pip install '.[test,visual,physics]'`; `python -m pytest -q tests/test_dual_articulated.py`; `MUJOCO_GL=egl python -m surgiguard.dual_articulated`. Outputs results/dual_articulated/{crossing.csv,separated.csv,summary.json} and media/dual_articulated/v0.17.0_dual_articulated.mp4.
 
 Native tests, metrics and rendering pending push CI. Local MuJoCo unavailable: pip install mujoco==3.3.7 returned No matching distribution found. No new performance claims. Next ticket: measured full-link clearance traces and predictive coordinated reference governor, with held-out seeds and a paired baseline.
+
+Initial v0.17 push CI 47597335441 failed during test collection because of invalid chained assignment to a negated expression. Corrected mirrored wrist-yaw assignment in follow-up commit; native verification pending new CI.

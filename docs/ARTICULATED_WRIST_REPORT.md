@@ -9,3 +9,8 @@ Run: `pip install '.[test,visual,physics]'`, `python -m pytest -q tests/test_art
 Local environment lacks MuJoCo; pip install mujoco==3.3.7 returned No matching distribution found. Native execution and MP4 pending push CI. No new performance measurements claimed. Next: retrieve CI results and media, fix any native issues, then extend the articulated model to dual-arm link-level collision/contact and paired coordinated avoidance experiments. Simulation only.
 
 The native camera renderer uses an explicitly sized 800×600 offscreen buffer; a static regression checks its configuration.
+
+
+## Verified native CI evidence
+
+Push run [47596953145](https://github.com/puneetpshetty/surgiguard-ros2/actions/runs/47596953145), commit a8920b8e690d9122edb614097f4264124a7c4600: both jobs succeeded; native suite 43 passed. Physics artifact 15965441520 includes 2,000 samples over 4 s, measured wrist pitch/yaw excursion 0.9570/0.7487 rad, tracking RMSE 0.03808/0.05953 rad, and jaw tip gap 17.98–29.36 mm. Native MP4 v0.16.0_articulated_wrist.mp4 verified as H.264, 800×600, 100 frames, 4.0 s. Synthetic unloaded model only; these are not safety or clinical performance measurements.
