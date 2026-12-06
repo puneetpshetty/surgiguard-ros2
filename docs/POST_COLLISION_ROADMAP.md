@@ -5,3 +5,6 @@ Collision avoidance research scope closed at de948a67dc7273e7d61f044ef326c6bdc98
 
 ## Integration checkpoint v0.35.0
 Verified v0.31 native 16-axis model and URDF parity; v0.32 actual ROS clock/JointState/TF graph; v0.33 standard trajectory action validation/cancel/recovery; v0.34 native controller_manager and JTC driving MuJoCo (2/2 goals). v0.35 MoveIt planning package pending runtime. Next inspect MoveIt and connect its execution manager to verified ros2_control, then continue original modular geometry, workspace, tool exchange, surgical task and remaining roadmap. Preserve v0.30 acceptance scope.
+
+
+v0.36: implement offline three-tool model family, native URDF/inertial/Jacobian/RCM/workspace audits and nominal motion videos; verification pending. v0.35 MoveIt CI failed; preserve and investigate separately, not a model-family success claim.

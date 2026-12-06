@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.36.0
+- Add original offline instrument variants, named TCPs, model generation, native workspace, Jacobian, RCM and mass/inertia consistency audits, four regression cases and native 12-second demonstration. Verification pending.
+
 ## 0.35.0
 - Add native MoveIt planning package and matching SRDF collision semantics, ROS state validity negative control, OMPL planning and explicit position-only execution with independent native path samples. Runtime pending; controller manager integration remains separately tested.
 

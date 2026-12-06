@@ -1,0 +1,30 @@
+name: Native modular tool library and model audits
+on:
+  push:
+    branches: [surgiguard-ros2]
+    paths:
+      - 'surgiguard/model_library.py'
+      - 'tests/test_model_library.py'
+      - '.github/workflows/model-library.yml'
+  workflow_dispatch:
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install '.[test,visual,physics,mpc]'
+      - run: python -m pytest -q tests/test_model_library.py
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri
+      - run: MUJOCO_GL=egl python -m surgiguard.model_library
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surgiguard-model-library-v036
+          path: |
+            results/model_library/
+            media/model_library/
+          if-no-files-found: error
+          retention-days: 30
