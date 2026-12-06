@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.27.0
+- Add budgeted warm-first continuous progress search, selective insertion retraction and incumbent refinement; matched reserve-MPC baseline, five regressions and native video. Validation pending.
+- Record v0.26 native evidence: 5 tests passed, 0/4000 reserve contact samples, zero deadline misses but insufficient clearance and tracking in some fixtures.
+
 ## 0.26.0
 - Combine continuous reference MPC, delayed/noisy non-oracle observations, plant mismatch, uncertainty reserve and cooperative deadline interruption. Two matched fixtures, five tests, tracking and p99 telemetry and native MP4; validation pending.
 

@@ -1,6 +1,8 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.26.0 — integrated imperfect-observation MPC, not a medical device.**
+**Release 0.27.0 — budgeted continuous progress search, not a medical device.**
+
+New [progress search](docs/PROGRESS_MPC_REPORT.md) compares continuous line-search reference improvement against reserve MPC under matched deadlines; native validation pending.
 
 New [integrated imperfect-observation MPC](docs/ROBUST_MPC_REPORT.md) combines continuous reference optimization, delayed state and obstacle estimation, heuristic reserve and cooperative deadlines; native results pending.
 
