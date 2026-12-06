@@ -163,7 +163,7 @@ def local_hold_reference(q,lower,upper,latched=None):
 
 
 def experiment(fixture="unexpected_dropout",seed=28,frame=None,duration=4.,stats=None,scenario=None,policies=("fixed_age","retreat")):
-    if len(policies)!=2 or any(p not in ("fixed_age","retreat","hold","early_hold") for p in policies):
+    if len(policies)!=2 or any(p not in ("fixed_age","retreat","hold","early_hold","risk") for p in policies):
         raise ValueError("invalid paired fallback policies")
     mj,m,groups,obs = setup()
     _,plant,pg,po = setup()
@@ -202,7 +202,9 @@ def experiment(fixture="unexpected_dropout",seed=28,frame=None,duration=4.,stats
                 est = estimate_at(histories[i],t,m.jnt_range[:,0],m.jnt_range[:,1],lag=lag)
                 policy = policies[i]
                 stale = est[4]>MAX_AGE
-                fallback = policy!="fixed_age" and est[4]>(.10 if policy=="early_hold" else MAX_AGE)
+                threshold = max(.08,lag+.025) if policy=="risk" else (.10 if policy=="early_hold" else MAX_AGE)
+                fallback = policy!="fixed_age" and est[4]>threshold
+                action_code = None
                 deadline = start+BUDGET_S
                 template = np.stack([desired,desired_fn(t+dt+STAGE_STEPS*dt)])
                 # Stale-aware policy explicitly flags the unverified retreat
@@ -211,6 +213,18 @@ def experiment(fixture="unexpected_dropout",seed=28,frame=None,duration=4.,stats
                     if policy=="retreat":
                         plan = np.tile(retreat_reference(),(2,1))
                         score,unresolved,n,interrupt,retreat = -1.,True,0,False,True
+                    elif policy=="risk":
+                        from surgiguard.risk_fallback import action_options, rank_fallback, STAGE_STEPS as FALLBACK_STAGE
+                        # Independent local servo feedback is assumed intact;
+                        # obstacle positions/velocities remain stale estimates.
+                        lo,hi=plant.jnt_range[:,0],plant.jnt_range[:,1]
+                        local=np.clip(d.qpos,lo,hi)
+                        local_est=(local,d.qvel.copy(),est[2],est[3],est[4])
+                        opts=action_options(local,held[i],lo,hi)
+                        plan,score,n,interrupt,action=rank_fallback(
+                            opts,lambda p:forecast(mj,m,scratch,geo,local_est,p,t,deadline,True,stage_steps=FALLBACK_STAGE),deadline)
+                        unresolved,retreat=True,False
+                        action_code=-10.-action
                     else:
                         # Independent simulated local servo feedback; high-level
                         # sensor data remain stale. Never assert obstacle safety.
@@ -231,7 +245,7 @@ def experiment(fixture="unexpected_dropout",seed=28,frame=None,duration=4.,stats
                     warm[i] = plan.copy() if n else None
                 held[i] = plan[0].copy()
                 ms = (perf_counter()-start)*1000
-                decisions[i] = (-2. if retreat else -4. if fallback else 1.,score,unresolved,ms)
+                decisions[i] = (action_code if action_code is not None else -2. if retreat else -4. if fallback else 1.,score,unresolved,ms)
                 records[i].append([t,n,float(interrupt),float(retreat),ms,est[4],float(stale),float(fallback)])
             d.mocap_pos[:] = center_fn(t+dt)
             step(mj,plant,d,held[i])

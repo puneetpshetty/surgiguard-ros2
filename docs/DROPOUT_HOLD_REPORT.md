@@ -5,3 +5,7 @@ The v0.28 unexpected-dropout fixture exposed a hazardous tradeoff in the synthet
 Compare at 140 ms age threshold and explore an earlier 100 ms threshold on a separate development seed. Four paired native scenarios including a no-dropout control. Record contact, gap, hold and retreat decisions, timing, tracking and reference jump. Report all results, including degradation; do not tune registered held-out seeds. A new validation cohort will be required for any selected replacement. Actual local-servo position is used only to capture the local fallback reference; no oracle future obstacle positions. Simulation only.
 
 Run python -m pytest -q tests/test_dropout_hold.py; MUJOCO_GL=egl python -m surgiguard.dropout_hold. Outputs results/dropout_hold/*.npz and summary.json and media/dropout_hold/v0.29.1_dropout_hold.mp4. Native results pending.
+
+
+## Verified v0.29.1 evidence
+CI 47601313081, job 145929933495 succeeded, four regression tests passed, artifact 15967153241. Development seed 29 retreat vs hold: 171 vs 276 contact samples; seed 2901: 171 vs 277; seed 2902 early hold: 171 vs 276. No-dropout seed 2903 zero both. Worst reported p99 across these runs 17.500 ms. Local hold did not resolve dropout collision failure; do not select it as automatically safer. Independent 100-pair cohort is frozen at v0.29.2 before these full results were observed.

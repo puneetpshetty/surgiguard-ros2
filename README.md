@@ -1,6 +1,8 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.29.2 — independent dropout fallback validation, not a medical device.**
+**Release 0.29.3 — risk-ranked stale-obstacle fallback, not a medical device.**
+
+New [risk-ranked fallback](docs/RISK_FALLBACK_REPORT.md) evaluates bounded motion alternatives under stale obstacle observations; all fallback decisions remain unresolved, native results pending.
 
 New [independent dropout revalidation](docs/DROPOUT_REVALIDATION_REPORT.md) registers 100 fresh pairs comparing local hold with retreat, strict timing validation and generated results/report; execution pending.
 

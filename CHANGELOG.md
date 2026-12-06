@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.29.3
+- Add earlier missing-data trigger, bounded native fallback action ranking with cooperative deadline and explicit unresolved status; five tests and development comparison video pending.
+- Record v0.29.1 local hold degradation in all three dropout fixtures.
+
 ## 0.29.2
 - Register 100 new paired hold-versus-retreat trials, fixed disjoint seeds, strict timing identity/completeness checks, fallback metrics, paired exact test, report, graphs, failure CSV and native video. Four new tests; results pending.
 
