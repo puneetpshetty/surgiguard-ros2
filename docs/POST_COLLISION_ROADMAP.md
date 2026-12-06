@@ -1,3 +1,7 @@
 # Post-v0.30 roadmap
 
 Collision avoidance research scope closed at de948a67dc7273e7d61f044ef326c6bdc98f879e; retain original models, evidence and release gate. Do not claim general safety for future models. Phase 0.4: original modular articulated geometry, tool roll/exchange, model-specific workspace and inertia, kinematic parity. Phase 0.5: installable ROS 2 packages, simulation clock, joint states and TF, ros2_control and MoveIt2 execution with actual runtime checks. Phase 0.6: synthetic needle and tissue task simulation. Phase 0.7: force control, haptics, tremor and motion scaling. Phase 0.8: orthopedic synthetic boundaries and tool-path control. Phase 0.9: stereo perception and tracking, visual servoing. Phase 1.0: integrated validation, dashboard, report and flagship native demonstration. Each milestone needs code, tests, measurements, video and honest limitations. Simulation only.
+
+
+## Integration checkpoint v0.35.0
+Verified v0.31 native 16-axis model and URDF parity; v0.32 actual ROS clock/JointState/TF graph; v0.33 standard trajectory action validation/cancel/recovery; v0.34 native controller_manager and JTC driving MuJoCo (2/2 goals). v0.35 MoveIt planning package pending runtime. Next inspect MoveIt and connect its execution manager to verified ros2_control, then continue original modular geometry, workspace, tool exchange, surgical task and remaining roadmap. Preserve v0.30 acceptance scope.

@@ -8,7 +8,7 @@
 
 New [MoveIt 2 planning adapter](docs/MOVEIT_REPORT.md) adds semantic groups, OMPL planning, collision-query negative control and native sampled path audit with explicit ROS action execution; CI pending.
 
-New [native ros2_control integration](docs/ROS2_CONTROL_REPORT.md) adds a C++ simulated SystemInterface, controller manager, JTC and native measured-state verification; runtime pending.
+New [native ros2_control integration](docs/ROS2_CONTROL_REPORT.md) adds a C++ simulated SystemInterface, controller manager, JTC and native measured-state verification; native Jazzy CI passed, 2/2 standard JTC goals succeeded.
 
 New [ROS 2 trajectory action](docs/ROS2_TRAJECTORY_REPORT.md) adds named position-only FollowJointTrajectory execution, feedback, cancellation and runtime tests; v0.32 graph passed actual Jazzy CI.
 

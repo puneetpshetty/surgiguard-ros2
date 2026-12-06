@@ -1,0 +1,29 @@
+{
+  "source_commit": "7a720ff01d96e45d11caab4832fcff1a3461d9c8",
+  "ci_run": 47606721306,
+  "job": 145946891952,
+  "artifact": 15969194090,
+  "summary": {
+    "active_controllers": {
+      "joint_state_broadcaster": "active",
+      "surgiguard_ros2_controller": "active"
+    },
+    "successful_goals": 2,
+    "native_state_samples": 497,
+    "broadcaster_samples": 365,
+    "feedback_samples": 138,
+    "matched_measured_samples": 365,
+    "max_matched_mixed_unit_error": 0.021815550892147928,
+    "goal_errors": [
+      {
+        "max_roll_rad": 0.0007939012090501518,
+        "max_insertion_m": 0.000006310977205062351
+      },
+      {
+        "max_roll_rad": 0.0007124340884790414,
+        "max_insertion_m": 0.000001275304166464819
+      }
+    ],
+    "scope": "native ros2_control controller manager/JTC and topic transport to MuJoCo; not hard real-time"
+  }
+}
