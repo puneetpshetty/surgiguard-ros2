@@ -1,6 +1,8 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.25.0 — continuous nonlinear reference MPC, not a medical device.**
+**Release 0.26.0 — integrated imperfect-observation MPC, not a medical device.**
+
+New [integrated imperfect-observation MPC](docs/ROBUST_MPC_REPORT.md) combines continuous reference optimization, delayed state and obstacle estimation, heuristic reserve and cooperative deadlines; native results pending.
 
 New [continuous nonlinear reference MPC](docs/CONTINUOUS_MPC_REPORT.md) optimizes 8 continuous variables over two native forecast stages; native validation pending.
 

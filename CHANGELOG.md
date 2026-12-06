@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.26.0
+- Combine continuous reference MPC, delayed/noisy non-oracle observations, plant mismatch, uncertainty reserve and cooperative deadline interruption. Two matched fixtures, five tests, tracking and p99 telemetry and native MP4; validation pending.
+
 ## 0.25.0
 - Add two-stage continuous nonlinear reference MPC with SLSQP, sampled clearance constraints, bounded complete evaluations, explicit infeasibility reporting and matched deadline baseline. Five regression tests and dedicated native video job; execution pending.
 - Verify v0.24 native deadline results: 4 passed, no deadline misses in 400 decisions but all 400 retreated.
