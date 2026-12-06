@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0
+- Add 25 asymmetric yaw candidates plus retreat, linear joint-interpolation clearance certificate, reserve margin, matched synthetic external force pulses and decision-time profiling. Five new tests and independent native video job; execution pending.
+- Verify v0.18 dedicated predictive CI, 4 tests passed; 912/4000 baseline versus 0/4000 predictive contact samples in two synthetic fixtures.
+
 ## 0.18.0
 - Add receding-horizon six-candidate reference governor with native dynamics rollouts, explicit infeasibility flags, paired tracking/contact/clearance telemetry, two fixtures and native MP4. Four new tests and independent physics CI job; execution pending.
 

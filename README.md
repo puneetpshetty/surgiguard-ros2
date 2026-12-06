@@ -1,8 +1,10 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.18.0 — predictive dual-arm reference governor, not a medical device.**
+**Release 0.19.0 — swept and asymmetric dual-arm governor, not a medical device.**
 
-New [predictive dual-arm reference governor](docs/PREDICTIVE_DUAL_REPORT.md) forecasts candidate commands using native dynamics and a sampled full-link clearance margin; measured paired results pending CI.
+New [swept and asymmetric dual-arm governor](docs/SWEPT_DUAL_REPORT.md) adds a linear joint-interpolation bound, independent yaw candidate search, matched force pulse fixtures and wall-time profiling; native verification pending.
+
+New [predictive dual-arm reference governor](docs/PREDICTIVE_DUAL_REPORT.md) forecasts candidate commands using native dynamics and a sampled full-link clearance margin; measured paired results verified: 912/4000 unassisted versus 0/4000 predictive contact samples, with increased yaw tracking error.
 
 New [dual articulated contact prototype](docs/DUAL_ARTICULATED_REPORT.md) adds full cross-arm primitive collision masks, paired native motion telemetry and engine rendering; v0.17.1 adds independent full-link AABB gap telemetry; native rerun pending CI.
 
