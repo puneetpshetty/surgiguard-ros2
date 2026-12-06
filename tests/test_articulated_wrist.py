@@ -46,3 +46,9 @@ def test_native_motion_telemetry():
     assert min(r["wrist_range_rad"]) > .25
     assert r["jaw_gap_mm"][1]-r["jaw_gap_mm"][0] > 3
     assert np.any(np.abs(x[:, 22:29]) > 1e-6)
+
+
+def test_render_buffer_capacity():
+    visual = ET.parse(MODEL).getroot().find("./visual/global")
+    assert int(visual.attrib["offwidth"]) >= 800
+    assert int(visual.attrib["offheight"]) >= 600

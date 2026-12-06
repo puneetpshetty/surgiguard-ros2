@@ -1,6 +1,9 @@
 <mujoco model="SurgiGuard synthetic articulated wrist v0.16">
   <compiler angle="radian"/>
   <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <visual>
+    <global offwidth="800" offheight="600"/>
+  </visual>
   <default>
     <joint limited="true" damping="0.008"/>
     <geom rgba="0.3 0.5 0.65 1" contype="0" conaffinity="0"/>

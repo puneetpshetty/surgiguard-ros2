@@ -7,3 +7,5 @@ Prior v0.15.0 synthetic braking evidence: push CI 47179517313 succeeded, 38 test
 Run: `pip install '.[test,visual,physics]'`, `python -m pytest -q tests/test_articulated_wrist.py`, `MUJOCO_GL=egl python -m surgiguard.articulated_wrist`. FFmpeg and EGL/Mesa required for rendering. The experiment commands coupled proximal, wrist and jaw motion over four seconds; logs actual joint positions, velocities, actuator effort, reference and jaw-tip separation. Produces results/articulated_wrist/motion.csv, summary.json and media/articulated_wrist/v0.16.0_articulated_wrist.mp4 using native camera frames.
 
 Local environment lacks MuJoCo; pip install mujoco==3.3.7 returned No matching distribution found. Native execution and MP4 pending push CI. No new performance measurements claimed. Next: retrieve CI results and media, fix any native issues, then extend the articulated model to dual-arm link-level collision/contact and paired coordinated avoidance experiments. Simulation only.
+
+The native camera renderer uses an explicitly sized 800×600 offscreen buffer; a static regression checks its configuration.
