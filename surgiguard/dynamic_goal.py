@@ -88,37 +88,41 @@ def actions(path,times,progress,period,local,arm,lo,hi,stale):
     return opts
 
 
-def experiment(name="left_tool",seed=301,fault="moving",frame=None,stats=None,duration=DURATION):
+def experiment(name="left_tool",seed=301,fault="moving",frame=None,stats=None,duration=DURATION,scenario=None):
     path,meta=make_plan(name)
     if path is None:raise RuntimeError("no registered geometric path")
     times=schedule(path)
     arm,start,goal,_=fixture(name)
     mj,m,groups,obs=setup()
     _,plant,pg,po=setup()
-    plant.dof_damping[:]*=1.10
-    plant.actuator_ctrlrange[:]*=.95
+    plant.dof_damping[:]*=1.10 if scenario is None else scenario.damping
+    plant.actuator_ctrlrange[:]*=.95 if scenario is None else scenario.actuator
+    center_fn=(lambda t:centers_at(name,t)) if scenario is None else scenario.centers
+    available_fn=(lambda t:available(t,fault)) if scenario is None else scenario.available
+    lag=.04 if scenario is None else scenario.lag
+    noise=.5 if scenario is None else scenario.noise
     geo=MultiGeometry(mj,m,groups,obs);actual_geo=MultiGeometry(mj,plant,pg,po)
     scratch=mj.MjData(m)
     states=[home(mj,plant),home(mj,plant)]
     dt=float(plant.opt.timestep);period=CONTROL_STEPS*dt
     nsteps=round(duration/dt)
     rng=np.random.default_rng(seed)
-    nq=rng.uniform(-1,1,(nsteps,14))*Q_NOISE*.5
-    nv=rng.uniform(-1,1,(nsteps,14))*V_NOISE*.5
-    np_=rng.uniform(-1,1,(nsteps,2,3))*OBS_NOISE*.5
+    nq=rng.uniform(-1,1,(nsteps,14))*Q_NOISE*noise
+    nv=rng.uniform(-1,1,(nsteps,14))*V_NOISE*noise
+    np_=rng.uniform(-1,1,(nsteps,2,3))*OBS_NOISE*noise
     for d in states:
-        d.qpos[:]=start;d.qvel[:]=0.;d.mocap_pos[:]=centers_at(name,0.)
+        d.qpos[:]=start;d.qvel[:]=0.;d.mocap_pos[:]=center_fn(0.)
         mj.mj_forward(plant,d)
     rows=[[],[]];records=[];history=[];progress=0.
     held=start.copy();score=0.;unresolved=True;code=0;ms=0.
     lo,hi=plant.jnt_range[:,0],plant.jnt_range[:,1]
     for k in range(nsteps):
         d=states[1];t=d.time
-        if k==0 or available(t,fault):
+        if k==0 or available_fn(t):
             history.append((t,d.qpos.copy()+nq[k],d.qvel.copy()+nv[k],d.mocap_pos.copy()+np_[k]))
         if k%CONTROL_STEPS==0:
             begun=perf_counter();deadline=begun+BUDGET_S
-            est=estimate_at(history,t,lo,hi,lag=.04)
+            est=estimate_at(history,t,lo,hi,lag=lag)
             # Local servo state remains available, unlike the delayed obstacle data.
             est=(np.clip(d.qpos,lo,hi),d.qvel.copy(),est[2],est[3],est[4])
             stale=est[4]>MAX_AGE
@@ -133,7 +137,7 @@ def experiment(name="left_tool",seed=301,fault="moving",frame=None,stats=None,du
         for i,d in enumerate(states):
             t=d.time
             q=reference_at(path,times,t+dt) if i==0 else held
-            d.mocap_pos[:]=centers_at(name,t+dt)
+            d.mocap_pos[:]=center_fn(t+dt)
             step(mj,plant,d,q)
             n,f=cross_contacts(mj,plant,d,pg)
             oc=[obstacle_contacts(mj,plant,d,int(o)) for o in po]

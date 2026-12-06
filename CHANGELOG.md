@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.30.0rc5
+- Parameterize dynamic goal experiments without changing defaults; register 32 fresh paired scenarios, independently audited geometric witnesses, complete timing/population checks, goal acceptance and failure dataset, four regression cases and native video. Execution pending.
+
 ## 0.30.0rc4
 - Add native dynamic goal-recovery timing governor with full/half-speed progression, bounded insertion recovery, stale-data gating and explicit unresolved outcomes. Four regression cases and four paired fixtures, native video pending.
 - Record rc3 static detour evidence: 2/2 goals reached, 0/8700 contact samples and 21.82 mm executed clearance versus 5492 direct-route contact samples.

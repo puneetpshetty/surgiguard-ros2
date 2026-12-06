@@ -62,3 +62,5 @@ CI 47602222375, aggregate job 145933845168, artifact 15968300189; all 100 pairs 
 CI 47602669568, job 145934215346, artifact 15967642092: five tests passed; both mirrored static fixtures completed. Direct route: 2746 contact samples per fixture, minimum gap -3.518 mm, final yaw error 0.691 rad, no goal reached. Detours: zero contact samples across 8700 physics samples, min executed gap 21.817 mm, both goals reached, independently re-audited geometric lower bound 20.965 mm. Initial planning 474.4 and 478.3 ms. Static known-obstacle, reduced-axis scope. Dynamic execution remains a separate evaluation.
 
 Dynamic goal recovery implementation: [DYNAMIC_GOAL_REPORT.md](DYNAMIC_GOAL_REPORT.md), native results pending.
+
+Registered dynamic goal benchmark: [GOAL_VALIDATION_REPORT.md](GOAL_VALIDATION_REPORT.md), 32 fresh pairs with independent wait-then-detour witness; execution pending. Unrestricted release remains blocked.
