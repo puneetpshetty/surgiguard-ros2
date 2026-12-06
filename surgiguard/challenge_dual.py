@@ -145,11 +145,16 @@ def recovery_time(rows,dt,hold=.10):
     return None
 
 
-def experiment(fixture="unexpected_dropout",seed=28,frame=None,duration=4.,stats=None):
+def experiment(fixture="unexpected_dropout",seed=28,frame=None,duration=4.,stats=None,scenario=None):
     mj,m,groups,obs = setup()
     _,plant,pg,po = setup()
-    plant.dof_damping[:] *= 1.20
-    plant.actuator_ctrlrange[:] *= .90
+    plant.dof_damping[:] *= 1.20 if scenario is None else scenario.damping
+    plant.actuator_ctrlrange[:] *= .90 if scenario is None else scenario.actuator
+    center_fn = (lambda t: centers_at(t,fixture)) if scenario is None else scenario.centers
+    available_fn = (lambda t: available(t,fixture)) if scenario is None else scenario.available
+    desired_fn = (lambda t: desired_at(t,"offset")) if scenario is None else scenario.desired
+    lag = LAG if scenario is None else scenario.lag
+    noise_factor = 1. if scenario is None else scenario.noise
     geo,plant_geo = MultiGeometry(mj,m,groups,obs),MultiGeometry(mj,plant,pg,po)
     scratch = mj.MjData(m)
     states = [home(mj,plant),home(mj,plant)]
@@ -160,24 +165,24 @@ def experiment(fixture="unexpected_dropout",seed=28,frame=None,duration=4.,stats
     dt = float(plant.opt.timestep)
     nsteps = round(duration/dt)
     rng = np.random.default_rng(seed)
-    nq = rng.uniform(-1.,1.,(nsteps,14))*Q_NOISE
-    nv = rng.uniform(-1.,1.,(nsteps,14))*V_NOISE
-    np_ = rng.uniform(-OBS_NOISE,OBS_NOISE,(nsteps,2,3))
+    nq = rng.uniform(-1.,1.,(nsteps,14))*Q_NOISE*noise_factor
+    nv = rng.uniform(-1.,1.,(nsteps,14))*V_NOISE*noise_factor
+    np_ = rng.uniform(-OBS_NOISE,OBS_NOISE,(nsteps,2,3))*noise_factor
     for d in states:
-        d.mocap_pos[:] = centers_at(0.,fixture)
+        d.mocap_pos[:] = center_fn(0.)
         mj.mj_forward(plant,d)
     for k in range(nsteps):
         for i,d in enumerate(states):
             t = d.time
-            if k==0 or available(t,fixture):
+            if k==0 or available_fn(t):
                 histories[i].append((t,d.qpos.copy()+nq[k],d.qvel.copy()+nv[k],d.mocap_pos.copy()+np_[k]))
-            desired = desired_at(t+dt,"offset")
+            desired = desired_fn(t+dt)
             if k%CONTROL_STEPS==0:
                 start = perf_counter()
-                est = estimate_at(histories[i],t,m.jnt_range[:,0],m.jnt_range[:,1])
+                est = estimate_at(histories[i],t,m.jnt_range[:,0],m.jnt_range[:,1],lag=lag)
                 stale = est[4]>MAX_AGE
                 deadline = start+BUDGET_S
-                template = np.stack([desired,desired_at(t+dt+STAGE_STEPS*dt,"offset")])
+                template = np.stack([desired,desired_fn(t+dt+STAGE_STEPS*dt)])
                 # Stale-aware policy explicitly flags the unverified retreat
                 # rather than trusting a stale feasibility label.
                 if i and stale:
@@ -193,7 +198,7 @@ def experiment(fixture="unexpected_dropout",seed=28,frame=None,duration=4.,stats
                 ms = (perf_counter()-start)*1000
                 decisions[i] = (-2. if retreat else 1.,score,unresolved,ms)
                 records[i].append([t,n,float(interrupt),float(retreat),ms,est[4],float(stale),float(i and stale)])
-            d.mocap_pos[:] = centers_at(t+dt,fixture)
+            d.mocap_pos[:] = center_fn(t+dt)
             step(mj,plant,d,held[i])
             n,f = cross_contacts(mj,plant,d,pg)
             oc = [obstacle_contacts(mj,plant,d,int(o)) for o in po]
@@ -202,7 +207,7 @@ def experiment(fixture="unexpected_dropout",seed=28,frame=None,duration=4.,stats
             rows[i].append([d.time,n,f,sum(x[0] for x in oc),max(x[1] for x in oc),
                             g[0],min(g[1:]),index,score,float(unresolved),ms,
                             *d.mocap_pos[0],*desired,*held[i],*d.qpos,
-                            *d.mocap_pos[1],g[1],g[2],oc[0][0],oc[1][0],float(available(t,fixture))])
+                            *d.mocap_pos[1],g[1],g[2],oc[0][0],oc[1][0],float(available_fn(t))])
         if frame is not None and k%20==19:
             frame(plant,states,[r[-1] for r in rows])
     if stats is not None:

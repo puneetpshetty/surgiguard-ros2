@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.29.0
+- Register 500 paired seeded native trials across nominal and adverse cohorts, scenario parameterization, independent reference audit, Wilson intervals, complete-set aggregation, five tests and representative native video workflow. Execution pending.
+
 ## 0.28.0
 - Add two-obstacle native model, timestamp-aware delayed/dropout observations, unannounced motion and initial-overlap fixtures, explicit stale fallback ablation, five tests and native video job. Validation pending.
 

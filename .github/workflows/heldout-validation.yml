@@ -1,0 +1,70 @@
+name: Registered collision avoidance validation
+on:
+  push:
+    branches: [surgiguard-ros2]
+    paths:
+      - 'surgiguard/heldout_validation.py'
+      - 'tests/test_heldout_validation.py'
+      - '.github/workflows/heldout-validation.yml'
+  workflow_dispatch:
+jobs:
+  shard:
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [0,1,2,3,4,5,6,7,8,9]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install '.[test,visual,physics,mpc]'
+      - run: python -m pytest -q tests/test_heldout_validation.py
+      - run: python -m surgiguard.heldout_validation shard --index ${{ matrix.index }} --out results/shard-${{ matrix.index }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: heldout-shard-${{ matrix.index }}
+          path: results/shard-${{ matrix.index }}
+          if-no-files-found: error
+          retention-days: 30
+  aggregate:
+    needs: shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: heldout-shard-*
+          path: results/shards
+      - run: python -m surgiguard.heldout_validation aggregate --root results/shards --out results/heldout
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surgiguard-heldout-v029
+          path: results/heldout/
+          if-no-files-found: error
+          retention-days: 30
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install '.[test,visual,physics,mpc]'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1 libgl1-mesa-dri
+      - run: MUJOCO_GL=egl python -m surgiguard.heldout_validation video --out media/v0.29.0_heldout_adverse.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surgiguard-heldout-video-v029
+          path: media/v0.29.0_heldout_adverse.mp4
+          if-no-files-found: error
+          retention-days: 30

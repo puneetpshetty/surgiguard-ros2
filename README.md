@@ -1,6 +1,8 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.28.0 — two-obstacle and stale-observation challenge, not a medical device.**
+**Release 0.29.0 — preregistered held-out validation, not a medical device.**
+
+New [held-out validation](docs/HELDOUT_VALIDATION_REPORT.md) registers 500 paired trials, independently audits references and aggregates complete native shard evidence; execution pending.
 
 New [complex obstacle challenge](docs/CHALLENGE_DUAL_REPORT.md) adds two moving obstacles, unexpected motion, timestamped dropout and initial-overlap recovery metrics; native validation pending.
 
