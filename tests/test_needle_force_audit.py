@@ -1,0 +1,24 @@
+import numpy as np
+import pytest
+from surgiguard.needle_force_audit import metrics
+from surgiguard.needle_mount import contact_model, measure
+
+def test_metrics():
+    c=np.array([[.002,1,2,.001],[.004,0,0,0]])
+    a=metrics(c,.002)
+    assert a["normal_force_time_integral_Ns"]==pytest.approx(.004)
+    assert a["peak_spring_load_N"]==pytest.approx(.08)
+    with pytest.raises(ValueError): metrics(c,.003)
+
+@pytest.mark.parametrize("offset,positive", [((0,0,.006),True),((0,0,.15),False)])
+def test_physics_rate(tmp_path,offset,positive):
+    pytest.importorskip("mujoco")
+    mj,m=contact_model(tmp_path/"mount.xml",offset)
+    frames=[]
+    trace,c=measure(mj,m,lambda d: frames.append(d.time),physics_rate=True)
+    assert c.shape==(2000,4) and len(frames)==100
+    a=metrics(c,m.opt.timestep)
+    assert (a["peak_force_N"]>0)==positive
+    assert a["peak_displacement_m"]<.016
+    _,old=measure(mj,m)
+    np.testing.assert_allclose(c[19::20],old)

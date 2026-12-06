@@ -56,3 +56,7 @@ v0.41.0 native CI 47658573719 passed six tests including positive and negative c
 
 ## v0.42.1
 Native CI 47664430323, job 146129056317: 6 passed, 2 failed, both mount controls rejected by strict 16-axis setup before simulation. No artifact generated. General CI 47664430333 succeeded. Separate 17-DOF loader now checks joint names, addresses and 16 actuator mappings without weakening robot-only validation. Existing acceptance tests unchanged; added strict-loader rejection regression. Corrected native runtime and MP4 pending.
+
+
+## v0.43.0 physics-rate force audit
+Native v0.42.1 run 47676415580 and general run 47676415592 succeeded. Artifact 15999052860: 30/100 contact frames, peak sampled normal force 0.131207965 N, peak mount displacement 2.493294 mm, tip RMSE 2.431965 mm. New opt-in physics-rate audit retains 25 Hz video and prior default sampling, records 2000 post-step solver samples, normal magnitude time integral, spring load proxy and distant negative control. Not a net wrench, tissue model or force controller. New runtime pending. Next validate audit then closed-loop synthetic force regulation.

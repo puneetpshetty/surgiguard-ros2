@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.43.0
+- Add physics-rate compliant contact audit and record verified v0.42.1 baseline.
+
 ## 0.42.1
 - Validate passive mount layout separately from strict 16-axis robot loader; retain original failed CI evidence.
 

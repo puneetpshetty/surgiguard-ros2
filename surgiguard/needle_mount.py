@@ -35,7 +35,7 @@ def contact_model(path, offset=(0.,0.,.006)):
         raise ValueError('unexpected joint addresses')
     return mj,m
 
-def measure(mj,m,frame=None):
+def measure(mj,m,frame=None,*,physics_rate=False):
     obstacle=mj.mj_name2id(m,mj.mjtObj.mjOBJ_GEOM,"contact_surrogate")
     samples=[]
     def observe(d):
@@ -46,13 +46,13 @@ def measure(mj,m,frame=None):
             wrench=np.zeros(6); mj.mj_contactForce(m,d,i,wrench)
             force+=max(0.,float(wrench[0])); count+=1
         samples.append([d.time,count,force,d.qpos[-1]])
-        if frame: frame(d)
-    trace=run_mount(mj,m,frame=observe)
+        if frame and (not physics_rate or len(samples)%20==0): frame(d)
+    trace=run_mount(mj,m,frame=observe,observe_every=1 if physics_rate else 20)
     contacts=np.asarray(samples)
     if not np.isfinite(contacts).all(): raise RuntimeError("nonfinite contact telemetry")
     return trace,contacts
 
-def run_mount(mj,m,frame=None):
+def run_mount(mj,m,frame=None,*,observe_every=20):
     d=mj.MjData(m); d.qpos[:16]=HOME
     d.mocap_pos[:]=[[0,.3,.15],[0,-.3,.15]]
     mj.mj_forward(m,d)
@@ -67,7 +67,7 @@ def run_mount(mj,m,frame=None):
         d.ctrl[:]=np.clip(d.qfrc_bias[:16]-d.qfrc_passive[:16]+KP*(target-d.qpos[:16])-KD*d.qvel[:16],m.actuator_ctrlrange[:,0],m.actuator_ctrlrange[:,1])
         mj.mj_step(m,d); mj.mj_forward(m,d)
         rows.append(np.r_[t,desired,d.site_xpos[s],d.ncon])
-        if frame and k%20==19: frame(d)
+        if frame and (k+1)%observe_every==0: frame(d)
     x=np.asarray(rows)
     if not np.isfinite(x).all(): raise RuntimeError("nonfinite trace")
     return x
