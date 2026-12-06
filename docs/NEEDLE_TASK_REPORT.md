@@ -1,0 +1,2 @@
+# Synthetic needle baseline v0.39.0
+Original 12 mm radius semicircular needle, 16 capsule segments, rigid virtual grasp on needle-driver wrist. Four-second joint-space reference, independent native FK target and measured tip telemetry, 2000 physics steps, 5 mm RMSE regression gate, native MP4. Needle contacts deliberately disabled; no grasp mechanics, puncture, tissue, suturing or safety claim. CI pending. Next add physical contact and independently defined task targets.

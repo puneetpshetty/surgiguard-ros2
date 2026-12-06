@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.39.0
+- Record successful native MoveIt execution; add synthetic rigidly attached curved needle tracking baseline and native CI.
+
 ## 0.38.2
 - Require active joint-state broadcaster and advancing complete state samples before MoveIt execution; preserve failed-run telemetry.
 

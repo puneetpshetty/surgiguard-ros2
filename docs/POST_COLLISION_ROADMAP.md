@@ -34,3 +34,10 @@ Run 47630424384 failed with MoveIt error -4: action client not connected to surg
 
 ## v0.38.2 complete joint-state readiness
 Native job 146040023223: six tests passed; controller activated, OMPL planned, but ExecuteTrajectory returned -4 because MoveIt could not receive full current joint state within 1 s. Joint-state broadcaster was only loading at abort and activated afterward. Require both controllers active and three advancing complete /joint_states messages before planning; retain independent native telemetry and save it even on failure. No tolerance changes. Runtime and video pending.
+
+
+## v0.38.2 verified integration closure
+Native run 47641826038 succeeded: 7 dedicated tests; OMPL RRTConnect 20.90666 ms, 12 waypoints, collision negative control and ExecuteTrajectory through native ros2_control passed; 39 independent native audit samples, maximum angular error 0.00469720462987902 rad, insertion error 0.000018148227538650197 m. General run 47641826023 passed (208 passed, 54 skipped). Artifact 15984232677 contains actual telemetry and replay. Scoped integration complete; no perception plugin or general collision safety claim.
+
+## v0.39.0
+Synthetic curved needle rigid-grasp tracking baseline implemented; native CI pending. Next physical grasp/contact and synthetic tissue interaction.
