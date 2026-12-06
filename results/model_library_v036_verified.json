@@ -1,0 +1,262 @@
+{
+  "scope": "original synthetic 16-axis offline instrument configurations, no OEM calibration, no certified safety",
+  "tool_parameters": {
+    "grasper": {
+      "length": 0.02,
+      "radius": 0.0018,
+      "mass": 0.003,
+      "pad_halfwidth": 0.002,
+      "color": "0.85 0.75 0.3 1"
+    },
+    "needle_driver": {
+      "length": 0.015,
+      "radius": 0.0023,
+      "mass": 0.0045,
+      "pad_halfwidth": 0.0025,
+      "color": "0.55 0.75 0.85 1"
+    },
+    "dissector": {
+      "length": 0.03,
+      "radius": 0.0013,
+      "mass": 0.0035,
+      "pad_halfwidth": 0.0014,
+      "color": "0.8 0.45 0.25 1"
+    }
+  },
+  "configurations": {
+    "grasper_pair": {
+      "tools": [
+        "grasper",
+        "grasper"
+      ],
+      "kinematic_parity": {
+        "configurations": 128,
+        "max_site_position_error_m": 8.804469334467935e-17,
+        "max_rotation_matrix_error": 1.3463600052204709e-15
+      },
+      "inertial_parity": {
+        "max_mass_error_kg": 3.8097303090012247e-13,
+        "max_inertia_tensor_error_kg_m2": 1.4399803215968552e-15,
+        "minimum_principal_inertia": 5.79452980952e-9
+      },
+      "audit": {
+        "configurations": 256,
+        "max_position_jacobian_fd_error": 3.696461514824382e-11,
+        "max_rcm_line_error_m": 3.50074762071373e-17,
+        "minimum_mass_matrix_eigenvalue": 0.00002546424437662599,
+        "max_mass_matrix_condition_mixed_units": 3023.985498465402,
+        "random_configurations_with_contact": 0
+      },
+      "workspace": {
+        "a": {
+          "sampled_min_xyz_m": [
+            -0.24419950358652742,
+            -0.13958365995459895,
+            0.025938595830192937
+          ],
+          "sampled_max_xyz_m": [
+            0.05468052131617908,
+            0.12287299852577108,
+            0.1991304608053047
+          ],
+          "normalized_jacobian_sigma_min_p05": 0.2788503359067364,
+          "normalized_jacobian_condition_p95": 6.14208489448528,
+          "near_singular_samples": 0
+        },
+        "b": {
+          "sampled_min_xyz_m": [
+            -0.0652149511858575,
+            -0.1270476888010018,
+            0.02055720102164876
+          ],
+          "sampled_max_xyz_m": [
+            0.2111416488985095,
+            0.1316538862443009,
+            0.1925282930091739
+          ],
+          "normalized_jacobian_sigma_min_p05": 0.267675661143463,
+          "normalized_jacobian_condition_p95": 6.449337285651435,
+          "near_singular_samples": 0
+        }
+      },
+      "motion": {
+        "physics_samples": 2000,
+        "contact_samples": 0,
+        "joint_rmse": [
+          0.012836196317846875,
+          0.008433665163511244,
+          0.0008963746160624129,
+          0.07338561192086533,
+          0.024493273180194158,
+          0.039855511539413586,
+          0.01706162362656239,
+          0.01707535828304307,
+          0.012840843038676771,
+          0.0084320717180978,
+          0.0008962427890946297,
+          0.07337088296701451,
+          0.024468637491022557,
+          0.039875712058755446,
+          0.01708530142907839,
+          0.017052131982714172
+        ]
+      }
+    },
+    "needle_grasper": {
+      "tools": [
+        "needle_driver",
+        "grasper"
+      ],
+      "kinematic_parity": {
+        "configurations": 128,
+        "max_site_position_error_m": 8.804469334467935e-17,
+        "max_rotation_matrix_error": 1.3463600052204709e-15
+      },
+      "inertial_parity": {
+        "max_mass_error_kg": 3.8097303090012247e-13,
+        "max_inertia_tensor_error_kg_m2": 1.4399803215968552e-15,
+        "minimum_principal_inertia": 5.79452980952e-9
+      },
+      "audit": {
+        "configurations": 256,
+        "max_position_jacobian_fd_error": 4.076905338653301e-11,
+        "max_rcm_line_error_m": 3.50074762071373e-17,
+        "minimum_mass_matrix_eigenvalue": 0.00002538215890081086,
+        "max_mass_matrix_condition_mixed_units": 3151.941943516409,
+        "random_configurations_with_contact": 0
+      },
+      "workspace": {
+        "a": {
+          "sampled_min_xyz_m": [
+            -0.23958698968409625,
+            -0.13508166411817335,
+            0.026711379945036036
+          ],
+          "sampled_max_xyz_m": [
+            0.05016328046985524,
+            0.11947849689999619,
+            0.19430364195459585
+          ],
+          "normalized_jacobian_sigma_min_p05": 0.2835393193528817,
+          "normalized_jacobian_condition_p95": 5.905596329832278,
+          "near_singular_samples": 0
+        },
+        "b": {
+          "sampled_min_xyz_m": [
+            -0.0652149511858575,
+            -0.1270476888010018,
+            0.02055720102164876
+          ],
+          "sampled_max_xyz_m": [
+            0.2111416488985095,
+            0.1316538862443009,
+            0.1925282930091739
+          ],
+          "normalized_jacobian_sigma_min_p05": 0.267675661143463,
+          "normalized_jacobian_condition_p95": 6.449337285651435,
+          "near_singular_samples": 0
+        }
+      },
+      "motion": {
+        "physics_samples": 2000,
+        "contact_samples": 0,
+        "joint_rmse": [
+          0.012840760757985703,
+          0.008435324588489791,
+          0.0008966316934530411,
+          0.07338686948890873,
+          0.02449869946123323,
+          0.039854367808175736,
+          0.01706047325547478,
+          0.017075446140776933,
+          0.012840843038676771,
+          0.0084320717180978,
+          0.0008962427890946297,
+          0.07337088296701451,
+          0.024468637491022557,
+          0.039875712058755446,
+          0.01708530142907839,
+          0.017052131982714172
+        ]
+      }
+    },
+    "dissector_needle": {
+      "tools": [
+        "dissector",
+        "needle_driver"
+      ],
+      "kinematic_parity": {
+        "configurations": 128,
+        "max_site_position_error_m": 8.441528768080324e-17,
+        "max_rotation_matrix_error": 1.3463600052204709e-15
+      },
+      "inertial_parity": {
+        "max_mass_error_kg": 3.8097303090012247e-13,
+        "max_inertia_tensor_error_kg_m2": 1.4399803215968552e-15,
+        "minimum_principal_inertia": 3.4458980098e-9
+      },
+      "audit": {
+        "configurations": 256,
+        "max_position_jacobian_fd_error": 5.892880943973453e-11,
+        "max_rcm_line_error_m": 3.50074762071373e-17,
+        "minimum_mass_matrix_eigenvalue": 0.00002538097883686394,
+        "max_mass_matrix_condition_mixed_units": 3152.1365822450025,
+        "random_configurations_with_contact": 0
+      },
+      "workspace": {
+        "a": {
+          "sampled_min_xyz_m": [
+            -0.25342453139138976,
+            -0.1485876516274502,
+            0.023117990292332385
+          ],
+          "sampled_max_xyz_m": [
+            0.06371500300882675,
+            0.12966200177732082,
+            0.20878409850672242
+          ],
+          "normalized_jacobian_sigma_min_p05": 0.2692313644007259,
+          "normalized_jacobian_condition_p95": 6.690080867288671,
+          "near_singular_samples": 0
+        },
+        "b": {
+          "sampled_min_xyz_m": [
+            -0.06115649488415523,
+            -0.1231339104949101,
+            0.021318395382472252
+          ],
+          "sampled_max_xyz_m": [
+            0.20936271677649632,
+            0.12734952465595906,
+            0.18764517362983965
+          ],
+          "normalized_jacobian_sigma_min_p05": 0.2729182246566102,
+          "normalized_jacobian_condition_p95": 6.198413073104049,
+          "near_singular_samples": 0
+        }
+      },
+      "motion": {
+        "physics_samples": 2000,
+        "contact_samples": 0,
+        "joint_rmse": [
+          0.012838739609425987,
+          0.00843402176473271,
+          0.0008964616873010589,
+          0.07338991501944407,
+          0.024501655317541452,
+          0.03986244540302015,
+          0.01706149856064536,
+          0.01708370314782208,
+          0.012846070977292885,
+          0.008433504780150312,
+          0.0008964798139074766,
+          0.0733703532316701,
+          0.024470193691633,
+          0.03987703964228162,
+          0.017085075488721842,
+          0.0170513199397522
+        ]
+      }
+    }
+  }
+}

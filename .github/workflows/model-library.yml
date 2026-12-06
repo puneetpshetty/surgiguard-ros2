@@ -22,7 +22,7 @@ jobs:
       - run: MUJOCO_GL=egl python -m surgiguard.model_library
       - uses: actions/upload-artifact@v4
         with:
-          name: surgiguard-model-library-v036
+          name: surgiguard-model-library-v0361
           path: |
             results/model_library/
             media/model_library/

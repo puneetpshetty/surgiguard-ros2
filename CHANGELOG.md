@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.36.1
+- Preserve verified v0.36 native measurements and enforce full-population model fidelity gates with negative controls. Scoped synthetic model acceptance achieved at v0.36.0; new gate CI pending.
+
 ## 0.36.0
 - Add original offline instrument variants, named TCPs, model generation, native workspace, Jacobian, RCM and mass/inertia consistency audits, four regression cases and native 12-second demonstration. Verification pending.
 

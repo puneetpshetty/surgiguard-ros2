@@ -139,7 +139,7 @@ def render_variants(path,models):
                     renderer.update_scene(d,camera=camera)
                     im=Image.fromarray(renderer.render());draw=ImageDraw.Draw(im)
                     draw.rectangle((0,0,800,72),fill=(17,24,39));font=ImageFont.load_default(size=18)
-                    draw.text((12,10),f"SurgiGuard v0.36 | {name} | native dynamics",font=font,fill="white")
+                    draw.text((12,10),f"SurgiGuard v0.36.1 | {name} | native dynamics",font=font,fill="white")
                     draw.text((12,38),f"t={d.time:.2f}s | 16 axes | contacts={d.ncon}",font=font,fill="white")
                     proc.stdin.write(im.tobytes())
                 rows=experiment(mj,m,frame)
@@ -148,6 +148,20 @@ def render_variants(path,models):
     finally:proc.stdin.close();status=proc.wait()
     if status or not path.exists() or not path.stat().st_size:raise RuntimeError("render failed")
     return results
+
+
+
+def enforce_fidelity(result):
+    """Fail closed on registered model-fidelity thresholds, not contact safety."""
+    p=result["kinematic_parity"];i=result["inertial_parity"];a=result["audit"]
+    checks=[(p["max_site_position_error_m"],1e-8),(p["max_rotation_matrix_error"],1e-8),
+            (i["max_mass_error_kg"],1e-9),(i["max_inertia_tensor_error_kg_m2"],1e-9),
+            (a["max_position_jacobian_fd_error"],1e-7),(a["max_rcm_line_error_m"],1e-8)]
+    if any(not np.isfinite(x) or x<0 or x>limit for x,limit in checks):
+        raise ValueError("model fidelity threshold failed")
+    for x in (i["minimum_principal_inertia"],a["minimum_mass_matrix_eigenvalue"]):
+        if not np.isfinite(x) or x<=0:raise ValueError("non-positive inertia")
+
 
 def main():
     p=argparse.ArgumentParser();p.add_argument("--no-video",action="store_true");args=p.parse_args()
@@ -162,7 +176,8 @@ def main():
             w=csv.writer(f);w.writerow(["index","arm","x_m","y_m","z_m","sigma_min","condition","rcm_m","configuration_contact"]);w.writerows(rows)
         result[name]={"tools":[a,b],"kinematic_parity":parity(mj,m,up,128),"inertial_parity":mass_audit(mj,m,up),
                       "audit":audit,"workspace":summarize_workspace(rows)}
-    dynamics={name:experiment(*setup(mp)) for name,mp in models.items()} if args.no_video else render_variants(Path("media/model_library/v0.36.0_tool_library.mp4"),models)
+    for metrics in result.values():enforce_fidelity(metrics)
+    dynamics={name:experiment(*setup(mp)) for name,mp in models.items()} if args.no_video else render_variants(Path("media/model_library/v0.36.1_tool_library.mp4"),models)
     for name,x in dynamics.items():
         np.savez_compressed(out/f"{name}_motion.npz",telemetry=x)
         result[name]["motion"]={"physics_samples":len(x),"contact_samples":int(np.count_nonzero(x[:,-1])),
