@@ -1,0 +1,31 @@
+name: Modular twin and URDF parity
+on:
+  push:
+    branches: [surgiguard-ros2]
+    paths:
+      - 'models/modular_dual.xml'
+      - 'surgiguard/modular_twin.py'
+      - 'tests/test_modular_twin.py'
+      - '.github/workflows/modular-twin.yml'
+  workflow_dispatch:
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install '.[test,visual,physics,mpc]'
+      - run: python -m pytest -q tests/test_modular_twin.py
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri
+      - run: MUJOCO_GL=egl python -m surgiguard.modular_twin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surgiguard-modular-twin-v031
+          path: |
+            results/modular_twin/
+            media/modular_twin/
+          if-no-files-found: error
+          retention-days: 30

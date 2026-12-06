@@ -1,0 +1,142 @@
+<mujoco model="SurgiGuard original modular articulated twin v0.31">
+  <compiler angle="radian"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <visual>
+    <global offwidth="800" offheight="600"/>
+  </visual>
+  <default>
+    <joint limited="true" damping="0.008" frictionloss="0.0001"/>
+    <geom rgba="0.3 0.5 0.65 1" contype="0" conaffinity="0" friction="0.6 0.02 0.002"/>
+  </default>
+  <worldbody>
+<light pos="0 -0.4 0.5" dir="0 0.5 -1"/>
+<body name="a_mount" pos="-0.09 0 0">
+
+    
+    <geom name="a_base" type="cylinder" pos="0 0 -0.055" size="0.055 0.012" rgba="0.16 0.22 0.28 1" contype="1" conaffinity="2"/>
+    <geom type="box" pos="-0.052 0 -0.025" size="0.006 0.01 0.025" name="a_frame_geom_1" contype="1" conaffinity="2"/>
+    <geom type="box" pos="0.052 0 -0.025" size="0.006 0.01 0.025" name="a_frame_geom_2" contype="1" conaffinity="2"/>
+    <site name="a_trocar" pos="0 0 0" size="0.004" rgba="1 0.5 0 1"/>
+    <body name="a_yaw_frame">
+      <joint name="a_yaw" type="hinge" axis="0 1 0" range="-1 1" armature="0.003"/>
+      <geom type="box" pos="0 -0.035 0" size="0.04 0.004 0.004" mass="0.025" name="a_frame_geom_3" contype="1" conaffinity="2"/>
+      <geom type="box" pos="0 0.035 0" size="0.04 0.004 0.004" mass="0.025" name="a_frame_geom_4" contype="1" conaffinity="2"/>
+      <geom type="box" pos="-0.036 0 0" size="0.004 0.035 0.004" mass="0.025" name="a_frame_geom_5" contype="1" conaffinity="2"/>
+      <geom type="box" pos="0.036 0 0" size="0.004 0.035 0.004" mass="0.025" name="a_frame_geom_6" contype="1" conaffinity="2"/>
+      <body name="a_pitch_frame">
+        <joint name="a_pitch" type="hinge" axis="-1 0 0" range="-0.7 0.7" armature="0.002"/>
+        <geom type="box" pos="0 0 -0.02" size="0.02 0.004 0.004" mass="0.025" rgba="0.8 0.65 0.25 1" name="a_frame_geom_7" contype="1" conaffinity="2"/>
+        <geom type="box" pos="0 0 0.02" size="0.02 0.004 0.004" mass="0.025" rgba="0.8 0.65 0.25 1" name="a_frame_geom_8" contype="1" conaffinity="2"/>
+        <geom type="box" pos="-0.016 0 0" size="0.004 0.004 0.02" mass="0.025" rgba="0.8 0.65 0.25 1" name="a_frame_geom_9" contype="1" conaffinity="2"/>
+        <geom type="box" pos="0.016 0 0" size="0.004 0.004 0.02" mass="0.025" rgba="0.8 0.65 0.25 1" name="a_frame_geom_10" contype="1" conaffinity="2"/>
+        <body name="a_slider">
+          <joint name="a_insertion" type="slide" axis="0 0 1" range="0.04 0.16" damping="0.25"/>
+          <geom name="a_shaft" type="capsule" fromto="0 0 -0.20 0 0 0" size="0.002" mass="0.04" rgba="0.7 0.75 0.8 1" contype="1" conaffinity="2"/>
+          <body name="a_roll_frame">
+            <joint name="a_roll" type="hinge" axis="0 0 1" range="-3.14159 3.14159" armature="0.0002" damping="0.008"/>
+            <geom name="a_roll_collar" type="cylinder" pos="0 0 -0.008" size="0.0048 0.006" mass="0.006" rgba="0.25 0.32 0.38 1" contype="1" conaffinity="2"/>
+          <body name="a_wrist_pitch_frame">
+            <joint name="a_wrist_pitch" type="hinge" axis="0 1 0" range="-0.8 0.8" armature="0.00015" damping="0.004"/>
+            <geom name="a_wrist_pitch_link" type="capsule" fromto="0 0 0 0 0 0.012" size="0.004" mass="0.012" rgba="0.15 0.6 0.7 1" contype="1" conaffinity="2"/>
+            <body name="a_wrist_yaw_frame" pos="0 0 0.012">
+              <joint name="a_wrist_yaw" type="hinge" axis="1 0 0" range="-0.8 0.8" armature="0.00015" damping="0.004"/>
+              <geom name="a_wrist_yaw_link" type="capsule" fromto="0 0 0 0 0 0.012" size="0.004" mass="0.012" rgba="0.2 0.7 0.65 1" contype="1" conaffinity="2"/>
+              <body name="a_jaw_right_frame" pos="0.006 0 0.012">
+                <joint name="a_jaw_right" type="hinge" axis="0 1 0" range="0 0.65" armature="0.000025" damping="0.002"/>
+                <geom name="a_jaw_right_link" type="capsule" fromto="0 0 0 0 0 0.020" size="0.0018" mass="0.003" rgba="0.85 0.75 0.3 1" contype="1" conaffinity="2"/>
+                <geom name="a_jaw_right_pad" type="box" pos="0 0 0.013" size="0.0015 0.002 0.004" mass="0.0005" rgba="0.24 0.27 0.30 1" contype="1" conaffinity="2"/>
+                <site name="a_jaw_right_tip" pos="0 0 0.020" size="0.001"/>
+              </body>
+              <body name="a_jaw_left_frame" pos="-0.006 0 0.012">
+                <joint name="a_jaw_left" type="hinge" axis="0 -1 0" range="0 0.65" armature="0.000025" damping="0.002"/>
+                <geom name="a_jaw_left_link" type="capsule" fromto="0 0 0 0 0 0.020" size="0.0018" mass="0.003" rgba="0.85 0.75 0.3 1" contype="1" conaffinity="2"/>
+                <geom name="a_jaw_left_pad" type="box" pos="0 0 0.013" size="0.0015 0.002 0.004" mass="0.0005" rgba="0.24 0.27 0.30 1" contype="1" conaffinity="2"/>
+                <site name="a_jaw_left_tip" pos="0 0 0.020" size="0.001"/>
+              </body>
+            </body>
+          </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  
+</body>
+<body name="b_mount" pos="0.09 0 0">
+
+    
+    <geom name="b_base" type="cylinder" pos="0 0 -0.055" size="0.055 0.012" rgba="0.16 0.22 0.28 1" contype="2" conaffinity="1"/>
+    <geom type="box" pos="-0.052 0 -0.025" size="0.006 0.01 0.025" name="b_frame_geom_1" contype="2" conaffinity="1"/>
+    <geom type="box" pos="0.052 0 -0.025" size="0.006 0.01 0.025" name="b_frame_geom_2" contype="2" conaffinity="1"/>
+    <site name="b_trocar" pos="0 0 0" size="0.004" rgba="1 0.5 0 1"/>
+    <body name="b_yaw_frame">
+      <joint name="b_yaw" type="hinge" axis="0 1 0" range="-1 1" armature="0.003"/>
+      <geom type="box" pos="0 -0.035 0" size="0.04 0.004 0.004" mass="0.025" name="b_frame_geom_3" contype="2" conaffinity="1"/>
+      <geom type="box" pos="0 0.035 0" size="0.04 0.004 0.004" mass="0.025" name="b_frame_geom_4" contype="2" conaffinity="1"/>
+      <geom type="box" pos="-0.036 0 0" size="0.004 0.035 0.004" mass="0.025" name="b_frame_geom_5" contype="2" conaffinity="1"/>
+      <geom type="box" pos="0.036 0 0" size="0.004 0.035 0.004" mass="0.025" name="b_frame_geom_6" contype="2" conaffinity="1"/>
+      <body name="b_pitch_frame">
+        <joint name="b_pitch" type="hinge" axis="-1 0 0" range="-0.7 0.7" armature="0.002"/>
+        <geom type="box" pos="0 0 -0.02" size="0.02 0.004 0.004" mass="0.025" rgba="0.8 0.65 0.25 1" name="b_frame_geom_7" contype="2" conaffinity="1"/>
+        <geom type="box" pos="0 0 0.02" size="0.02 0.004 0.004" mass="0.025" rgba="0.8 0.65 0.25 1" name="b_frame_geom_8" contype="2" conaffinity="1"/>
+        <geom type="box" pos="-0.016 0 0" size="0.004 0.004 0.02" mass="0.025" rgba="0.8 0.65 0.25 1" name="b_frame_geom_9" contype="2" conaffinity="1"/>
+        <geom type="box" pos="0.016 0 0" size="0.004 0.004 0.02" mass="0.025" rgba="0.8 0.65 0.25 1" name="b_frame_geom_10" contype="2" conaffinity="1"/>
+        <body name="b_slider">
+          <joint name="b_insertion" type="slide" axis="0 0 1" range="0.04 0.16" damping="0.25"/>
+          <geom name="b_shaft" type="capsule" fromto="0 0 -0.20 0 0 0" size="0.002" mass="0.04" rgba="0.7 0.75 0.8 1" contype="2" conaffinity="1"/>
+          <body name="b_roll_frame">
+            <joint name="b_roll" type="hinge" axis="0 0 1" range="-3.14159 3.14159" armature="0.0002" damping="0.008"/>
+            <geom name="b_roll_collar" type="cylinder" pos="0 0 -0.008" size="0.0048 0.006" mass="0.006" rgba="0.25 0.32 0.38 1" contype="2" conaffinity="1"/>
+          <body name="b_wrist_pitch_frame">
+            <joint name="b_wrist_pitch" type="hinge" axis="0 1 0" range="-0.8 0.8" armature="0.00015" damping="0.004"/>
+            <geom name="b_wrist_pitch_link" type="capsule" fromto="0 0 0 0 0 0.012" size="0.004" mass="0.012" rgba="0.15 0.6 0.7 1" contype="2" conaffinity="1"/>
+            <body name="b_wrist_yaw_frame" pos="0 0 0.012">
+              <joint name="b_wrist_yaw" type="hinge" axis="1 0 0" range="-0.8 0.8" armature="0.00015" damping="0.004"/>
+              <geom name="b_wrist_yaw_link" type="capsule" fromto="0 0 0 0 0 0.012" size="0.004" mass="0.012" rgba="0.2 0.7 0.65 1" contype="2" conaffinity="1"/>
+              <body name="b_jaw_right_frame" pos="0.006 0 0.012">
+                <joint name="b_jaw_right" type="hinge" axis="0 1 0" range="0 0.65" armature="0.000025" damping="0.002"/>
+                <geom name="b_jaw_right_link" type="capsule" fromto="0 0 0 0 0 0.020" size="0.0018" mass="0.003" rgba="0.85 0.75 0.3 1" contype="2" conaffinity="1"/>
+                <geom name="b_jaw_right_pad" type="box" pos="0 0 0.013" size="0.0015 0.002 0.004" mass="0.0005" rgba="0.24 0.27 0.30 1" contype="2" conaffinity="1"/>
+                <site name="b_jaw_right_tip" pos="0 0 0.020" size="0.001"/>
+              </body>
+              <body name="b_jaw_left_frame" pos="-0.006 0 0.012">
+                <joint name="b_jaw_left" type="hinge" axis="0 -1 0" range="0 0.65" armature="0.000025" damping="0.002"/>
+                <geom name="b_jaw_left_link" type="capsule" fromto="0 0 0 0 0 0.020" size="0.0018" mass="0.003" rgba="0.85 0.75 0.3 1" contype="2" conaffinity="1"/>
+                <geom name="b_jaw_left_pad" type="box" pos="0 0 0.013" size="0.0015 0.002 0.004" mass="0.0005" rgba="0.24 0.27 0.30 1" contype="2" conaffinity="1"/>
+                <site name="b_jaw_left_tip" pos="0 0 0.020" size="0.001"/>
+              </body>
+            </body>
+          </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  
+</body>
+<body name="moving_obstacle" mocap="true" pos="-0.035 0.09 0.145">
+  <geom name="obstacle_sphere" type="sphere" size="0.012" contype="4" conaffinity="3" rgba="0.85 0.2 0.18 0.85"/>
+</body>
+<body name="moving_obstacle_2" mocap="true" pos="0.035 -0.085 0.135">
+  <geom name="obstacle_sphere_2" type="sphere" size="0.010" contype="4" conaffinity="3" rgba="0.95 0.55 0.12 0.85"/>
+</body>
+</worldbody>
+<actuator>
+    <motor name="a_yaw_motor" joint="a_yaw" ctrlrange="-0.12 0.12" ctrllimited="true"/>
+    <motor name="a_pitch_motor" joint="a_pitch" ctrlrange="-0.12 0.12" ctrllimited="true"/>
+    <motor name="a_insertion_motor" joint="a_insertion" ctrlrange="-3 3" ctrllimited="true"/>
+    <motor name="a_roll_motor" joint="a_roll" ctrlrange="-0.08 0.08" ctrllimited="true"/>
+    <motor name="a_wrist_pitch_motor" joint="a_wrist_pitch" ctrlrange="-0.08 0.08" ctrllimited="true"/>
+    <motor name="a_wrist_yaw_motor" joint="a_wrist_yaw" ctrlrange="-0.08 0.08" ctrllimited="true"/>
+    <motor name="a_jaw_right_motor" joint="a_jaw_right" ctrlrange="-0.025 0.025" ctrllimited="true"/>
+    <motor name="a_jaw_left_motor" joint="a_jaw_left" ctrlrange="-0.025 0.025" ctrllimited="true"/>
+  
+    <motor name="b_yaw_motor" joint="b_yaw" ctrlrange="-0.12 0.12" ctrllimited="true"/>
+    <motor name="b_pitch_motor" joint="b_pitch" ctrlrange="-0.12 0.12" ctrllimited="true"/>
+    <motor name="b_insertion_motor" joint="b_insertion" ctrlrange="-3 3" ctrllimited="true"/>
+    <motor name="b_roll_motor" joint="b_roll" ctrlrange="-0.08 0.08" ctrllimited="true"/>
+    <motor name="b_wrist_pitch_motor" joint="b_wrist_pitch" ctrlrange="-0.08 0.08" ctrllimited="true"/>
+    <motor name="b_wrist_yaw_motor" joint="b_wrist_yaw" ctrlrange="-0.08 0.08" ctrllimited="true"/>
+    <motor name="b_jaw_right_motor" joint="b_jaw_right" ctrlrange="-0.025 0.025" ctrllimited="true"/>
+    <motor name="b_jaw_left_motor" joint="b_jaw_left" ctrlrange="-0.025 0.025" ctrllimited="true"/>
+  </actuator>
+<keyframe><key name="home" qpos="0 0 0.105 0 0 0 0.15 0.15 0 0 0.105 0 0 0 0.15 0.15"/></keyframe>
+</mujoco>
