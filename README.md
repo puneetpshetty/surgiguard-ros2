@@ -1,8 +1,10 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.16.0 — articulated wrist/gripper prototype, not a medical device.**
+**Release 0.17.0 — dual articulated contact prototype, not a medical device.**
 
-New [articulated wrist/gripper](docs/ARTICULATED_WRIST_REPORT.md) adds two distal wrist joints and two independently actuated jaws to an isolated gimbal model. Native test and render execution pending CI.
+New [dual articulated contact prototype](docs/DUAL_ARTICULATED_REPORT.md) adds full cross-arm primitive collision masks, paired native motion telemetry and engine rendering; native results pending CI.
+
+The [articulated wrist/gripper](docs/ARTICULATED_WRIST_REPORT.md) adds two distal wrist joints and two independently actuated jaws to an isolated gimbal model. Native test and render execution pending CI.
 
 Latest milestone: an isolated MuJoCo tip-contact experiment with force telemetry and a paired axial reference guard. See [contact report](docs/CONTACT_REPORT.md). The original 3-DOF gimbal model and native MuJoCo tests passed v0.8.0 [CI](https://github.com/puneetpshetty/surgiguard-ros2/actions/runs/46931292401); v0.9.0 contact physics CI passed. The [dual fixture](docs/NATIVE_DUAL_REPORT.md) passed native CI. The new [feedback governor](docs/FEEDBACK_DUAL_REPORT.md) passed native CI with zero observed contact-force samples across three fixtures. See [stopping report](docs/STOPPING_REPORT.md) for measured results and the new pending braking ablation. ROS 2 runtime and commercial robot geometry are not established.
 
