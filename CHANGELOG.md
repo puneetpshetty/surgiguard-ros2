@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.29.1
+- Add stale-sensor latched local position hold, early threshold ablation, diagnostic forecast, matched development fixtures, four tests and native video. Preserve registered v0.29 workflow and defaults. Native validation pending.
+- Record v0.28 dropout failure: 244 obstacle-contact samples with unconditional retreat versus zero fixed-age baseline.
+
 ## 0.29.0
 - Register 500 paired seeded native trials across nominal and adverse cohorts, scenario parameterization, independent reference audit, Wilson intervals, complete-set aggregation, five tests and representative native video workflow. Execution pending.
 

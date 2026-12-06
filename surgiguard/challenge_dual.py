@@ -145,7 +145,26 @@ def recovery_time(rows,dt,hold=.10):
     return None
 
 
-def experiment(fixture="unexpected_dropout",seed=28,frame=None,duration=4.,stats=None,scenario=None):
+def local_hold_reference(q,lower,upper,latched=None):
+    """Latch the local servo position once, without repeated target chasing.
+
+    Assumes independent local joint feedback remains available even when
+    high-level timestamped measurements are stale. Simulation only.
+    """
+    q,lo,hi = map(lambda a:np.asarray(a,float),(q,lower,upper))
+    if q.shape!=(14,) or lo.shape!=(14,) or hi.shape!=(14,) or not np.isfinite([q,lo,hi]).all() or np.any(lo>hi):
+        raise ValueError("invalid local feedback or limits")
+    if latched is None:
+        return np.clip(q,lo,hi)
+    latched = np.asarray(latched,float)
+    if latched.shape!=(14,) or not np.isfinite(latched).all() or np.any(latched<lo) or np.any(latched>hi):
+        raise ValueError("invalid latched reference")
+    return latched.copy()
+
+
+def experiment(fixture="unexpected_dropout",seed=28,frame=None,duration=4.,stats=None,scenario=None,policies=("fixed_age","retreat")):
+    if len(policies)!=2 or any(p not in ("fixed_age","retreat","hold","early_hold") for p in policies):
+        raise ValueError("invalid paired fallback policies")
     mj,m,groups,obs = setup()
     _,plant,pg,po = setup()
     plant.dof_damping[:] *= 1.20 if scenario is None else scenario.damping
@@ -160,6 +179,7 @@ def experiment(fixture="unexpected_dropout",seed=28,frame=None,duration=4.,stats
     states = [home(mj,plant),home(mj,plant)]
     histories,rows,records = [[],[]],[[],[]],[[],[]]
     warm = [None,None]
+    latch = [None,None]
     held = [HOME_PAIR.copy(),HOME_PAIR.copy()]
     decisions = [(0.,0.,True,0.),(0.,0.,True,0.)]
     dt = float(plant.opt.timestep)
@@ -180,24 +200,39 @@ def experiment(fixture="unexpected_dropout",seed=28,frame=None,duration=4.,stats
             if k%CONTROL_STEPS==0:
                 start = perf_counter()
                 est = estimate_at(histories[i],t,m.jnt_range[:,0],m.jnt_range[:,1],lag=lag)
+                policy = policies[i]
                 stale = est[4]>MAX_AGE
+                fallback = policy!="fixed_age" and est[4]>(.10 if policy=="early_hold" else MAX_AGE)
                 deadline = start+BUDGET_S
                 template = np.stack([desired,desired_fn(t+dt+STAGE_STEPS*dt)])
                 # Stale-aware policy explicitly flags the unverified retreat
                 # rather than trusting a stale feasibility label.
-                if i and stale:
-                    plan = np.tile(retreat_reference(),(2,1))
-                    score,unresolved,n,interrupt,retreat = -1.,True,0,False,True
+                if fallback:
+                    if policy=="retreat":
+                        plan = np.tile(retreat_reference(),(2,1))
+                        score,unresolved,n,interrupt,retreat = -1.,True,0,False,True
+                    else:
+                        # Independent simulated local servo feedback; high-level
+                        # sensor data remain stale. Never assert obstacle safety.
+                        latch[i] = local_hold_reference(d.qpos,plant.jnt_range[:,0],plant.jnt_range[:,1],latch[i])
+                        plan = np.tile(latch[i],(2,1))
+                        score,unresolved,n,interrupt,retreat = -1.,True,0,False,False
+                        try:
+                            bounds = forecast(mj,m,scratch,geo,est,plan,t,deadline,True)
+                            score,n = float(bounds.min()),1
+                        except BudgetExpired:
+                            interrupt = True
                     warm[i] = None
                 else:
+                    latch[i] = None
                     plan,score,unresolved,n,status,interrupt,retreat = solve_progress(
-                        lambda p:forecast(mj,m,scratch,geo,est,p,t,deadline,bool(i)),
+                        lambda p:forecast(mj,m,scratch,geo,est,p,t,deadline,policy!="fixed_age"),
                         template,warm[i],deadline)
                     warm[i] = plan.copy() if n else None
                 held[i] = plan[0].copy()
                 ms = (perf_counter()-start)*1000
-                decisions[i] = (-2. if retreat else 1.,score,unresolved,ms)
-                records[i].append([t,n,float(interrupt),float(retreat),ms,est[4],float(stale),float(i and stale)])
+                decisions[i] = (-2. if retreat else -4. if fallback else 1.,score,unresolved,ms)
+                records[i].append([t,n,float(interrupt),float(retreat),ms,est[4],float(stale),float(fallback)])
             d.mocap_pos[:] = center_fn(t+dt)
             step(mj,plant,d,held[i])
             n,f = cross_contacts(mj,plant,d,pg)
@@ -215,9 +250,9 @@ def experiment(fixture="unexpected_dropout",seed=28,frame=None,duration=4.,stats
     return np.asarray(rows)
 
 
-def metrics(rows,stats):
-    result = summarize(rows[:,:,:56],MODES)
-    for i,mode in enumerate(MODES):
+def metrics(rows,stats,modes=MODES):
+    result = summarize(rows[:,:,:56],modes)
+    for i,mode in enumerate(modes):
         r,w = rows[i],stats[i]
         err = r[:,14:28]-r[:,42:56]
         close = (np.max(np.abs(err[:,[0,7]]),axis=1)<=.1)&(np.max(np.abs(err[:,[2,9]]),axis=1)<=.005)
