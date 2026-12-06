@@ -1,8 +1,10 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.30.0rc2 — nominal collision avoidance research candidate, not a medical device.**
+**Release 0.30.0rc3 — nominal collision avoidance research candidate, not a medical device.**
 
 **[Collision avoidance release report](docs/COLLISION_AVOIDANCE_RELEASE.md):** 600 paired native trials completed, all registered nominal checks passed; adverse collision failures remain open. The unrestricted release is blocked. v0.29.3 fallback development passed native tests and completed four comparisons; independent 100-pair evaluation pending.
+
+New [goal-preserving detour planner](docs/GOAL_DETOUR_REPORT.md) uses reduced-axis A* and swept clearance checks; native paired goal-execution comparison pending.
 
 New [risk-ranked fallback](docs/RISK_FALLBACK_REPORT.md) evaluates bounded motion alternatives under stale obstacle observations; all fallback decisions remain unresolved, native results pending.
 

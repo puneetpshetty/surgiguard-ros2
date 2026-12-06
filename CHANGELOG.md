@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.30.0rc3
+- Add goal-preserving reduced-axis lattice A* detours, full-link swept edge checks, native execution comparisons, five regression cases and native MP4. Static known-obstacle scope; validation pending.
+
 ## 0.30.0rc2
 - Record measured risk-ranked fallback development evidence and register independent 100-pair validation; count all fallback actions in acceptance metrics, not just retreat. Two new evidence tests and native evaluation pending. Unrestricted release remains blocked.
 

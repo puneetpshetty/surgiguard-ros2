@@ -49,3 +49,6 @@ This candidate consolidates validated nominal research evidence and reproducibil
 CI 47601767303, job 145931365864, artifact 15966789431: five tests passed, four matched four-second comparisons completed; both retreat and risk-ranked policies recorded zero contacts in this run. Risk-ranked minimum obstacle gaps 23.195, 29.594, 20.743 and 21.235 mm; tracking tolerance fractions 0.3995, 0.3945, 0.4005 and 0.4040; p99 <=17.223 ms. Both policies recorded zero contacts, so no comparative contact reduction was established; historical same-seed timed-controller outcomes differ and remain valid evidence of timing sensitivity. Stale-aware risk action count 17 per dropout scenario; all are unresolved by design. Independent validation required, no universal safety claim.
 
 Independent risk-ranked evaluation protocol: [RISK_REVALIDATION_REPORT.md](RISK_REVALIDATION_REPORT.md). Native execution pending. Candidate remains nominal-only.
+
+
+Goal-preserving alternative path planning: [GOAL_DETOUR_REPORT.md](GOAL_DETOUR_REPORT.md). Reduced-axis static known-obstacle implementation added; native validation pending. Unrestricted release remains blocked.
