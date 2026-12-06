@@ -64,3 +64,9 @@ CI 47602669568, job 145934215346, artifact 15967642092: five tests passed; both 
 Dynamic goal recovery implementation: [DYNAMIC_GOAL_REPORT.md](DYNAMIC_GOAL_REPORT.md), native results pending.
 
 Registered dynamic goal benchmark: [GOAL_VALIDATION_REPORT.md](GOAL_VALIDATION_REPORT.md), 32 fresh pairs with independent wait-then-detour witness; execution pending. Unrestricted release remains blocked.
+
+
+## Verified rc4 development evidence
+CI 47603291315, job 145936172781, artifact 15967862399. Four tests passed; open-loop 3196 contact samples vs governed zero across 28000 physics samples; all four goals reached in both. Governed minimum gaps -1.641, 7.019, 7.311, 7.249 mm; all four missed 10 mm clearance. p99 <=17.173 ms, zero deadline misses in 2800 governed decisions. Negative AABB proxy does not establish physical penetration. All results are synthetic. rc6 targets the remaining clearance failure in a single-incursion task.
+
+Observation-gated departure: [DEPARTURE_GATE_REPORT.md](DEPARTURE_GATE_REPORT.md), native validation pending.

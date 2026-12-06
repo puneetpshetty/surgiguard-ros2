@@ -88,7 +88,9 @@ def actions(path,times,progress,period,local,arm,lo,hi,stale):
     return opts
 
 
-def experiment(name="left_tool",seed=301,fault="moving",frame=None,stats=None,duration=DURATION,scenario=None):
+def experiment(name="left_tool",seed=301,fault="moving",frame=None,stats=None,duration=DURATION,scenario=None,departure_gate=False):
+    from surgiguard.departure_gate import DepartureGate
+    gate=DepartureGate() if departure_gate else None
     path,meta=make_plan(name)
     if path is None:raise RuntimeError("no registered geometric path")
     times=schedule(path)
@@ -126,11 +128,16 @@ def experiment(name="left_tool",seed=301,fault="moving",frame=None,stats=None,du
             # Local servo state remains available, unlike the delayed obstacle data.
             est=(np.clip(d.qpos,lo,hi),d.qvel.copy(),est[2],est[3],est[4])
             stale=est[4]>MAX_AGE
-            options=actions(path,times,progress,period,d.qpos,arm,lo,hi,stale)
+            blocked=gate is not None and not gate.update(t,est)
+            options=actions(path,times,progress,period,d.qpos,arm,lo,hi,stale or blocked)
+            if blocked:
+                # Preserve the safe staging configuration while waiting; the
+                # normal bounded retract/local-hold alternatives remain.
+                options.insert(0,(0,progress,np.tile(start,(2,1))))
             code,new_progress,plan,score,unresolved,n,interrupted=choose_action(
                 options,lambda p:forecast(mj,m,scratch,geo,est,p,t,deadline,True,stage_steps=STAGE_STEPS),deadline)
             # Never advance virtual time on an unresolved forecast or stale data.
-            if not unresolved and not stale:progress=new_progress
+            if not unresolved and not stale and not blocked:progress=new_progress
             if stale:unresolved=True
             held=plan[0].copy();ms=1000*(perf_counter()-begun)
             records.append([t,progress,code,score,float(unresolved),n,float(interrupted),ms,est[4],float(stale)])
@@ -147,7 +154,7 @@ def experiment(name="left_tool",seed=301,fault="moving",frame=None,stats=None,du
                 float(unresolved if i else False),ms if i else 0.,
                 *d.mocap_pos[0],*goal,*q,*d.qpos])
         if frame is not None and k%20==19:frame(plant,states,[r[-1] for r in rows])
-    if stats is not None:stats.update({"planning":meta,"duration_s":duration,"path_duration_s":float(times[-1]),"decisions":np.asarray(records)})
+    if stats is not None:stats.update({"planning":meta,"duration_s":duration,"path_duration_s":float(times[-1]),"decisions":np.asarray(records),"departure_gate_opened_at_s":None if gate is None else gate.opened_at})
     return np.asarray(rows)
 
 

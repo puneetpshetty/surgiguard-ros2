@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.30.0rc6
+- Add measurement-driven departure interlock for a single temporary obstruction, preserve rc5 defaults and register 24 disjoint paired goal tests. Four regression cases and native video pending.
+- Record rc4 evidence: 4/4 goals, zero physical contacts, all four clearance targets missed.
+
 ## 0.30.0rc5
 - Parameterize dynamic goal experiments without changing defaults; register 32 fresh paired scenarios, independently audited geometric witnesses, complete timing/population checks, goal acceptance and failure dataset, four regression cases and native video. Execution pending.
 
