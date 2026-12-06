@@ -1,0 +1,5 @@
+<library path="surgiguard_topic_system">
+  <class name="surgiguard_control/TopicSystem" type="surgiguard_control::TopicSystem" base_class_type="hardware_interface::SystemInterface">
+    <description>Non-real-time simulation-only measured joint topic adapter.</description>
+  </class>
+</library>

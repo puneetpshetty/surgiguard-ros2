@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.34.0
+- Add separate native ros2_control package with SystemInterface plugin, controller manager, standard trajectory controller, broadcaster, live measured-state validation and recorded replay. Build/runtime pending. Record v0.33 verified action evidence.
+
 ## 0.33.0
 - Implement limited position-only FollowJointTrajectory action, simulation-time interpolation, validation, feedback and cancellation, seven contract regression cases and native ROS action smoke/video. Runtime CI pending. Record v0.32 actual graph evidence.
 

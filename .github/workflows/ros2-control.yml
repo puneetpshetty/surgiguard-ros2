@@ -1,0 +1,49 @@
+name: Native ros2_control integration
+on:
+  push:
+    branches: [surgiguard-ros2]
+    paths:
+      - 'ros2_ws/src/surgiguard_control/**'
+      - 'tools/ros2_control_smoke.py'
+      - '.github/workflows/ros2-control.yml'
+  workflow_dispatch:
+jobs:
+  jazzy:
+    runs-on: ubuntu-latest
+    container: ros:jazzy-ros-base
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          apt-get update
+          apt-get install -y python3-venv python3-colcon-common-extensions ros-jazzy-robot-state-publisher ros-jazzy-tf2-msgs ros-jazzy-rosgraph-msgs ros-jazzy-sensor-msgs ros-jazzy-control-msgs ros-jazzy-trajectory-msgs ros-jazzy-action-msgs ros-jazzy-ros2-control ros-jazzy-ros2-controllers ffmpeg libegl1 libgl1-mesa-dri
+          python3 -m venv --system-site-packages /tmp/sgvenv
+          source /tmp/sgvenv/bin/activate
+          pip install '.[test,visual,physics,mpc]' 'numpy<2'
+      - run: |
+          source /opt/ros/jazzy/setup.bash
+          source /tmp/sgvenv/bin/activate
+          colcon --log-base /tmp/sglog build --base-paths ros2_ws/src/surgiguard_sim ros2_ws/src/surgiguard_control --build-base /tmp/sgbuild --install-base /tmp/sginstall --cmake-args -DPython3_EXECUTABLE=/tmp/sgvenv/bin/python
+      - run: |
+          source /opt/ros/jazzy/setup.bash
+          source /tmp/sgvenv/bin/activate
+          source /tmp/sginstall/setup.bash
+          export ROS_DOMAIN_ID=71
+          mkdir -p results/ros2_control media/ros2_control
+          ros2 launch surgiguard_control control.launch.py > results/ros2_control/launch.log 2>&1 &
+          pid=$!
+          trap 'kill $pid 2>/dev/null || true' EXIT
+          python tools/ros2_control_smoke.py --out results/ros2_control
+          MUJOCO_GL=egl python -m surgiguard.ros_trace_video --trace results/ros2_control/ros_joint_trace.csv --out media/ros2_control/v0.34.0_ros2_control.mp4 --model models/modular_dual.xml --label 'SurgiGuard v0.34 | measured ros2_control MuJoCo replay'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: surgiguard-ros2-control-v034
+          path: |
+            results/ros2_control/
+            media/ros2_control/
+          if-no-files-found: warn
+          retention-days: 30

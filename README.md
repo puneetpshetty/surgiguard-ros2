@@ -1,10 +1,12 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.33.0 — modular robot twin development, not a medical device.**
+**Release 0.34.0 — modular robot twin development, not a medical device.**
 
 **[Collision avoidance release report](docs/COLLISION_AVOIDANCE_RELEASE.md):** 700 paired native trials completed, all registered nominal checks passed; adverse collision failures remain open. The unrestricted release is blocked. v0.29.3 fallback development passed native tests and completed four comparisons; independent 100-pair evaluation completed; adverse failures remain.
 
 **[v0.30.0 collision avoidance research release](docs/COLLISION_V030_FINAL.md):** scoped nominal and prospective goal acceptance achieved; 780 pairs, 24/24 prospective collision-free goal-clearance and witness passes; unrestricted safety not approved. Final release CI verifies frozen evidence and regression suite.
+
+New [native ros2_control integration](docs/ROS2_CONTROL_REPORT.md) adds a C++ simulated SystemInterface, controller manager, JTC and native measured-state verification; runtime pending.
 
 New [ROS 2 trajectory action](docs/ROS2_TRAJECTORY_REPORT.md) adds named position-only FollowJointTrajectory execution, feedback, cancellation and runtime tests; v0.32 graph passed actual Jazzy CI.
 

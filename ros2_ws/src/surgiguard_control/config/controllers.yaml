@@ -1,0 +1,34 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 50
+    use_sim_time: true
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    surgiguard_ros2_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+surgiguard_ros2_controller:
+  ros__parameters:
+    use_sim_time: true
+    joints: [a_yaw, a_pitch, a_insertion, a_roll, a_wrist_pitch, a_wrist_yaw, a_jaw_right, a_jaw_left, b_yaw, b_pitch, b_insertion, b_roll, b_wrist_pitch, b_wrist_yaw, b_jaw_right, b_jaw_left]
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+    allow_partial_joints_goal: false
+    constraints:
+      goal_time: 2.0
+      stopped_velocity_tolerance: 0.05
+      a_yaw: {trajectory: 0.3, goal: 0.03}
+      a_pitch: {trajectory: 0.3, goal: 0.03}
+      a_insertion: {trajectory: 0.02, goal: 0.002}
+      a_roll: {trajectory: 0.3, goal: 0.03}
+      a_wrist_pitch: {trajectory: 0.3, goal: 0.03}
+      a_wrist_yaw: {trajectory: 0.3, goal: 0.03}
+      a_jaw_right: {trajectory: 0.3, goal: 0.03}
+      a_jaw_left: {trajectory: 0.3, goal: 0.03}
+      b_yaw: {trajectory: 0.3, goal: 0.03}
+      b_pitch: {trajectory: 0.3, goal: 0.03}
+      b_insertion: {trajectory: 0.02, goal: 0.002}
+      b_roll: {trajectory: 0.3, goal: 0.03}
+      b_wrist_pitch: {trajectory: 0.3, goal: 0.03}
+      b_wrist_yaw: {trajectory: 0.3, goal: 0.03}
+      b_jaw_right: {trajectory: 0.3, goal: 0.03}
+      b_jaw_left: {trajectory: 0.3, goal: 0.03}
