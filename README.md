@@ -1,6 +1,8 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.29.3 — risk-ranked stale-obstacle fallback, not a medical device.**
+**Release 0.30.0rc1 — nominal collision avoidance research candidate, not a medical device.**
+
+**[Collision avoidance release report](docs/COLLISION_AVOIDANCE_RELEASE.md):** 600 paired native trials completed, all registered nominal checks passed; adverse collision failures remain open. The unrestricted release is blocked. v0.29.3 fallback remains experimental.
 
 New [risk-ranked fallback](docs/RISK_FALLBACK_REPORT.md) evaluates bounded motion alternatives under stale obstacle observations; all fallback decisions remain unresolved, native results pending.
 

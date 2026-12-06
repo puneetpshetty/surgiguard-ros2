@@ -1,0 +1,282 @@
+{
+  "scope": "Frozen synthetic research evidence; candidate implementations are distinct; no clinical or hard-real-time claim.",
+  "studies": [
+    {
+      "label": "original",
+      "run": 47601055982,
+      "job": 145931216946,
+      "commit": "6c85e05102ccd456a4bb3dcf495ac026c890b347",
+      "artifact": 15966614832,
+      "summary": {
+        "scope": "synthetic held-out registered scenarios; timing-dependent control; reference audit not dynamic proof",
+        "registered_pairs": 500,
+        "completed_pairs": 500,
+        "cohorts": {
+          "nominal": {
+            "fixed_age_reserve": {
+              "pairs": 250,
+              "trials_with_contact": 0,
+              "contact_trial_rate_wilson95": [
+                0,
+                0.015133299495443755
+              ],
+              "task_proxy_passes": 250,
+              "task_proxy_rate_wilson95": [
+                0.984866700504556,
+                0.9999999999999999
+              ],
+              "reference_audit_passes": 250,
+              "min_clearance_mm": 63.999999999999986,
+              "p99_decision_ms": 17.1524655900231,
+              "retreat_fraction": 0.00006,
+              "deadline_misses": 3,
+              "acceptance_checks": {
+                "zero_contacts": true,
+                "clearance": true,
+                "p99": true,
+                "task_proxy": true,
+                "retreat": true,
+                "reference_audit": true
+              }
+            },
+            "stale_aware": {
+              "pairs": 250,
+              "trials_with_contact": 0,
+              "contact_trial_rate_wilson95": [
+                0,
+                0.015133299495443755
+              ],
+              "task_proxy_passes": 250,
+              "task_proxy_rate_wilson95": [
+                0.984866700504556,
+                0.9999999999999999
+              ],
+              "reference_audit_passes": 250,
+              "min_clearance_mm": 63.999999999999986,
+              "p99_decision_ms": 17.15411401000381,
+              "retreat_fraction": 0.00006,
+              "deadline_misses": 0,
+              "acceptance_checks": {
+                "zero_contacts": true,
+                "clearance": true,
+                "p99": true,
+                "task_proxy": true,
+                "retreat": true,
+                "reference_audit": true
+              }
+            },
+            "paired_contact_discordance": {
+              "baseline_only": 0,
+              "challenger_only": 0
+            }
+          },
+          "adverse": {
+            "fixed_age_reserve": {
+              "pairs": 250,
+              "trials_with_contact": 42,
+              "contact_trial_rate_wilson95": [
+                0.12675855309343248,
+                0.21928995777154214
+              ],
+              "task_proxy_passes": 0,
+              "task_proxy_rate_wilson95": [
+                0,
+                0.015133299495443755
+              ],
+              "reference_audit_passes": 0,
+              "min_clearance_mm": -10,
+              "p99_decision_ms": 17.37421554000349,
+              "retreat_fraction": 0.0357,
+              "deadline_misses": 3,
+              "acceptance_checks": {
+                "zero_contacts": false,
+                "clearance": false,
+                "p99": true,
+                "task_proxy": false,
+                "retreat": true,
+                "reference_audit": false
+              }
+            },
+            "stale_aware": {
+              "pairs": 250,
+              "trials_with_contact": 126,
+              "contact_trial_rate_wilson95": [
+                0.44243266713452556,
+                0.5654462664695108
+              ],
+              "task_proxy_passes": 0,
+              "task_proxy_rate_wilson95": [
+                0,
+                0.015133299495443755
+              ],
+              "reference_audit_passes": 0,
+              "min_clearance_mm": -10.46830271799809,
+              "p99_decision_ms": 17.34613491999994,
+              "retreat_fraction": 0.08988,
+              "deadline_misses": 4,
+              "acceptance_checks": {
+                "zero_contacts": false,
+                "clearance": false,
+                "p99": true,
+                "task_proxy": false,
+                "retreat": false,
+                "reference_audit": false
+              }
+            },
+            "paired_contact_discordance": {
+              "baseline_only": 6,
+              "challenger_only": 90
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "independent",
+      "run": 47601539448,
+      "job": 145931505049,
+      "commit": "8132c18a8f8110c420af2b717107ad3c94e2eb24",
+      "artifact": 15967323541,
+      "summary": {
+        "scope": "synthetic held-out registered scenarios; timing-dependent control; reference audit not dynamic proof",
+        "registered_pairs": 100,
+        "completed_pairs": 100,
+        "seed_base": 200000,
+        "modes": [
+          "unconditional_retreat",
+          "local_position_hold"
+        ],
+        "cohorts": {
+          "nominal": {
+            "unconditional_retreat": {
+              "pairs": 50,
+              "trials_with_contact": 0,
+              "contact_trial_rate_wilson95": [
+                0,
+                0.07134759913335506
+              ],
+              "task_proxy_passes": 50,
+              "task_proxy_rate_wilson95": [
+                0.928652400866645,
+                1
+              ],
+              "reference_audit_passes": 50,
+              "min_clearance_mm": 63.999999999999986,
+              "p99_decision_ms": 17.222163919994955,
+              "retreat_fraction": 0.0001,
+              "hold_fraction": 0,
+              "fallback_fraction": 0.0001,
+              "deadline_misses": 0,
+              "acceptance_checks": {
+                "zero_contacts": true,
+                "clearance": true,
+                "p99": true,
+                "task_proxy": true,
+                "retreat": true,
+                "fallback": true,
+                "reference_audit": true
+              }
+            },
+            "local_position_hold": {
+              "pairs": 50,
+              "trials_with_contact": 0,
+              "contact_trial_rate_wilson95": [
+                0,
+                0.07134759913335506
+              ],
+              "task_proxy_passes": 50,
+              "task_proxy_rate_wilson95": [
+                0.928652400866645,
+                1
+              ],
+              "reference_audit_passes": 50,
+              "min_clearance_mm": 63.999999999999986,
+              "p99_decision_ms": 17.183530949978945,
+              "retreat_fraction": 0.0001,
+              "hold_fraction": 0,
+              "fallback_fraction": 0.0001,
+              "deadline_misses": 0,
+              "acceptance_checks": {
+                "zero_contacts": true,
+                "clearance": true,
+                "p99": true,
+                "task_proxy": true,
+                "retreat": true,
+                "fallback": true,
+                "reference_audit": true
+              }
+            },
+            "paired_contact_discordance": {
+              "baseline_only": 0,
+              "challenger_only": 0
+            }
+          },
+          "adverse": {
+            "unconditional_retreat": {
+              "pairs": 50,
+              "trials_with_contact": 17,
+              "contact_trial_rate_wilson95": [
+                0.22436949222500358,
+                0.4784617394976701
+              ],
+              "task_proxy_passes": 0,
+              "task_proxy_rate_wilson95": [
+                0,
+                0.07134759913335506
+              ],
+              "reference_audit_passes": 0,
+              "min_clearance_mm": -9.523980891866952,
+              "p99_decision_ms": 17.463454210022462,
+              "retreat_fraction": 0.134,
+              "hold_fraction": 0,
+              "fallback_fraction": 0.134,
+              "deadline_misses": 1,
+              "acceptance_checks": {
+                "zero_contacts": false,
+                "clearance": false,
+                "p99": true,
+                "task_proxy": false,
+                "retreat": false,
+                "fallback": false,
+                "reference_audit": false
+              }
+            },
+            "local_position_hold": {
+              "pairs": 50,
+              "trials_with_contact": 20,
+              "contact_trial_rate_wilson95": [
+                0.27608389730256844,
+                0.5381856225241026
+              ],
+              "task_proxy_passes": 0,
+              "task_proxy_rate_wilson95": [
+                0,
+                0.07134759913335506
+              ],
+              "reference_audit_passes": 0,
+              "min_clearance_mm": -10.429512376143897,
+              "p99_decision_ms": 17.4402238899971,
+              "retreat_fraction": 0.0903,
+              "hold_fraction": 0.0418,
+              "fallback_fraction": 0.1321,
+              "deadline_misses": 1,
+              "acceptance_checks": {
+                "zero_contacts": false,
+                "clearance": false,
+                "p99": true,
+                "task_proxy": false,
+                "retreat": false,
+                "fallback": false,
+                "reference_audit": false
+              }
+            },
+            "paired_contact_discordance": {
+              "baseline_only": 0,
+              "challenger_only": 3
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.30.0rc1
+- Consolidate 600 verified paired trials, frozen source evidence, nominal acceptance gate, explicit adverse blockers, reproducibility and release report. Four evidence-gate tests and dedicated CI; no unrestricted release.
+
 ## 0.29.3
 - Add earlier missing-data trigger, bounded native fallback action ranking with cooperative deadline and explicit unresolved status; five tests and development comparison video pending.
 - Record v0.29.1 local hold degradation in all three dropout fixtures.

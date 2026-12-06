@@ -1,0 +1,44 @@
+# SurgiGuard collision avoidance — v0.30.0rc1 research release candidate
+
+**Disposition: nominal benchmark acceptance passed; unrestricted collision avoidance release blocked.** Synthetic research only; not a medical device, certified stop, or clinical task system.
+
+## Architecture
+Dual articulated 14-coordinate MuJoCo model; full cross-arm primitive AABB separation; moving sphere geometry; model-specific swept linear joint interpolation; native torque-saturated dynamics; continuous reduced-axis reference MPC; delayed/noisy state and obstacle estimation; heuristic uncertainty reserve; cooperative deadlines; budgeted continuous progress search; stale-observation fallback ablations. The 0.29.3 risk-ranked fallback remains development code; it is not the controller validated by these frozen cohorts.
+
+## Frozen evidence
+| Study | Commit | CI run | Artifact | Pairs |
+|---|---|---|---|---:|
+| Original | 6c85e05102ccd456a4bb3dcf495ac026c890b347 | 47601055982 | 15966614832 | 500 |
+| Independent hold ablation | 8132c18a8f8110c420af2b717107ad3c94e2eb24 | 47601539448 | 15967323541 | 100 |
+
+All 600 pairs / 1200 episodes completed. 4 seconds per episode at 2 ms simulation step = 2.4 million physics samples and 240000 decision samples. Paired episodes are not independent; do not combine them into a single binomial safety estimate. The studies have distinct seed populations and policy pairs. Source metrics are preserved in results/collision_release/evidence.json. Archive the CI artifacts privately; GitHub artifacts expire.
+
+| Cohort / policy | Contact episodes | Min gap mm | Tracking proxy passes | p99 ms | Retreat % | Deadline misses |
+|---|---:|---:|---:|---:|---:|---:|
+| original nominal / fixed_age_reserve | 0/250 | 64.00 | 250/250 | 17.152 | 0.006 | 3 |
+| original nominal / stale_aware | 0/250 | 64.00 | 250/250 | 17.154 | 0.006 | 0 |
+| original adverse / fixed_age_reserve | 42/250 | -10.00 | 0/250 | 17.374 | 3.570 | 3 |
+| original adverse / stale_aware | 126/250 | -10.47 | 0/250 | 17.346 | 8.988 | 4 |
+| independent nominal / unconditional_retreat | 0/50 | 64.00 | 50/50 | 17.222 | 0.010 | 0 |
+| independent nominal / local_position_hold | 0/50 | 64.00 | 50/50 | 17.184 | 0.010 | 0 |
+| independent adverse / unconditional_retreat | 17/50 | -9.52 | 0/50 | 17.463 | 13.400 | 1 |
+| independent adverse / local_position_hold | 20/50 | -10.43 | 0/50 | 17.440 | 9.030 | 1 |
+
+All nominal acceptance checks passed, including 64 mm minimum sampled gap, 100% trial proxy passes, p99 <=17.223 ms and <=0.01% retreat. Original nominal 0/250 contact trials per policy, Wilson 95% upper limit 1.51%; independent nominal 0/50 per policy, upper limit 7.13%. Zero observed contact is not zero risk. Three nominal deadline misses occurred in original fixed-age baseline, so p99 acceptance does not prove hard real-time.
+
+All adverse references failed the independent 10 mm geometric reference audit. This indicates the *requested path* did not meet the margin, not that no feasible alternative path exists. Original adverse contact episodes 42/250 fixed-age vs 126/250 stale-aware; paired discordance 6 baseline-only vs 90 challenger-only. Independent adverse retreat 17/50 vs local hold 20/50; paired discordance 0 vs 3. No adverse tracking proxy passed. Position hold is not automatically safer; stationary instruments may be struck. Do not pool or claim causation across distinct studies.
+
+## Scope and limitations
+The reference audit evaluates prescribed joint configurations, not reachability or actual surgical task feasibility. The tracking proxy is yaw <=0.1 rad and insertion <=5 mm for >=95% of samples in a trial, together with contact and clearance criteria. Nominal cohort intentionally low threat. AABB overlap is not physical penetration depth. Clearance bound applies to modeled geometry and sampled/interpolated motion. Timing is host-dependent, obstacle prediction and uncertainty reserves are heuristic, simulated local joint sensing is assumed available. No patient data or hardware validation.
+
+## Reproducibility and release gate
+Run python -m pytest -q tests/test_collision_release.py; python -m surgiguard.collision_release --require-nominal --out results/collision_release/gate.json. Frozen CI runs above contain the all-trials JSON, aggregate summaries, separate videos and failure report. Earlier modules contain paired experiments, data and native rendered MP4s. The gate checks registered population, counts, acceptance consistency, and explicitly refuses unrestricted release.
+
+## Remaining engineering
+1. Finish v0.29.3 development native experiments, document actual outcomes.
+2. Add task-level alternative-path planning with independently feasible goal scenarios, not only tracking an infeasible prescribed path.
+3. Improve obstacle uncertainty handling and stale-data recovery; evaluate fallback on fresh registered cohorts before selection.
+4. Keep reporting contact, clearance, tracking, fallback, deadline misses and limitations; do not hide failures by removing adverse cases.
+5. Full 14-axis torque MPC and clinical-grade certification are outside this reduced-reference research release. Do not move to other project modules until user-requested collision avoidance wrap-up criteria are addressed.
+
+This candidate consolidates validated nominal research evidence and reproducibility; it is not final closure of adverse collision avoidance.
