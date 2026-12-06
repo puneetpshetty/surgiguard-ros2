@@ -10,10 +10,10 @@ def evidence():
 
 def test_registered_release_gate():
     g=audit(evidence())
-    assert g["pairs"]==600 and g["episodes"]==1200 and g["nominal_episodes"]==600
+    assert g["pairs"]==700 and g["episodes"]==1400 and g["nominal_episodes"]==700
     assert g["nominal_pass"]
     assert not g["adverse_all_pass"] and not g["unrestricted_release_approved"]
-    assert g["adverse_contact_episodes"]==205
+    assert g["adverse_contact_episodes"]==241
 
 def test_incomplete_data_rejected():
     e=evidence();e["studies"][0]["summary"]["completed_pairs"]-=1

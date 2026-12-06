@@ -277,6 +277,157 @@
           }
         }
       }
+    },
+    {
+      "label": "risk_ranked",
+      "run": 47602222375,
+      "job": 145933845168,
+      "commit": "790bec0f89af08dd149cdb1eccc841135613f474",
+      "artifact": 15968300189,
+      "summary": {
+        "scope": "synthetic held-out registered scenarios; timing-dependent control; reference audit not dynamic proof",
+        "registered_pairs": 100,
+        "completed_pairs": 100,
+        "seed_base": 300000,
+        "modes": [
+          "unconditional_retreat",
+          "risk_ranked_fallback"
+        ],
+        "cohorts": {
+          "nominal": {
+            "unconditional_retreat": {
+              "pairs": 50,
+              "trials_with_contact": 0,
+              "contact_trial_rate_wilson95": [
+                0,
+                0.07134759913335506
+              ],
+              "task_proxy_passes": 50,
+              "task_proxy_rate_wilson95": [
+                0.928652400866645,
+                1
+              ],
+              "reference_audit_passes": 50,
+              "min_clearance_mm": 63.999999999999986,
+              "p99_decision_ms": 12.383845360003821,
+              "retreat_fraction": 0,
+              "hold_fraction": 0,
+              "risk_fraction": 0,
+              "fallback_fraction": 0,
+              "deadline_misses": 0,
+              "acceptance_checks": {
+                "zero_contacts": true,
+                "clearance": true,
+                "p99": true,
+                "task_proxy": true,
+                "retreat": true,
+                "fallback": true,
+                "reference_audit": true
+              }
+            },
+            "risk_ranked_fallback": {
+              "pairs": 50,
+              "trials_with_contact": 0,
+              "contact_trial_rate_wilson95": [
+                0,
+                0.07134759913335506
+              ],
+              "task_proxy_passes": 50,
+              "task_proxy_rate_wilson95": [
+                0.928652400866645,
+                1
+              ],
+              "reference_audit_passes": 50,
+              "min_clearance_mm": 63.999999999999986,
+              "p99_decision_ms": 12.275835709993574,
+              "retreat_fraction": 0,
+              "hold_fraction": 0,
+              "risk_fraction": 0,
+              "fallback_fraction": 0,
+              "deadline_misses": 0,
+              "acceptance_checks": {
+                "zero_contacts": true,
+                "clearance": true,
+                "p99": true,
+                "task_proxy": true,
+                "retreat": true,
+                "fallback": true,
+                "reference_audit": true
+              }
+            },
+            "paired_contact_discordance": {
+              "baseline_only": 0,
+              "challenger_only": 0
+            }
+          },
+          "adverse": {
+            "unconditional_retreat": {
+              "pairs": 50,
+              "trials_with_contact": 17,
+              "contact_trial_rate_wilson95": [
+                0.22436949222500358,
+                0.4784617394976701
+              ],
+              "task_proxy_passes": 0,
+              "task_proxy_rate_wilson95": [
+                0,
+                0.07134759913335506
+              ],
+              "reference_audit_passes": 0,
+              "min_clearance_mm": -5.198205349010043,
+              "p99_decision_ms": 17.293563640005303,
+              "retreat_fraction": 0.1438,
+              "hold_fraction": 0,
+              "risk_fraction": 0,
+              "fallback_fraction": 0.1438,
+              "deadline_misses": 0,
+              "acceptance_checks": {
+                "zero_contacts": false,
+                "clearance": false,
+                "p99": true,
+                "task_proxy": false,
+                "retreat": false,
+                "fallback": false,
+                "reference_audit": false
+              }
+            },
+            "risk_ranked_fallback": {
+              "pairs": 50,
+              "trials_with_contact": 19,
+              "contact_trial_rate_wilson95": [
+                0.2586278931019388,
+                0.5184955306900664
+              ],
+              "task_proxy_passes": 0,
+              "task_proxy_rate_wilson95": [
+                0,
+                0.07134759913335506
+              ],
+              "reference_audit_passes": 0,
+              "min_clearance_mm": -5.199497967539516,
+              "p99_decision_ms": 17.29567043999225,
+              "retreat_fraction": 0.0971,
+              "hold_fraction": 0,
+              "risk_fraction": 0.0532,
+              "fallback_fraction": 0.1503,
+              "deadline_misses": 0,
+              "acceptance_checks": {
+                "zero_contacts": false,
+                "clearance": false,
+                "p99": true,
+                "task_proxy": false,
+                "retreat": false,
+                "fallback": false,
+                "reference_audit": false
+              }
+            },
+            "paired_contact_discordance": {
+              "baseline_only": 0,
+              "challenger_only": 2
+            }
+          }
+        }
+      }
     }
   ]
 }

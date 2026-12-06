@@ -52,3 +52,7 @@ Independent risk-ranked evaluation protocol: [RISK_REVALIDATION_REPORT.md](RISK_
 
 
 Goal-preserving alternative path planning: [GOAL_DETOUR_REPORT.md](GOAL_DETOUR_REPORT.md). Reduced-axis static known-obstacle implementation added; native validation pending. Unrestricted release remains blocked.
+
+
+## Verified independent risk-ranked validation (rc2)
+CI 47602222375, aggregate job 145933845168, artifact 15968300189; all 100 pairs completed. Nominal: 0/50 contacts and 50/50 proxy passes per policy, 64 mm minimum clearance; p99 12.384 ms retreat and 12.276 ms risk-ranked. Adverse: 17/50 vs 19/50 contact episodes, 0/50 proxy passes and 0/50 reference-audit passes for each policy. Paired discordance 0 retreat-only vs 2 risk-only. Minimum clearance -5.198 vs -5.199 mm; p99 17.294 vs 17.296 ms; fallback fractions 14.38% vs 15.03%. Zero deadline misses. The intervention did not demonstrate adverse contact-rate improvement. Both use time-dependent search; no universal safety or superiority claim. Total frozen registered evidence now 700 pairs / 1400 episodes / 2.8 million physics steps / 280000 decisions, not an independent pooled safety sample. All 700 nominal controller episodes passed their cohort criteria. All 350 adverse requested references failed geometric audit. The updated gate includes all three frozen studies and remains blocked for unrestricted release. Next: independently feasible goal detours and integrated moving-obstacle recovery.

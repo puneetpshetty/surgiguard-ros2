@@ -2,7 +2,7 @@
 
 **Release 0.30.0rc3 — nominal collision avoidance research candidate, not a medical device.**
 
-**[Collision avoidance release report](docs/COLLISION_AVOIDANCE_RELEASE.md):** 600 paired native trials completed, all registered nominal checks passed; adverse collision failures remain open. The unrestricted release is blocked. v0.29.3 fallback development passed native tests and completed four comparisons; independent 100-pair evaluation pending.
+**[Collision avoidance release report](docs/COLLISION_AVOIDANCE_RELEASE.md):** 700 paired native trials completed, all registered nominal checks passed; adverse collision failures remain open. The unrestricted release is blocked. v0.29.3 fallback development passed native tests and completed four comparisons; independent 100-pair evaluation completed; adverse failures remain.
 
 New [goal-preserving detour planner](docs/GOAL_DETOUR_REPORT.md) uses reduced-axis A* and swept clearance checks; native paired goal-execution comparison pending.
 

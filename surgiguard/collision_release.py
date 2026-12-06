@@ -5,7 +5,8 @@ import math
 from pathlib import Path
 
 EXPECTED = {"original": (500,250,("fixed_age_reserve","stale_aware")),
-            "independent": (100,50,("unconditional_retreat","local_position_hold"))}
+            "independent": (100,50,("unconditional_retreat","local_position_hold")),
+            "risk_ranked": (100,50,("unconditional_retreat","risk_ranked_fallback"))}
 REQUIRED = ("zero_contacts","clearance","p99","task_proxy","retreat","reference_audit")
 
 
@@ -59,7 +60,7 @@ def audit(evidence):
     # Adverse fixtures deliberately fail independent reference feasibility.
     result["unrestricted_release_approved"]=False
     result["remaining_blockers"]=["adverse collision failures and infeasible reference paths",
-        "risk-ranked fallback development results and independent validation",
+        "risk-ranked fallback adverse validation failures and new integrated-controller validation",
         "task-level replanning for constrained goals and sensor loss",
         "host-dependent timing and model-specific sampled clearance bounds"]
     return result
