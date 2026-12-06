@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.20.0
+- Add native moving sphere obstacle, obstacle-aware predictive governor, matched two-fixture contact/tracking benchmark, versioned engine MP4 and five regressions. Native CI pending.
+
 ## 0.19.0
 - Add 25 asymmetric yaw candidates plus retreat, linear joint-interpolation clearance certificate, reserve margin, matched synthetic external force pulses and decision-time profiling. Five new tests and independent native video job; execution pending.
 - Verify v0.18 dedicated predictive CI, 4 tests passed; 912/4000 baseline versus 0/4000 predictive contact samples in two synthetic fixtures.

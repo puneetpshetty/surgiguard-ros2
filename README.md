@@ -1,6 +1,8 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.19.0 — swept and asymmetric dual-arm governor, not a medical device.**
+**Release 0.20.0 — moving obstacle avoidance, not a medical device.**
+
+New [moving obstacle avoidance](docs/DYNAMIC_DUAL_REPORT.md) adds native moving collision geometry and matched obstacle-blind versus aware predictive experiments; CI pending.
 
 New [swept and asymmetric dual-arm governor](docs/SWEPT_DUAL_REPORT.md) adds a linear joint-interpolation bound, independent yaw candidate search, matched force pulse fixtures and wall-time profiling; native verification pending.
 
