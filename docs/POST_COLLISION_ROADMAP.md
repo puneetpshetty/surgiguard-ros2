@@ -41,3 +41,7 @@ Native run 47641826038 succeeded: 7 dedicated tests; OMPL RRTConnect 20.90666 ms
 
 ## v0.39.0
 Synthetic curved needle rigid-grasp tracking baseline implemented; native CI pending. Next physical grasp/contact and synthetic tissue interaction.
+
+
+## v0.40.0
+v0.39.0 native run 47646932493: 2 tests passed, 2000 samples, tip RMSE 2.836049 mm, maximum 4.071312 mm, zero contact samples with needle contacts disabled. Artifact 15986790739; general run 47646932597 succeeded. New independent world-frame closed path and bounded damped least-squares IK on six arm-A axes; 5 mm RMSE gate and nontrivial motion test. Native CI pending; rigid grasp remains, no tissue or physical grasp claim. Next contact-enabled grasp and tissue surrogate.

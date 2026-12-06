@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.40.0
+- Add independent Cartesian needle reference and bounded damped least-squares IK; retain joint-space baseline.
+
 ## 0.39.0
 - Record successful native MoveIt execution; add synthetic rigidly attached curved needle tracking baseline and native CI.
 

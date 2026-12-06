@@ -15,11 +15,11 @@ jobs:
       - run: pip install '.[test,visual,physics,mpc]'
       - run: python -m pytest -q tests/test_needle_task.py
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri
-      - run: MUJOCO_GL=egl python -m surgiguard.needle_task
+      - run: MUJOCO_GL=egl python -m surgiguard.needle_task --cartesian
       - uses: actions/upload-artifact@v4
         with:
-          name: surgiguard-needle-v0390
+          name: surgiguard-needle-v0400
           path: |
-            results/needle_task/
-            media/needle_task/
+            results/needle_cartesian/
+            media/needle_cartesian/
           if-no-files-found: error
