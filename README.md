@@ -1,6 +1,8 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.24.0 — deadline-aware collision governor, not a medical device.**
+**Release 0.25.0 — continuous nonlinear reference MPC, not a medical device.**
+
+New [continuous nonlinear reference MPC](docs/CONTINUOUS_MPC_REPORT.md) optimizes 8 continuous variables over two native forecast stages; native validation pending.
 
 New [deadline-aware governor](docs/DEADLINE_DUAL_REPORT.md) adds cooperative interruption and a separately evaluated retreat fallback; native validation pending.
 

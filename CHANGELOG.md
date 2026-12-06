@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.25.0
+- Add two-stage continuous nonlinear reference MPC with SLSQP, sampled clearance constraints, bounded complete evaluations, explicit infeasibility reporting and matched deadline baseline. Five regression tests and dedicated native video job; execution pending.
+- Verify v0.24 native deadline results: 4 passed, no deadline misses in 400 decisions but all 400 retreated.
+
 ## 0.24.0
 - Add soft deadline, integration step budget, completed-forecast-only candidate selection, explicit retreat fallback and paired timing/clearance tests and render. Native results pending.
 - Verify v0.23 optimization: 4 tests passed, p95 196.84 to 41.61 ms offset and 196.45 to 37.16 ms crossing, identical reference/state traces.
