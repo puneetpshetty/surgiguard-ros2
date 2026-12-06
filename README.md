@@ -1,6 +1,8 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.27.0 — budgeted continuous progress search, not a medical device.**
+**Release 0.28.0 — two-obstacle and stale-observation challenge, not a medical device.**
+
+New [complex obstacle challenge](docs/CHALLENGE_DUAL_REPORT.md) adds two moving obstacles, unexpected motion, timestamped dropout and initial-overlap recovery metrics; native validation pending.
 
 New [progress search](docs/PROGRESS_MPC_REPORT.md) compares continuous line-search reference improvement against reserve MPC under matched deadlines; native validation pending.
 

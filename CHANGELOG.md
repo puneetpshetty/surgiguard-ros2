@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.28.0
+- Add two-obstacle native model, timestamp-aware delayed/dropout observations, unannounced motion and initial-overlap fixtures, explicit stale fallback ablation, five tests and native video job. Validation pending.
+
 ## 0.27.0
 - Add budgeted warm-first continuous progress search, selective insertion retraction and incumbent refinement; matched reserve-MPC baseline, five regressions and native video. Validation pending.
 - Record v0.26 native evidence: 5 tests passed, 0/4000 reserve contact samples, zero deadline misses but insufficient clearance and tracking in some fixtures.
