@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.41.0
+- Add selective native needle contact surrogate and positive/negative force controls; record Cartesian baseline results.
+
 ## 0.40.0
 - Add independent Cartesian needle reference and bounded damped least-squares IK; retain joint-space baseline.
 
