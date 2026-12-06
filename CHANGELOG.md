@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.38.0
+- Record verified v0.37.2 evidence; add native MoveIt execution manager integration and runtime gate. Pending CI.
+
 ## 0.37.2
 - Supply explicit synthetic acceleration limits for all 16 MoveIt axes and declare PyYAML test dependency. Runtime pending.
 

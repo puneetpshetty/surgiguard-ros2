@@ -14,6 +14,8 @@ from builtin_interfaces.msg import Duration
 from sensor_msgs.msg import JointState
 from geometry_msgs.msg import Pose
 from shape_msgs.msg import SolidPrimitive
+from moveit_msgs.action import ExecuteTrajectory
+from rclpy.qos import qos_profile_sensor_data
 from moveit_msgs.msg import CollisionObject,Constraints,JointConstraint,RobotState
 from moveit_msgs.srv import ApplyPlanningScene,GetStateValidity,GetMotionPlan
 from surgiguard.modular_twin import NAMES,setup,HOME
@@ -28,7 +30,7 @@ def sphere(name,pos,radius,op=CollisionObject.ADD):
     return obj
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--out",type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--out",type=Path,required=True);p.add_argument("--native-control",action="store_true");a=p.parse_args()
     a.out.mkdir(parents=True,exist_ok=True)
     rclpy.init();node=Node("sg_moveit_smoke");rows=[]
     def on_state(m):
@@ -36,11 +38,12 @@ def main():
         t=m.header.stamp.sec+m.header.stamp.nanosec*1e-9
         q=np.array([m.position[m.name.index(n)] for n in NAMES])
         if not rows or t>rows[-1][0]:rows.append([t,*q])
-    node.create_subscription(JointState,"/joint_states",on_state,100)
+    node.create_subscription(JointState,"/surgiguard/sim_joint_states" if a.native_control else "/joint_states",on_state,qos_profile_sensor_data)
     apply=node.create_client(ApplyPlanningScene,"/apply_planning_scene")
     valid=node.create_client(GetStateValidity,"/check_state_validity")
     plan=node.create_client(GetMotionPlan,"/plan_kinematic_path")
     action=ActionClient(node,FollowJointTrajectory,"/surgiguard_controller/follow_joint_trajectory")
+    execute=ActionClient(node,ExecuteTrajectory,"/execute_trajectory") if a.native_control else None
     def wait(f,timeout=30.):
         rclpy.spin_until_future_complete(node,f,timeout_sec=timeout)
         assert f.done(),"response timeout"
@@ -56,7 +59,7 @@ def main():
         return wait(valid.call_async(req))
     try:
         for client in (apply,valid,plan):assert client.wait_for_service(timeout_sec=60.), f"missing service: {client.srv_name}"
-        assert action.wait_for_server(timeout_sec=30.)
+        assert (execute if a.native_control else action).wait_for_server(timeout_sec=45.)
         end=time.monotonic()+5.
         while not rows and time.monotonic()<end:rclpy.spin_once(node,timeout_sec=.1)
         assert rows
@@ -97,8 +100,15 @@ def main():
         g=FollowJointTrajectory.Goal();g.trajectory.joint_names=list(NAMES)
         for t,q in zip(times,path):
             w=JointTrajectoryPoint();w.positions=q.tolist();ns=round(t*1e9);w.time_from_start=Duration(sec=ns//1000000000,nanosec=ns%1000000000);g.trajectory.points.append(w)
-        handle=wait(action.send_goal_async(g));assert handle.accepted
-        result=wait(handle.get_result_async(),70.);assert result.status==GoalStatus.STATUS_SUCCEEDED,result.result.error_string
+        if a.native_control:
+            # Send the audited position-only trajectory through MoveIt execution manager.
+            goal=ExecuteTrajectory.Goal();goal.trajectory.joint_trajectory=g.trajectory
+            handle=wait(execute.send_goal_async(goal));assert handle.accepted
+            result=wait(handle.get_result_async(),70.)
+            assert result.status==GoalStatus.STATUS_SUCCEEDED and result.result.error_code.val==1, result.result.error_code.val
+        else:
+            handle=wait(action.send_goal_async(g));assert handle.accepted
+            result=wait(handle.get_result_async(),70.);assert result.status==GoalStatus.STATUS_SUCCEEDED,result.result.error_string
         end=time.monotonic()+.3
         while time.monotonic()<end:rclpy.spin_once(node,timeout_sec=.05)
         error=np.abs(np.array(rows[-1][1:])-path[-1])
@@ -108,7 +118,8 @@ def main():
         summary={"planning_success":True,"collision_negative_control_pass":True,"execution_success":True,
                  "planner":"OMPL RRTConnect","planning_time_s":resp.planning_time,"waypoints":len(path),"native_audit_samples":audited,
                  "max_angular_error_rad":float(max(np.delete(error,[2,10]))),"max_insertion_error_m":float(max(error[[2,10]])),
-                 "scope":"actual MoveIt service + explicit position-only action execution; sampled geometry, no clinical or full dynamic safety guarantee"}
+                 "execution_backend":"MoveIt ExecuteTrajectory -> native ros2_control" if a.native_control else "explicit adapter",
+                 "scope":"position-only retimed path; sampled geometry, no clinical or full dynamic safety guarantee"}
         (a.out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n");print(json.dumps(summary))
     finally:node.destroy_node();rclpy.shutdown()
 

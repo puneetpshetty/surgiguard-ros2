@@ -13,3 +13,8 @@ Run 47616174875 failed before job creation (zero jobs, zero artifacts); general 
 
 ## v0.37.2 time parameterization repair
 Run 47620863766 reached MoveGroup initialization and OMPL planning; start and negative collision checks passed before planning request. AddTimeOptimalParameterization failed because a_yaw lacked acceleration limits. Supply robot_description_planning.joint_limits for all 16 axes, using URDF velocity bounds and synthetic acceleration limits 0.08 m/s² insertion and 2 rad/s² angular. These are research parameters, not hardware ratings. General run 47620863772 failed with missing yaml (203 passed, 54 skipped, 1 failed); declare PyYAML in test extras. New runtime and video pending. Next verify time parameterization and explicit action execution, then native controller integration.
+
+
+## v0.38.0 native execution manager
+v0.37.2 run 47625809305 passed actual MoveIt planning, collision negative control and explicit adapter execution: 24.895159 ms planning, 11 waypoints, 35 native audit samples, 0.000990108652 rad angular and 0.00000403997309 m insertion final error. General run 47625809248 succeeded (205 passed, 54 skipped in main job). Artifact 15978200174 includes measured joint replay. This is not native MoveIt execution-manager evidence.
+Add opt-in native control launch, MoveItSimpleControllerManager mapping all 16 joints to existing JTC, ExecuteTrajectory action test and independent native measured joint stream. Preserve adapter mode. Retiming remains position-only and sampled; runtime pending. Next verify controller activation, execution and measured error, then synthetic needle tasks.

@@ -16,3 +16,12 @@ def test_workflow_yaml_structure():
     assert "source /tmp/sgvenv/bin/activate" in build[0]
     assert "python -m pytest" in build[0]
     assert "tests/test_moveit_launch_contract.py" in workflow[True if True in workflow else "on"]["push"]["paths"]
+
+
+def test_native_execution_contract():
+    launch=Path("ros2_ws/src/surgiguard_moveit/launch/planning.launch.py").read_text()
+    smoke=Path("tools/moveit_smoke.py").read_text()
+    workflow=Path(".github/workflows/moveit.yml").read_text()
+    assert "MoveItSimpleControllerManager" in launch and "surgiguard_ros2_controller" in launch
+    assert "ExecuteTrajectory" in smoke and "/surgiguard/sim_joint_states" in smoke
+    assert "native_control:=true" in workflow and "--native-control" in workflow

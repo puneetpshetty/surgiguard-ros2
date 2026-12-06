@@ -4,6 +4,7 @@ on:
     branches: [surgiguard-ros2]
     paths:
       - 'ros2_ws/src/surgiguard_moveit/**'
+      - 'ros2_ws/src/surgiguard_control/**'
       - 'surgiguard/moveit_semantic.py'
       - 'tests/test_moveit_semantic.py'
       - 'tests/test_moveit_launch_contract.py'
@@ -22,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           apt-get update
-          apt-get install -y python3-venv python3-colcon-common-extensions ros-jazzy-robot-state-publisher ros-jazzy-tf2-msgs ros-jazzy-rosgraph-msgs ros-jazzy-sensor-msgs ros-jazzy-control-msgs ros-jazzy-trajectory-msgs ros-jazzy-action-msgs ros-jazzy-moveit ros-jazzy-moveit-configs-utils ffmpeg libegl1 libgl1-mesa-dri
+          apt-get install -y python3-venv python3-colcon-common-extensions ros-jazzy-robot-state-publisher ros-jazzy-tf2-msgs ros-jazzy-rosgraph-msgs ros-jazzy-sensor-msgs ros-jazzy-control-msgs ros-jazzy-trajectory-msgs ros-jazzy-action-msgs ros-jazzy-moveit ros-jazzy-moveit-configs-utils ros-jazzy-ros2-control ros-jazzy-ros2-controllers ffmpeg libegl1 libgl1-mesa-dri
           python3 -m venv --system-site-packages /tmp/sgvenv
           source /tmp/sgvenv/bin/activate
           pip install '.[test,visual,physics,mpc]' 'numpy<2'
@@ -30,7 +31,7 @@ jobs:
           source /opt/ros/jazzy/setup.bash
           source /tmp/sgvenv/bin/activate
           python -m pytest -q tests/test_moveit_semantic.py tests/test_moveit_launch_contract.py
-          colcon --log-base /tmp/sglog build --base-paths ros2_ws/src/surgiguard_sim ros2_ws/src/surgiguard_moveit --build-base /tmp/sgbuild --install-base /tmp/sginstall --cmake-args -DPython3_EXECUTABLE=/tmp/sgvenv/bin/python
+          colcon --log-base /tmp/sglog build --base-paths ros2_ws/src/surgiguard_sim ros2_ws/src/surgiguard_moveit ros2_ws/src/surgiguard_control --build-base /tmp/sgbuild --install-base /tmp/sginstall --cmake-args -DPython3_EXECUTABLE=/tmp/sgvenv/bin/python
       - run: |
           source /opt/ros/jazzy/setup.bash
           source /tmp/sgvenv/bin/activate
@@ -38,15 +39,15 @@ jobs:
           export ROS_DOMAIN_ID=71
           python -c 'import surgiguard, rclpy, launch_ros; print(surgiguard.__file__)'
           mkdir -p results/moveit media/moveit
-          python /opt/ros/jazzy/bin/ros2 launch surgiguard_moveit planning.launch.py > results/moveit/launch.log 2>&1 &
+          python /opt/ros/jazzy/bin/ros2 launch surgiguard_moveit planning.launch.py native_control:=true > results/moveit/launch.log 2>&1 &
           pid=$!
           trap 'kill $pid 2>/dev/null || true; cat results/moveit/launch.log' EXIT
-          python tools/moveit_smoke.py --out results/moveit
-          MUJOCO_GL=egl python -m surgiguard.ros_trace_video --trace results/moveit/ros_joint_trace.csv --out media/moveit/v0.37.2_moveit.mp4 --model models/modular_dual.xml --label 'SurgiGuard v0.37 | recorded MoveIt planned motion replay'
+          python tools/moveit_smoke.py --native-control --out results/moveit
+          MUJOCO_GL=egl python -m surgiguard.ros_trace_video --trace results/moveit/ros_joint_trace.csv --out media/moveit/v0.38.0_moveit.mp4 --model models/modular_dual.xml --label 'SurgiGuard v0.37 | measured MoveIt execution manager replay'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: surgiguard-moveit-v0372
+          name: surgiguard-moveit-v0380
           path: |
             results/moveit/
             media/moveit/
