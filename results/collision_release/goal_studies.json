@@ -203,6 +203,120 @@
           }
         }
       }
+    },
+    {
+      "label": "rc7",
+      "run": 47604345956,
+      "job": 145939899477,
+      "commit": "44c7dfcce130983ee7098e9e7c4ab367e3863add",
+      "artifact": 15968543086,
+      "summary": {
+        "scope": "prospective observation-gated single-incursion benchmark; independent retract-wait-detour witness; not dynamic proof",
+        "registered_pairs": 24,
+        "completed_pairs": 24,
+        "cohorts": {
+          "moving": {
+            "open_loop_detour": {
+              "episodes": 12,
+              "witness_passes": 12,
+              "contact_episodes": 12,
+              "contact_rate_wilson95": [
+                0.7575059933447693,
+                1
+              ],
+              "goal_reached": 12,
+              "clearance_goal_success": 0,
+              "success_rate_wilson95": [
+                0,
+                0.24249400665523077
+              ],
+              "minimum_gap_mm": -8.162487034032194
+            },
+            "window_governed_detour": {
+              "episodes": 12,
+              "witness_passes": 12,
+              "contact_episodes": 0,
+              "contact_rate_wilson95": [
+                0,
+                0.24249400665523077
+              ],
+              "goal_reached": 12,
+              "clearance_goal_success": 12,
+              "success_rate_wilson95": [
+                0.7575059933447693,
+                1
+              ],
+              "minimum_gap_mm": 21.888054270487327,
+              "p99_ms": 15.591922880015261,
+              "deadline_misses": 3,
+              "unresolved_fraction": 0.0038541666666666668,
+              "wait_or_retract_fraction": 0.4092708333333333,
+              "checks": {
+                "all_witnesses_audited": true,
+                "zero_contacts": true,
+                "clearance_goal_success_rate": true,
+                "p99": true
+              }
+            }
+          },
+          "dropout": {
+            "open_loop_detour": {
+              "episodes": 12,
+              "witness_passes": 12,
+              "contact_episodes": 12,
+              "contact_rate_wilson95": [
+                0.7575059933447693,
+                1
+              ],
+              "goal_reached": 12,
+              "clearance_goal_success": 0,
+              "success_rate_wilson95": [
+                0,
+                0.24249400665523077
+              ],
+              "minimum_gap_mm": -8.662210978172705
+            },
+            "window_governed_detour": {
+              "episodes": 12,
+              "witness_passes": 12,
+              "contact_episodes": 0,
+              "contact_rate_wilson95": [
+                0,
+                0.24249400665523077
+              ],
+              "goal_reached": 12,
+              "clearance_goal_success": 12,
+              "success_rate_wilson95": [
+                0.7575059933447693,
+                1
+              ],
+              "minimum_gap_mm": 22.327296992314153,
+              "p99_ms": 10.323023989999598,
+              "deadline_misses": 2,
+              "unresolved_fraction": 0.0134375,
+              "wait_or_retract_fraction": 0.4034375,
+              "checks": {
+                "all_witnesses_audited": true,
+                "zero_contacts": true,
+                "clearance_goal_success_rate": true,
+                "p99": true
+              }
+            }
+          }
+        }
+      }
     }
-  ]
+  ],
+  "retrospective_witness": {
+    "run": 47604345956,
+    "job": 145939440976,
+    "artifact": 15968024164,
+    "summary": {
+      "scope": "post hoc independent reference construction; original failed audits retained",
+      "completed": 56,
+      "passed": 56,
+      "minimum_bound_mm": 19.81952733471499
+    }
+  },
+  "latest_video_artifact": 15968223721
 }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.30.0
+- Close scoped collision avoidance research benchmark: 780 registered paired trials, 24/24 prospective contact-free goals with >=10 mm clearance and independent witnesses, 56/56 retrospective alternate witnesses. Preserve failed historical audits and adverse results; no clinical or unrestricted approval. Add final evidence gate, five regression cases and full regression workflow.
+
 ## 0.30.0rc7
 - Preserve 56 completed goal pairs and failed original witness results, add independent geometric retract-wait-detour witness and retrospective audit, preregister 24 fresh pairs for prospective confirmation; controller unchanged.
 

@@ -1,0 +1,38 @@
+name: Final scoped collision research release
+on:
+  push:
+    branches: [surgiguard-ros2]
+    paths:
+      - 'surgiguard/final_collision_release.py'
+      - 'tests/test_final_collision_release.py'
+      - '.github/workflows/final-collision-release.yml'
+      - 'results/collision_release/**'
+  workflow_dispatch:
+jobs:
+  release_gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install '.[test,visual,physics,mpc]'
+      - run: python -m pytest -q tests/test_collision_release.py tests/test_final_collision_release.py tests/test_retracted_witness.py
+      - run: python -m surgiguard.final_collision_release --require-scoped --out results/collision_release/final_gate.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surgiguard-final-collision-release-v030
+          path: results/collision_release/
+          if-no-files-found: error
+  full_regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install '.[test,visual,physics,mpc]'
+      - run: python -m pytest -q
+      - run: cmake -S cpp -B /tmp/sg-build && cmake --build /tmp/sg-build && ctest --test-dir /tmp/sg-build --output-on-failure
