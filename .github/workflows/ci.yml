@@ -140,3 +140,24 @@ jobs:
             media/dynamic_dual/
           if-no-files-found: error
           retention-days: 30
+
+  uncertain_articulated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install '.[test,visual,physics]'
+      - run: python -m pytest -q tests/test_uncertain_dual.py
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1 libgl1-mesa-dri
+      - run: MUJOCO_GL=egl python -m surgiguard.uncertain_dual
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surgiguard-uncertain-dual-v021
+          path: |
+            results/uncertain_dual/
+            media/uncertain_dual/
+          if-no-files-found: error
+          retention-days: 30

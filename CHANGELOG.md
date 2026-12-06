@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.0
+- Add 40 ms delayed/noisy observations, non-oracle constant-velocity obstacle prediction, model mismatch and heuristic reserve comparison with four tests and native MP4. Verification pending.
+- Record v0.19 verified performance, including missed 20 ms deadlines.
+
 ## 0.20.0
 - Add native moving sphere obstacle, obstacle-aware predictive governor, matched two-fixture contact/tracking benchmark, versioned engine MP4 and five regressions. Native CI pending.
 

@@ -1,6 +1,8 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.20.0 — moving obstacle avoidance, not a medical device.**
+**Release 0.21.0 — imperfect-observation collision avoidance, not a medical device.**
+
+New [imperfect-observation benchmark](docs/UNCERTAIN_DUAL_REPORT.md) adds delay, bounded noise, non-oracle obstacle estimation, plant mismatch and a reserve ablation; native CI pending.
 
 New [moving obstacle avoidance](docs/DYNAMIC_DUAL_REPORT.md) adds native moving collision geometry and matched obstacle-blind versus aware predictive experiments; CI pending.
 
