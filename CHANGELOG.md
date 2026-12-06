@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.29.2
+- Register 100 new paired hold-versus-retreat trials, fixed disjoint seeds, strict timing identity/completeness checks, fallback metrics, paired exact test, report, graphs, failure CSV and native video. Four new tests; results pending.
+
 ## 0.29.1
 - Add stale-sensor latched local position hold, early threshold ablation, diagnostic forecast, matched development fixtures, four tests and native video. Preserve registered v0.29 workflow and defaults. Native validation pending.
 - Record v0.28 dropout failure: 244 obstacle-contact samples with unconditional retreat versus zero fixed-age baseline.

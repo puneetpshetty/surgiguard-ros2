@@ -1,6 +1,8 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.29.1 — stale-sensor local hold ablation, not a medical device.**
+**Release 0.29.2 — independent dropout fallback validation, not a medical device.**
+
+New [independent dropout revalidation](docs/DROPOUT_REVALIDATION_REPORT.md) registers 100 fresh pairs comparing local hold with retreat, strict timing validation and generated results/report; execution pending.
 
 New [dropout fallback ablation](docs/DROPOUT_HOLD_REPORT.md) compares original retreat to a latched local-servo position reference with explicit unresolved status; native validation pending.
 

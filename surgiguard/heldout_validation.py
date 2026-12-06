@@ -63,10 +63,10 @@ class Scenario:
         return not (self.dropout_start<=t<self.dropout_start+self.dropout_duration)
 
 
-def scenario(index):
-    if not 0<=index<N_PAIRS:
+def scenario(index,*,seed_base=SEED_BASE,population=N_PAIRS):
+    if not 0<=index<population:
         raise ValueError("index outside registered population")
-    seed=SEED_BASE+index
+    seed=seed_base+index
     rng=np.random.default_rng(seed)
     nominal=index%2==0
     return Scenario(index,seed,"nominal" if nominal else "adverse",
@@ -105,14 +105,14 @@ def wilson(success,n,z=1.95996398454):
     return [max(0.,float(mid-half)),min(1.,float(mid+half))]
 
 
-def trial(sc,frame=None):
+def trial(sc,frame=None,*,policies=("fixed_age","retreat"),modes=MODES):
     audit=reference_audit(sc)
     stats=[]
-    rows=experiment(seed=sc.seed,scenario=sc,duration=DURATION,stats=stats,frame=frame)
-    result=metrics(rows,stats)
+    rows=experiment(seed=sc.seed,scenario=sc,duration=DURATION,stats=stats,frame=frame,policies=policies)
+    result=metrics(rows,stats,modes)
     records=[]
     timing=[]
-    for i,mode in enumerate(MODES):
+    for i,mode in enumerate(modes):
         r,w=rows[i],stats[i]
         ncontact=int(np.count_nonzero((r[:,1]>0)|(r[:,3]>0)))
         min_gap=float(1000*np.minimum(r[:,5],r[:,6]).min())
@@ -121,7 +121,7 @@ def trial(sc,frame=None):
              "reference_audit_pass":audit>=MARGIN_MM,"contact_samples":ncontact,
              "min_gap_mm":min_gap,"tracking_fraction":track,
              "trial_task_proxy_pass":bool(ncontact==0 and min_gap>=MARGIN_MM and track>=TRACKING_TARGET),
-             "decisions":len(w),"retreats":int(w[:,3].sum()),"stale_fallbacks":int(w[:,7].sum()),
+             "decisions":len(w),"retreats":int(w[:,3].sum()),"stale_fallbacks":int(w[:,7].sum()),"hold_decisions":int(np.count_nonzero(r[::10,7]==-4)),
              "deadline_misses":int(np.count_nonzero(w[:,4]>=DEADLINE_MS)),
              "p99_ms":float(np.percentile(w[:,4],99)),
              "unresolved_samples":int(np.count_nonzero(r[:,9]))}
@@ -145,20 +145,31 @@ def write_shard(out,shard):
         print(json.dumps({"index":i,"cohort":sc.cohort,"completed_pairs":len(records)//2}),flush=True)
 
 
-def aggregate(root,out,expected=N_PAIRS):
+def aggregate(root,out,expected=N_PAIRS,*,modes=MODES,seed_base=SEED_BASE):
     records=[];timing=[]
     for p in sorted(root.rglob("trials.json")):
         records.extend(json.loads(p.read_text()))
         with (p.parent/"timing.csv").open(newline="") as f:
             timing.extend(csv.DictReader(f))
     keys=[(r["index"],r["mode"]) for r in records]
-    expected_keys={(i,m) for i in range(expected) for m in MODES}
+    expected_keys={(i,m) for i in range(expected) for m in modes}
     if len(keys)!=len(set(keys)) or set(keys)!=expected_keys:
         raise ValueError("incomplete or duplicate registered trial set")
+    # Reject incorrect scenario metadata or missing/duplicate timing records.
+    for r in records:
+        if r["seed"]!=seed_base+r["index"] or r["cohort"]!=("nominal" if r["index"]%2==0 else "adverse"):
+            raise ValueError("incorrect registered scenario identity")
+    timing_keys=[(int(r["index"]),r["mode"],int(r["decision"])) for r in timing]
+    expected_timing={(r["index"],r["mode"],k) for r in records for k in range(r["decisions"])}
+    if len(timing_keys)!=len(set(timing_keys)) or set(timing_keys)!=expected_timing:
+        raise ValueError("incomplete or duplicate decision records")
+    for r in timing:
+        if not np.isfinite(float(r["ms"])) or float(r["ms"])<0 or r["cohort"]!=("nominal" if int(r["index"])%2==0 else "adverse"):
+            raise ValueError("invalid timing record")
     output={}
     for cohort in ("nominal","adverse"):
         output[cohort]={}
-        for mode in MODES:
+        for mode in modes:
             rows=[r for r in records if r["cohort"]==cohort and r["mode"]==mode]
             if not rows: continue
             t=[float(r["ms"]) for r in timing if r["cohort"]==cohort and r["mode"]==mode]
@@ -167,6 +178,8 @@ def aggregate(root,out,expected=N_PAIRS):
             hits=sum(r["contact_samples"]>0 for r in rows)
             passed=sum(r["trial_task_proxy_pass"] for r in rows)
             retreat=sum(r["retreats"] for r in rows)/decisions
+            hold=sum(r.get("hold_decisions",0) for r in rows)/decisions
+            fallback=retreat+hold
             p99=float(np.percentile(t,99))
             clearance=min(r["min_gap_mm"] for r in rows)
             audit=sum(r["reference_audit_pass"] for r in rows)
@@ -174,20 +187,20 @@ def aggregate(root,out,expected=N_PAIRS):
                 "contact_trial_rate_wilson95":wilson(hits,n),"task_proxy_passes":passed,
                 "task_proxy_rate_wilson95":wilson(passed,n),
                 "reference_audit_passes":audit,"min_clearance_mm":clearance,
-                "p99_decision_ms":p99,"retreat_fraction":retreat,
+                "p99_decision_ms":p99,"retreat_fraction":retreat,"hold_fraction":hold,"fallback_fraction":fallback,
                 "deadline_misses":sum(r["deadline_misses"] for r in rows),
                 "acceptance_checks":{"zero_contacts":hits==0,"clearance":clearance>=MARGIN_MM,
                     "p99":p99<DEADLINE_MS,"task_proxy":passed/n>=TRACKING_TARGET,
-                    "retreat":retreat<RETREAT_TARGET,"reference_audit":audit==n}}
+                    "retreat":retreat<RETREAT_TARGET,"fallback":fallback<RETREAT_TARGET,"reference_audit":audit==n}}
         # Paired contact outcomes, not independent unpaired proportions.
         by={(r["index"],r["mode"]):r for r in records if r["cohort"]==cohort}
         ids=sorted({k[0] for k in by})
         output[cohort]["paired_contact_discordance"]={
-            "baseline_only":sum(by[i,MODES[0]]["contact_samples"]>0 and by[i,MODES[1]]["contact_samples"]==0 for i in ids),
-            "challenger_only":sum(by[i,MODES[1]]["contact_samples"]>0 and by[i,MODES[0]]["contact_samples"]==0 for i in ids)}
+            "baseline_only":sum(by[i,modes[0]]["contact_samples"]>0 and by[i,modes[1]]["contact_samples"]==0 for i in ids),
+            "challenger_only":sum(by[i,modes[1]]["contact_samples"]>0 and by[i,modes[0]]["contact_samples"]==0 for i in ids)}
     out.mkdir(parents=True,exist_ok=True)
     payload={"scope":"synthetic held-out registered scenarios; timing-dependent control; reference audit not dynamic proof",
-             "registered_pairs":expected,"completed_pairs":len(records)//2,
+             "registered_pairs":expected,"completed_pairs":len(records)//2,"seed_base":seed_base,"modes":list(modes),
              "cohorts":output}
     (out/"summary.json").write_text(json.dumps(payload,indent=2)+"\n")
     (out/"all_trials.json").write_text(json.dumps(records,indent=2)+"\n")
