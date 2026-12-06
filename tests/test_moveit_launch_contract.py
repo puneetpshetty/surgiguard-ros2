@@ -31,5 +31,20 @@ def test_native_controller_readiness_contract():
     smoke=Path("tools/moveit_smoke.py").read_text()
     assert "ListControllers.Request()" in smoke
     assert 'c.state=="active"' in smoke
+    assert '"joint_state_broadcaster"' in smoke
+    assert "len(broadcast)>=3" in smoke
     assert "native_action.wait_for_server" in smoke
     assert smoke.index("native_action.wait_for_server") < smoke.index("execute.send_goal_async")
+
+
+def test_both_native_controllers_required():
+    import ast
+    from types import SimpleNamespace
+    tree=ast.parse(Path("tools/moveit_smoke.py").read_text())
+    fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="active_controllers")
+    ns={};exec(compile(ast.Module(body=[fn],type_ignores=[]),"<gate>","exec"),ns)
+    active=ns["active_controllers"]
+    j=SimpleNamespace(name="surgiguard_ros2_controller",state="active")
+    b=SimpleNamespace(name="joint_state_broadcaster",state="inactive")
+    assert not active([j,b]) and not active([j])
+    b.state="active";assert active([j,b])

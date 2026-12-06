@@ -30,10 +30,18 @@ def sphere(name,pos,radius,op=CollisionObject.ADD):
         obj.primitives=[s];obj.primitive_poses=[p]
     return obj
 
+def active_controllers(states):
+    return {"surgiguard_ros2_controller", "joint_state_broadcaster"} <= {c.name for c in states if c.state=="active"}
+
 def main():
     p=argparse.ArgumentParser();p.add_argument("--out",type=Path,required=True);p.add_argument("--native-control",action="store_true");a=p.parse_args()
     a.out.mkdir(parents=True,exist_ok=True)
-    rclpy.init();node=Node("sg_moveit_smoke");rows=[]
+    rclpy.init();node=Node("sg_moveit_smoke");rows=[];broadcast=[]
+    def on_broadcast(m):
+        if set(m.name)==set(NAMES) and len(m.position)==len(NAMES) and np.isfinite(m.position).all():
+            stamp=m.header.stamp.sec+m.header.stamp.nanosec*1e-9
+            if stamp>0 and (not broadcast or stamp>broadcast[-1]):broadcast.append(stamp)
+    if a.native_control:node.create_subscription(JointState,"/joint_states",on_broadcast,qos_profile_sensor_data)
     def on_state(m):
         if set(m.name)!=set(NAMES):return
         t=m.header.stamp.sec+m.header.stamp.nanosec*1e-9
@@ -68,12 +76,15 @@ def main():
             deadline=time.monotonic()+60.
             while True:
                 states=wait(controllers.call_async(ListControllers.Request()),5.).controller
-                if any(c.name=="surgiguard_ros2_controller" and c.state=="active" for c in states):break
-                assert time.monotonic()<deadline, "native trajectory controller not active"
+                if active_controllers(states):break
+                assert time.monotonic()<deadline, "native trajectory controller or joint state broadcaster not active"
                 rclpy.spin_once(node,timeout_sec=.1)
             assert native_action.wait_for_server(timeout_sec=30.), "native trajectory action unavailable"
             # Drain initial state samples before selecting the planning start.
-            rows.clear()
+            rows.clear();broadcast.clear()
+            deadline=time.monotonic()+10.
+            while len(broadcast)<3 and time.monotonic()<deadline:rclpy.spin_once(node,timeout_sec=.1)
+            assert len(broadcast)>=3, "missing advancing complete joint state broadcaster samples"
         end=time.monotonic()+5.
         while not rows and time.monotonic()<end:rclpy.spin_once(node,timeout_sec=.1)
         assert rows
@@ -135,6 +146,8 @@ def main():
                  "execution_backend":"MoveIt ExecuteTrajectory -> native ros2_control" if a.native_control else "explicit adapter",
                  "scope":"position-only retimed path; sampled geometry, no clinical or full dynamic safety guarantee"}
         (a.out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n");print(json.dumps(summary))
-    finally:node.destroy_node();rclpy.shutdown()
+    finally:
+        if rows:np.savetxt(a.out/"ros_joint_trace.csv",rows,delimiter=",",header="time_s,"+",".join(NAMES),comments="")
+        node.destroy_node();rclpy.shutdown()
 
 if __name__=="__main__":main()

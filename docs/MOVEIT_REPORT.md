@@ -22,3 +22,7 @@ Add opt-in native control launch, MoveItSimpleControllerManager mapping all 16 j
 
 ## v0.38.1 controller readiness gate
 Run 47630424384 failed with MoveIt error -4: action client not connected to surgiguard_ros2_controller/follow_joint_trajectory; controller spawner was still waiting while planning and execution began. General run 47630424404 passed (206 passed, 54 skipped). Failure artifact 15978724253 retained. Require controller manager service, active trajectory controller and native action discovery before selecting fresh planning state. No relaxation of tracking gates. Runtime and video pending; next verify execution then needle task.
+
+
+## v0.38.2 complete joint-state readiness
+Native job 146040023223: six tests passed; controller activated, OMPL planned, but ExecuteTrajectory returned -4 because MoveIt could not receive full current joint state within 1 s. Joint-state broadcaster was only loading at abort and activated afterward. Require both controllers active and three advancing complete /joint_states messages before planning; retain independent native telemetry and save it even on failure. No tolerance changes. Runtime and video pending.

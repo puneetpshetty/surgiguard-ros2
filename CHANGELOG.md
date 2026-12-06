@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.38.2
+- Require active joint-state broadcaster and advancing complete state samples before MoveIt execution; preserve failed-run telemetry.
+
 ## 0.38.1
 - Gate MoveIt execution on active native controller and action discovery; preserve v0.38.0 failure evidence. Runtime pending.
 
