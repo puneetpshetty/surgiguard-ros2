@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>surgiguard_moveit</name>
+  <version>0.35.0</version>
+  <description>MoveIt 2 planning integration for original synthetic twin.</description>
+  <maintainer email="maintainer@example.invalid">SurgiGuard research maintainers</maintainer>
+  <license>See repository</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>surgiguard_sim</exec_depend>
+  <exec_depend>moveit_ros_move_group</exec_depend>
+  <exec_depend>moveit_planners_ompl</exec_depend>
+  <exec_depend>moveit_configs_utils</exec_depend>
+  <exec_depend>moveit_msgs</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

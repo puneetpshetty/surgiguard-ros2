@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.35.0
+- Add native MoveIt planning package and matching SRDF collision semantics, ROS state validity negative control, OMPL planning and explicit position-only execution with independent native path samples. Runtime pending; controller manager integration remains separately tested.
+
 ## 0.34.0
 - Add separate native ros2_control package with SystemInterface plugin, controller manager, standard trajectory controller, broadcaster, live measured-state validation and recorded replay. Build/runtime pending. Record v0.33 verified action evidence.
 
