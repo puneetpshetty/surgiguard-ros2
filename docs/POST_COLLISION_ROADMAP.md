@@ -10,3 +10,6 @@ Verified v0.31 native 16-axis model and URDF parity; v0.32 actual ROS clock/Join
 v0.36: implement offline three-tool model family, native URDF/inertial/Jacobian/RCM/workspace audits and nominal motion videos; verification pending. v0.35 MoveIt CI failed; preserve and investigate separately, not a model-family success claim.
 
 Modeling phase scoped acceptance verified at a03207b41ad1900ca288b629a1b19cbf21da878b; v0.36.1 adds explicit release gate. Next repair MoveIt runtime and connect execution manager, then synthetic needle tasks.
+
+
+v0.37: v0.36.1 fidelity gate CI passed; recovered MoveIt startup artifact and repaired interpreter mismatch. Await native ROS runtime evidence before connecting execution manager.

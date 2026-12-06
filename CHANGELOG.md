@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.37.0
+- Repair MoveIt launch interpreter mismatch diagnosed from original CI artifact; preflight imports and surface launch/service diagnostics. Runtime pending. v0.36.1 native model gates passed.
+
 ## 0.36.1
 - Preserve verified v0.36 native measurements and enforce full-population model fidelity gates with negative controls. Scoped synthetic model acceptance achieved at v0.36.0; new gate CI pending.
 

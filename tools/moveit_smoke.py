@@ -55,7 +55,7 @@ def main():
         req=GetStateValidity.Request();req.robot_state=state(q);req.group_name="dual_arms"
         return wait(valid.call_async(req))
     try:
-        for client in (apply,valid,plan):assert client.wait_for_service(timeout_sec=60.)
+        for client in (apply,valid,plan):assert client.wait_for_service(timeout_sec=60.), f"missing service: {client.srv_name}"
         assert action.wait_for_server(timeout_sec=30.)
         end=time.monotonic()+5.
         while not rows and time.monotonic()<end:rclpy.spin_once(node,timeout_sec=.1)

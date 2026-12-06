@@ -1,12 +1,12 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.36.1 — modular robot twin development, not a medical device.**
+**Release 0.37.0 — modular robot twin development, not a medical device.**
 
 **[Collision avoidance release report](docs/COLLISION_AVOIDANCE_RELEASE.md):** 700 paired native trials completed, all registered nominal checks passed; adverse collision failures remain open. The unrestricted release is blocked. v0.29.3 fallback development passed native tests and completed four comparisons; independent 100-pair evaluation completed; adverse failures remain.
 
 **[v0.30.0 collision avoidance research release](docs/COLLISION_V030_FINAL.md):** scoped nominal and prospective goal acceptance achieved; 780 pairs, 24/24 prospective collision-free goal-clearance and witness passes; unrestricted safety not approved. Final release CI verifies frozen evidence and regression suite.
 
-New [modular tool model library](docs/MODEL_LIBRARY_REPORT.md) adds three synthetic tool configurations, native Jacobian, RCM, workspace and inertia verification; v0.36.0 native CI passed, v0.36.1 gate pending.
+New [modular tool model library](docs/MODEL_LIBRARY_REPORT.md) adds three synthetic tool configurations, native Jacobian, RCM, workspace and inertia verification; v0.36.0 native CI passed, v0.36.1 gate passed.
 
 New [MoveIt 2 planning adapter](docs/MOVEIT_REPORT.md) adds semantic groups, OMPL planning, collision-query negative control and native sampled path audit with explicit ROS action execution; CI pending.
 
