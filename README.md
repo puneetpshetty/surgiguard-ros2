@@ -1,6 +1,8 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.21.0 — imperfect-observation collision avoidance, not a medical device.**
+**Release 0.22.0 — multi-axis moving obstacle candidate optimization, not a medical device.**
+
+New [multi-axis reference search](docs/MULTIAXIS_DUAL_REPORT.md) adds selective insertion retraction and asymmetric yaw to target the measured moving-obstacle failure; native results pending.
 
 New [imperfect-observation benchmark](docs/UNCERTAIN_DUAL_REPORT.md) adds delay, bounded noise, non-oracle obstacle estimation, plant mismatch and a reserve ablation; native CI pending.
 

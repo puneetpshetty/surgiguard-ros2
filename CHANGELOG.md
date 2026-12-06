@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.22.0
+- Add selective insertion retraction and asymmetric yaw constrained candidates, matched against prior obstacle-aware governor, with regression tests and native video. Execution pending.
+- Record v0.20 dynamic obstacle evidence, including offset contacts and deadline misses.
+
 ## 0.21.0
 - Add 40 ms delayed/noisy observations, non-oracle constant-velocity obstacle prediction, model mismatch and heuristic reserve comparison with four tests and native MP4. Verification pending.
 - Record v0.19 verified performance, including missed 20 ms deadlines.

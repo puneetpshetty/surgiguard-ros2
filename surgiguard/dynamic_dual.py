@@ -110,7 +110,8 @@ def forecast(mj,m,live,scratch,groups,obstacle,q,fixture,aware,steps=HORIZON_STE
     return float(worst)
 
 
-def experiment(fixture="crossing",frame=None,duration=4.):
+def experiment(fixture="crossing",frame=None,duration=4.,
+               candidate_sets=(candidates,candidates), aware_modes=(False,True)):
     mj,m,groups,obstacle = setup()
     states = [home(mj,m),home(mj,m)]
     scratch = mj.MjData(m)
@@ -125,7 +126,7 @@ def experiment(fixture="crossing",frame=None,duration=4.):
             desired = desired_at(d.time+m.opt.timestep,"offset")
             if k%CONTROL_STEPS==0:
                 start = perf_counter()
-                options = ((scale,q,forecast(mj,m,d,scratch,groups,obstacle,q,fixture,bool(i))) for scale,q in candidates(desired))
+                options = ((scale,q,forecast(mj,m,d,scratch,groups,obstacle,q,fixture,aware_modes[i])) for scale,q in candidate_sets[i](desired))
                 scale,q,pred,unresolved = choose_candidate(options,MARGIN+RESERVE)
                 held[i] = q
                 decisions[i] = (scale,pred,unresolved,1000*(perf_counter()-start))
@@ -141,12 +142,12 @@ def experiment(fixture="crossing",frame=None,duration=4.):
     return np.asarray(rows)
 
 
-def summarize(rows):
+def summarize(rows,modes=MODES):
     x = np.asarray(rows)
     if x.ndim!=3 or x.shape[0]!=2 or x.shape[2]!=56 or not x.shape[1] or not np.isfinite(x).all():
         raise ValueError("invalid paired telemetry")
     result = {}
-    for mode,r in zip(MODES,x):
+    for mode,r in zip(modes,x):
         err = r[:,14:28]-r[:,42:56]
         times = r[::CONTROL_STEPS,10]
         result[mode] = {"samples":len(r),"arm_contact_samples":int(np.count_nonzero(r[:,1])),
@@ -162,7 +163,7 @@ def summarize(rows):
     return result
 
 
-def render(path):
+def render(path,run=None,mode_labels=MODES,version='v0.20'):
     import mujoco as mj
     from PIL import Image,ImageDraw,ImageFont
     w,h = 640,480
@@ -185,11 +186,11 @@ def render(path):
                 draw = ImageDraw.Draw(panel)
                 draw.rectangle((0,0,w,94),fill=(16,24,36))
                 font = ImageFont.load_default(size=16)
-                for y,label in enumerate([f"v0.20 | {MODES[i]} | t={r[0]:.2f}s",f"obstacle contacts={int(r[3])} | force={r[4]:.2f} N",f"arm gap={r[5]*1000:.1f} mm | obstacle gap={r[6]*1000:.1f} mm",f"forecast={r[8]*1000:.1f} mm | unresolved={int(r[9])}"]):
+                for y,label in enumerate([f"{version} | {mode_labels[i]} | t={r[0]:.2f}s",f"obstacle contacts={int(r[3])} | force={r[4]:.2f} N",f"arm gap={r[5]*1000:.1f} mm | obstacle gap={r[6]*1000:.1f} mm",f"forecast={r[8]*1000:.1f} mm | unresolved={int(r[9])}"]):
                     draw.text((10,7+21*y),label,font=font,fill="white")
                 canvas.paste(panel,(i*w,0))
             proc.stdin.write(canvas.tobytes())
-        rows = experiment(frame=frame)
+        rows = experiment(frame=frame) if run is None else run(frame=frame)
     finally:
         if renderer is not None:
             renderer.close()
