@@ -1,0 +1,88 @@
+"""Selective native needle contact against a fixed synthetic compliant obstacle.
+Rigid virtual grasp remains; this is not a tissue or puncture model.
+"""
+import json
+from pathlib import Path
+import xml.etree.ElementTree as ET
+import numpy as np
+from surgiguard.needle_task import build, cartesian_target, solve_tip
+from surgiguard.modular_twin import setup, HOME, KP, KD
+
+def contact_model(path, offset=(0.,0.,.006)):
+    build(path)
+    mj,m=setup(path)
+    d=mj.MjData(m); d.qpos[:16]=HOME
+    d.mocap_pos[:]=[[0,.3,.15],[0,-.3,.15]]
+    mj.mj_forward(m,d)
+    tip=d.site_xpos[mj.mj_name2id(m,mj.mjtObj.mjOBJ_SITE,"needle_tip")].copy()
+    root=ET.parse(path).getroot()
+    for g in root.findall(".//body[@name='virtual_needle']/geom"):
+        g.set("contype","4"); g.set("conaffinity","4")
+    body=ET.SubElement(root.find("worldbody"),"body",name="compliant_mount",pos=" ".join(map(str,tip+offset)))
+    ET.SubElement(body,"joint",name="mount_slide",type="slide",axis="0 0 1",stiffness="80",damping=".4",range="-.015 .015",limited="true")
+    ET.SubElement(body,"geom",name="contact_surrogate",mass=".01",
+                  type="sphere",size=".003",pos="0 0 0",
+                  contype="4",conaffinity="4",solref=".02 1",rgba=".9 .3 .2 .7")
+    ET.ElementTree(root).write(path,encoding="unicode")
+    return setup(path)
+
+def measure(mj,m,frame=None):
+    obstacle=mj.mj_name2id(m,mj.mjtObj.mjOBJ_GEOM,"contact_surrogate")
+    samples=[]
+    def observe(d):
+        force=0.; count=0
+        for i in range(d.ncon):
+            c=d.contact[i]
+            if obstacle not in (c.geom1,c.geom2): continue
+            wrench=np.zeros(6); mj.mj_contactForce(m,d,i,wrench)
+            force+=max(0.,float(wrench[0])); count+=1
+        samples.append([d.time,count,force,d.qpos[-1]])
+        if frame: frame(d)
+    trace=run_mount(mj,m,frame=observe)
+    contacts=np.asarray(samples)
+    if not np.isfinite(contacts).all(): raise RuntimeError("nonfinite contact telemetry")
+    return trace,contacts
+
+def run_mount(mj,m,frame=None):
+    d=mj.MjData(m); d.qpos[:16]=HOME
+    d.mocap_pos[:]=[[0,.3,.15],[0,-.3,.15]]
+    mj.mj_forward(m,d)
+    s=mj.mj_name2id(m,mj.mjtObj.mjOBJ_SITE,"needle_tip")
+    start=d.site_xpos[s].copy()
+    ref=mj.MjData(m); ref.qpos[:16]=HOME; ref.mocap_pos[:]=d.mocap_pos
+    rows=[]
+    for k in range(2000):
+        t=(k+1)*m.opt.timestep
+        desired=cartesian_target(start,t)
+        target=solve_tip(mj,m,ref,s,desired)[:16]
+        d.ctrl[:]=np.clip(d.qfrc_bias[:16]-d.qfrc_passive[:16]+KP*(target-d.qpos[:16])-KD*d.qvel[:16],m.actuator_ctrlrange[:,0],m.actuator_ctrlrange[:,1])
+        mj.mj_step(m,d); mj.mj_forward(m,d)
+        rows.append(np.r_[t,desired,d.site_xpos[s],d.ncon])
+        if frame and k%20==19: frame(d)
+    x=np.asarray(rows)
+    if not np.isfinite(x).all(): raise RuntimeError("nonfinite trace")
+    return x
+
+def main():
+    import subprocess
+    out=Path("results/needle_mount"); out.mkdir(parents=True,exist_ok=True)
+    media=Path("media/needle_mount"); media.mkdir(parents=True,exist_ok=True)
+    mj,m=contact_model(out/"contact.xml")
+    cam=mj.MjvCamera(); mj.mjv_defaultCamera(cam)
+    cam.lookat[:]=[-.09,0,.12]; cam.distance=.30; cam.azimuth=90; cam.elevation=-15
+    r=mj.Renderer(m,height=600,width=800)
+    proc=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","800x600","-r","25","-i","-","-an","-c:v","libx264","-pix_fmt","yuv420p",str(media/"v0.42.0_needle_mount.mp4")],stdin=subprocess.PIPE)
+    try:
+        def frame(d):
+            r.update_scene(d,camera=cam); proc.stdin.write(r.render().tobytes())
+        trace,c=measure(mj,m,frame)
+    finally:
+        r.close(); proc.stdin.close(); status=proc.wait()
+    if status: raise RuntimeError("video failed")
+    np.savetxt(out/"contact.csv",c,delimiter=",",header="time_s,contact_count,normal_force_sum_N,mount_displacement_m",comments="")
+    np.savetxt(out/"trace.csv",trace,delimiter=",")
+    summary={"sampled_frames":len(c),"contact_frames":int(np.count_nonzero(c[:,1])),"peak_sampled_normal_force_N":float(c[:,2].max()),"peak_mount_displacement_m":float(np.abs(c[:,3]).max()),"tip_rmse_m":float(np.sqrt(np.mean(np.sum((trace[:,1:4]-trace[:,4:7])**2,axis=1)))),"scope":"rigid grasp; spring-mounted sphere; 25 Hz contact sampling; no puncture or tissue mechanics"}
+    (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n"); print(json.dumps(summary))
+    if not np.any(c[:,2]>0): raise RuntimeError("positive contact control failed")
+
+if __name__=="__main__": main()

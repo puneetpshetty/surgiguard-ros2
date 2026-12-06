@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.42.0
+- Add passive spring-mounted contact surrogate with displacement telemetry and native regression tests.
+
 ## 0.41.0
 - Add selective native needle contact surrogate and positive/negative force controls; record Cartesian baseline results.
 

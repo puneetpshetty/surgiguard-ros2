@@ -7,3 +7,7 @@ v0.39.0 native run 47646932493: 2 tests passed, 2000 samples, tip RMSE 2.836049 
 
 ## v0.41.0
 v0.40.0 native CI 47652874702 passed four tests; 2000 samples, Cartesian tip RMSE 0.675786 mm, maximum 0.829278 mm, zero contact samples with needle collisions disabled. Artifact 15989530417; general CI 47652874754 succeeded. New separate selective needle contact experiment against fixed compliant sphere, positive and distant negative controls, sampled normal force and native MP4. CI pending. Rigid virtual grasp retained; no physical grasp, tissue deformation or puncture claim.
+
+
+## v0.42.0
+v0.41.0 native CI 47658573719 passed six tests including positive and negative controls; artifact 15991209102 reports 32/100 contact frames, peak sampled normal force 0.166876 N, tip RMSE 3.495474 mm. General CI 47658573734 passed. Separate spring-mounted surrogate adds one passive slide DOF (80 N/m, 0.4 N s/m), retaining 16 controlled robot axes; displacement telemetry and positive/negative tests, native MP4. Native validation pending. No tissue constitutive model, physical grasp or puncture claim.
