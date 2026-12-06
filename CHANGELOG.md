@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.30.0rc7
+- Preserve 56 completed goal pairs and failed original witness results, add independent geometric retract-wait-detour witness and retrospective audit, preregister 24 fresh pairs for prospective confirmation; controller unchanged.
+
 ## 0.30.0rc6
 - Add measurement-driven departure interlock for a single temporary obstruction, preserve rc5 defaults and register 24 disjoint paired goal tests. Four regression cases and native video pending.
 - Record rc4 evidence: 4/4 goals, zero physical contacts, all four clearance targets missed.

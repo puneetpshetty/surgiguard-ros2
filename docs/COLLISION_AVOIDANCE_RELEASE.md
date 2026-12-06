@@ -70,3 +70,9 @@ Registered dynamic goal benchmark: [GOAL_VALIDATION_REPORT.md](GOAL_VALIDATION_R
 CI 47603291315, job 145936172781, artifact 15967862399. Four tests passed; open-loop 3196 contact samples vs governed zero across 28000 physics samples; all four goals reached in both. Governed minimum gaps -1.641, 7.019, 7.311, 7.249 mm; all four missed 10 mm clearance. p99 <=17.173 ms, zero deadline misses in 2800 governed decisions. Negative AABB proxy does not establish physical penetration. All results are synthetic. rc6 targets the remaining clearance failure in a single-incursion task.
 
 Observation-gated departure: [DEPARTURE_GATE_REPORT.md](DEPARTURE_GATE_REPORT.md), native validation pending.
+
+
+## Verified rc5 and rc6 independent results
+rc5 CI 47603484534: 32/32 pairs; governed controller 0/32 contact episodes, 32/32 goals, 22/32 clearance-plus-goal successes; min gap 2.414 mm, worst cohort p99 17.105 ms, 1 deadline miss. rc6 CI 47603725128: 24/24 pairs; window-governed 0/24 contacts, 24/24 clearance-plus-goal successes, min gap 21.852 mm, worst cohort p99 15.788 ms, 3 deadline misses out of 19200 decisions. Open-loop contacts in all 56 trials. Original wait-at-full-insertion witness failed 56/56 across both studies, despite finishing by deadline; not a bookkeeping error. Retain frozen evidence. rc6 wait/retract fraction ~40–41% includes intentional wait and cannot be interpreted as unnecessary retreat. All adverse references from earlier 700-pair tracking studies remain failed audits. Total registered completed pairs 756 / 1512 controller episodes / 3696000 physics steps (not independent pooled safety samples). New witness constructed after these observed results, so its retrospective audit cannot retroactively count as preregistered. Fresh seeds required for prospective confirmation.
+
+Final prospective protocol: [FINAL_GOAL_VALIDATION_REPORT.md](FINAL_GOAL_VALIDATION_REPORT.md).

@@ -1,0 +1,208 @@
+{
+  "studies": [
+    {
+      "label": "rc5",
+      "run": 47603484534,
+      "job": 145937778079,
+      "commit": "ae8ba5745a19d0a82bbb89625ee15268d58b3b78",
+      "artifact": 15968372408,
+      "summary": {
+        "scope": "registered synthetic goal-reaching benchmark; independent geometric wait-then-detour witness, not dynamic proof",
+        "registered_pairs": 32,
+        "completed_pairs": 32,
+        "cohorts": {
+          "moving": {
+            "open_loop_detour": {
+              "episodes": 16,
+              "witness_passes": 0,
+              "contact_episodes": 16,
+              "contact_rate_wilson95": [
+                0.8063923194655722,
+                1
+              ],
+              "goal_reached": 16,
+              "clearance_goal_success": 0,
+              "success_rate_wilson95": [
+                0,
+                0.1936076805344279
+              ],
+              "minimum_gap_mm": -10.328430237518678
+            },
+            "governed_detour": {
+              "episodes": 16,
+              "witness_passes": 0,
+              "contact_episodes": 0,
+              "contact_rate_wilson95": [
+                0,
+                0.1936076805344279
+              ],
+              "goal_reached": 16,
+              "clearance_goal_success": 12,
+              "success_rate_wilson95": [
+                0.505016834644919,
+                0.898179325087867
+              ],
+              "minimum_gap_mm": 7.740810674715104,
+              "p99_ms": 17.082673390000878,
+              "deadline_misses": 1,
+              "unresolved_fraction": 0.04515625,
+              "wait_or_retract_fraction": 0.203984375,
+              "checks": {
+                "all_witnesses_audited": false,
+                "zero_contacts": true,
+                "clearance_goal_success_rate": false,
+                "p99": true
+              }
+            }
+          },
+          "dropout": {
+            "open_loop_detour": {
+              "episodes": 16,
+              "witness_passes": 0,
+              "contact_episodes": 16,
+              "contact_rate_wilson95": [
+                0.8063923194655722,
+                1
+              ],
+              "goal_reached": 16,
+              "clearance_goal_success": 0,
+              "success_rate_wilson95": [
+                0,
+                0.1936076805344279
+              ],
+              "minimum_gap_mm": -8.004462671767607
+            },
+            "governed_detour": {
+              "episodes": 16,
+              "witness_passes": 0,
+              "contact_episodes": 0,
+              "contact_rate_wilson95": [
+                0,
+                0.1936076805344279
+              ],
+              "goal_reached": 16,
+              "clearance_goal_success": 10,
+              "success_rate_wilson95": [
+                0.386410405455033,
+                0.81518767441136
+              ],
+              "minimum_gap_mm": 2.414032531155984,
+              "p99_ms": 17.105005050017326,
+              "deadline_misses": 0,
+              "unresolved_fraction": 0.058671875,
+              "wait_or_retract_fraction": 0.20859375,
+              "checks": {
+                "all_witnesses_audited": false,
+                "zero_contacts": true,
+                "clearance_goal_success_rate": false,
+                "p99": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "rc6",
+      "run": 47603725128,
+      "job": 145938278352,
+      "commit": "f7fa57ac53722cb3c8ebb25773e1358d3a6d4d9a",
+      "artifact": 15967898785,
+      "summary": {
+        "scope": "registered observation-gated single-incursion benchmark; independent geometric witness, not dynamic proof",
+        "registered_pairs": 24,
+        "completed_pairs": 24,
+        "cohorts": {
+          "moving": {
+            "open_loop_detour": {
+              "episodes": 12,
+              "witness_passes": 0,
+              "contact_episodes": 12,
+              "contact_rate_wilson95": [
+                0.7575059933447693,
+                1
+              ],
+              "goal_reached": 12,
+              "clearance_goal_success": 0,
+              "success_rate_wilson95": [
+                0,
+                0.24249400665523077
+              ],
+              "minimum_gap_mm": -10.926187885519088
+            },
+            "window_governed_detour": {
+              "episodes": 12,
+              "witness_passes": 0,
+              "contact_episodes": 0,
+              "contact_rate_wilson95": [
+                0,
+                0.24249400665523077
+              ],
+              "goal_reached": 12,
+              "clearance_goal_success": 12,
+              "success_rate_wilson95": [
+                0.7575059933447693,
+                1
+              ],
+              "minimum_gap_mm": 22.01598711691445,
+              "p99_ms": 15.787759660002507,
+              "deadline_misses": 0,
+              "unresolved_fraction": 0.0030208333333333333,
+              "wait_or_retract_fraction": 0.4005208333333333,
+              "checks": {
+                "all_witnesses_audited": false,
+                "zero_contacts": true,
+                "clearance_goal_success_rate": true,
+                "p99": true
+              }
+            }
+          },
+          "dropout": {
+            "open_loop_detour": {
+              "episodes": 12,
+              "witness_passes": 0,
+              "contact_episodes": 12,
+              "contact_rate_wilson95": [
+                0.7575059933447693,
+                1
+              ],
+              "goal_reached": 12,
+              "clearance_goal_success": 0,
+              "success_rate_wilson95": [
+                0,
+                0.24249400665523077
+              ],
+              "minimum_gap_mm": -10.718903848920199
+            },
+            "window_governed_detour": {
+              "episodes": 12,
+              "witness_passes": 0,
+              "contact_episodes": 0,
+              "contact_rate_wilson95": [
+                0,
+                0.24249400665523077
+              ],
+              "goal_reached": 12,
+              "clearance_goal_success": 12,
+              "success_rate_wilson95": [
+                0.7575059933447693,
+                1
+              ],
+              "minimum_gap_mm": 21.851626949171514,
+              "p99_ms": 10.767067579998727,
+              "deadline_misses": 3,
+              "unresolved_fraction": 0.015625,
+              "wait_or_retract_fraction": 0.41020833333333334,
+              "checks": {
+                "all_witnesses_audited": false,
+                "zero_contacts": true,
+                "clearance_goal_success_rate": true,
+                "p99": true
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
