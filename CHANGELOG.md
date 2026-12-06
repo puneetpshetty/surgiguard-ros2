@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.37.1
+- Repair malformed MoveIt CI YAML and add structural regression; runtime pending.
+
 ## 0.37.0
 - Repair MoveIt launch interpreter mismatch diagnosed from original CI artifact; preflight imports and surface launch/service diagnostics. Runtime pending. v0.36.1 native model gates passed.
 

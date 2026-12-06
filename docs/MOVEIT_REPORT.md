@@ -5,3 +5,7 @@ Add separate ament package and semantic generator for dual-arm/all joint plannin
 
 ## v0.37.0 startup repair
 Recovered original failed run 47606904598 artifact 15969885515: launch.log reports `ModuleNotFoundError: No module named 'surgiguard'` while loading the Python launch file. The system ros2 executable uses system Python, whereas the project was installed into /tmp/sgvenv. Invoke the ROS CLI script explicitly with the active virtualenv interpreter, preflight imports, print launch logs on exit, and identify missing services in assertions. Preserve the original failure. Runtime rerun pending; no claim of planning or execution success. v0.36.1 model fidelity and general regression workflows 47611350713 and 47611350696 passed.
+
+
+## v0.37.1 workflow repair
+Run 47616174875 failed before job creation (zero jobs, zero artifacts); general regression run 47616175933 succeeded. Inspection found an accidentally inserted path-filter list item inside the steps block, breaking YAML structure and detaching the colcon build command. Move the filter to push.paths, restore the build command to the activated shell block, and add a YAML parser regression checking job step mappings and build context. Runtime evidence remains pending; no new MP4 exists yet. Next inspect actual MoveIt service and trajectory execution results.

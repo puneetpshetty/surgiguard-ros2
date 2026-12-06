@@ -6,6 +6,7 @@ on:
       - 'ros2_ws/src/surgiguard_moveit/**'
       - 'surgiguard/moveit_semantic.py'
       - 'tests/test_moveit_semantic.py'
+      - 'tests/test_moveit_launch_contract.py'
       - 'tools/moveit_smoke.py'
       - '.github/workflows/moveit.yml'
   workflow_dispatch:
@@ -29,7 +30,6 @@ jobs:
           source /opt/ros/jazzy/setup.bash
           source /tmp/sgvenv/bin/activate
           python -m pytest -q tests/test_moveit_semantic.py tests/test_moveit_launch_contract.py
-      - 'tests/test_moveit_launch_contract.py'
           colcon --log-base /tmp/sglog build --base-paths ros2_ws/src/surgiguard_sim ros2_ws/src/surgiguard_moveit --build-base /tmp/sgbuild --install-base /tmp/sginstall --cmake-args -DPython3_EXECUTABLE=/tmp/sgvenv/bin/python
       - run: |
           source /opt/ros/jazzy/setup.bash
@@ -42,11 +42,11 @@ jobs:
           pid=$!
           trap 'kill $pid 2>/dev/null || true; cat results/moveit/launch.log' EXIT
           python tools/moveit_smoke.py --out results/moveit
-          MUJOCO_GL=egl python -m surgiguard.ros_trace_video --trace results/moveit/ros_joint_trace.csv --out media/moveit/v0.37.0_moveit.mp4 --model models/modular_dual.xml --label 'SurgiGuard v0.37 | recorded MoveIt planned motion replay'
+          MUJOCO_GL=egl python -m surgiguard.ros_trace_video --trace results/moveit/ros_joint_trace.csv --out media/moveit/v0.37.1_moveit.mp4 --model models/modular_dual.xml --label 'SurgiGuard v0.37 | recorded MoveIt planned motion replay'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: surgiguard-moveit-v037
+          name: surgiguard-moveit-v0371
           path: |
             results/moveit/
             media/moveit/

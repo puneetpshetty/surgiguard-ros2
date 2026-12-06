@@ -13,3 +13,7 @@ Modeling phase scoped acceptance verified at a03207b41ad1900ca288b629a1b19cbf21d
 
 
 v0.37: v0.36.1 fidelity gate CI passed; recovered MoveIt startup artifact and repaired interpreter mismatch. Await native ROS runtime evidence before connecting execution manager.
+
+
+## v0.37.1 workflow repair
+Run 47616174875 failed before job creation (zero jobs, zero artifacts); general regression run 47616175933 succeeded. Inspection found an accidentally inserted path-filter list item inside the steps block, breaking YAML structure and detaching the colcon build command. Move the filter to push.paths, restore the build command to the activated shell block, and add a YAML parser regression checking job step mappings and build context. Runtime evidence remains pending; no new MP4 exists yet. Next inspect actual MoveIt service and trajectory execution results.
