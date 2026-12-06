@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.30.0rc4
+- Add native dynamic goal-recovery timing governor with full/half-speed progression, bounded insertion recovery, stale-data gating and explicit unresolved outcomes. Four regression cases and four paired fixtures, native video pending.
+- Record rc3 static detour evidence: 2/2 goals reached, 0/8700 contact samples and 21.82 mm executed clearance versus 5492 direct-route contact samples.
+
 ## 0.30.0rc3
 - Preserve third frozen cohort (100 additional pairs), update evidence gate to 700 pairs and document adverse risk-ranked fallback failures.
 - Add goal-preserving reduced-axis lattice A* detours, full-link swept edge checks, native execution comparisons, five regression cases and native MP4. Static known-obstacle scope; validation pending.
