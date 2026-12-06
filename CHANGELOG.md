@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.38.1
+- Gate MoveIt execution on active native controller and action discovery; preserve v0.38.0 failure evidence. Runtime pending.
+
 ## 0.38.0
 - Record verified v0.37.2 evidence; add native MoveIt execution manager integration and runtime gate. Pending CI.
 

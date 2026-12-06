@@ -26,3 +26,7 @@ Run 47620863766 reached MoveGroup initialization and OMPL planning; start and ne
 ## v0.38.0 native execution manager
 v0.37.2 run 47625809305 passed actual MoveIt planning, collision negative control and explicit adapter execution: 24.895159 ms planning, 11 waypoints, 35 native audit samples, 0.000990108652 rad angular and 0.00000403997309 m insertion final error. General run 47625809248 succeeded (205 passed, 54 skipped in main job). Artifact 15978200174 includes measured joint replay. This is not native MoveIt execution-manager evidence.
 Add opt-in native control launch, MoveItSimpleControllerManager mapping all 16 joints to existing JTC, ExecuteTrajectory action test and independent native measured joint stream. Preserve adapter mode. Retiming remains position-only and sampled; runtime pending. Next verify controller activation, execution and measured error, then synthetic needle tasks.
+
+
+## v0.38.1 controller readiness gate
+Run 47630424384 failed with MoveIt error -4: action client not connected to surgiguard_ros2_controller/follow_joint_trajectory; controller spawner was still waiting while planning and execution began. General run 47630424404 passed (206 passed, 54 skipped). Failure artifact 15978724253 retained. Require controller manager service, active trajectory controller and native action discovery before selecting fresh planning state. No relaxation of tracking gates. Runtime and video pending; next verify execution then needle task.

@@ -25,3 +25,11 @@ def test_native_execution_contract():
     assert "MoveItSimpleControllerManager" in launch and "surgiguard_ros2_controller" in launch
     assert "ExecuteTrajectory" in smoke and "/surgiguard/sim_joint_states" in smoke
     assert "native_control:=true" in workflow and "--native-control" in workflow
+
+
+def test_native_controller_readiness_contract():
+    smoke=Path("tools/moveit_smoke.py").read_text()
+    assert "ListControllers.Request()" in smoke
+    assert 'c.state=="active"' in smoke
+    assert "native_action.wait_for_server" in smoke
+    assert smoke.index("native_action.wait_for_server") < smoke.index("execute.send_goal_async")

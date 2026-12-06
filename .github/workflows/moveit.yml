@@ -43,11 +43,11 @@ jobs:
           pid=$!
           trap 'kill $pid 2>/dev/null || true; cat results/moveit/launch.log' EXIT
           python tools/moveit_smoke.py --native-control --out results/moveit
-          MUJOCO_GL=egl python -m surgiguard.ros_trace_video --trace results/moveit/ros_joint_trace.csv --out media/moveit/v0.38.0_moveit.mp4 --model models/modular_dual.xml --label 'SurgiGuard v0.37 | measured MoveIt execution manager replay'
+          MUJOCO_GL=egl python -m surgiguard.ros_trace_video --trace results/moveit/ros_joint_trace.csv --out media/moveit/v0.38.1_moveit.mp4 --model models/modular_dual.xml --label 'SurgiGuard v0.38.1 | measured MoveIt execution manager replay'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: surgiguard-moveit-v0380
+          name: surgiguard-moveit-v0381
           path: |
             results/moveit/
             media/moveit/

@@ -15,6 +15,7 @@ from sensor_msgs.msg import JointState
 from geometry_msgs.msg import Pose
 from shape_msgs.msg import SolidPrimitive
 from moveit_msgs.action import ExecuteTrajectory
+from controller_manager_msgs.srv import ListControllers
 from rclpy.qos import qos_profile_sensor_data
 from moveit_msgs.msg import CollisionObject,Constraints,JointConstraint,RobotState
 from moveit_msgs.srv import ApplyPlanningScene,GetStateValidity,GetMotionPlan
@@ -44,6 +45,8 @@ def main():
     plan=node.create_client(GetMotionPlan,"/plan_kinematic_path")
     action=ActionClient(node,FollowJointTrajectory,"/surgiguard_controller/follow_joint_trajectory")
     execute=ActionClient(node,ExecuteTrajectory,"/execute_trajectory") if a.native_control else None
+    native_action=ActionClient(node,FollowJointTrajectory,"/surgiguard_ros2_controller/follow_joint_trajectory") if a.native_control else None
+    controllers=node.create_client(ListControllers,"/controller_manager/list_controllers") if a.native_control else None
     def wait(f,timeout=30.):
         rclpy.spin_until_future_complete(node,f,timeout_sec=timeout)
         assert f.done(),"response timeout"
@@ -60,6 +63,17 @@ def main():
     try:
         for client in (apply,valid,plan):assert client.wait_for_service(timeout_sec=60.), f"missing service: {client.srv_name}"
         assert (execute if a.native_control else action).wait_for_server(timeout_sec=45.)
+        if a.native_control:
+            assert controllers.wait_for_service(timeout_sec=60.), "controller manager unavailable"
+            deadline=time.monotonic()+60.
+            while True:
+                states=wait(controllers.call_async(ListControllers.Request()),5.).controller
+                if any(c.name=="surgiguard_ros2_controller" and c.state=="active" for c in states):break
+                assert time.monotonic()<deadline, "native trajectory controller not active"
+                rclpy.spin_once(node,timeout_sec=.1)
+            assert native_action.wait_for_server(timeout_sec=30.), "native trajectory action unavailable"
+            # Drain initial state samples before selecting the planning start.
+            rows.clear()
         end=time.monotonic()+5.
         while not rows and time.monotonic()<end:rclpy.spin_once(node,timeout_sec=.1)
         assert rows
