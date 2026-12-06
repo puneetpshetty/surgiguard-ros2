@@ -84,11 +84,46 @@ def cross_contacts(mj, m, d, groups):
     return count, peak
 
 
+def primitive_half_extent(kind, size, rotation):
+    """World AABB half extent for the three original convex primitives."""
+    size = np.asarray(size, dtype=float)
+    rotation = np.asarray(rotation, dtype=float).reshape(3, 3)
+    if not np.isfinite(size).all() or not np.isfinite(rotation).all() or np.any(size < 0):
+        raise ValueError("invalid primitive geometry")
+    axis = np.abs(rotation[:, 2])
+    if kind == "box":
+        return np.abs(rotation) @ size
+    if kind == "capsule":
+        return size[0] + size[1] * axis
+    if kind == "cylinder":
+        return size[0] * np.sqrt(np.maximum(0., 1. - axis**2)) + size[1] * axis
+    raise ValueError("unsupported clearance primitive: " + str(kind))
+
+
+def aabb_pair_gaps(centers_a, extents_a, centers_b, extents_b):
+    """Positive separation lower bound, or nonpositive AABB overlap proxy."""
+    ca, ea, cb, eb = map(lambda x: np.asarray(x, dtype=float),
+                         (centers_a, extents_a, centers_b, extents_b))
+    if any(x.ndim != 2 or x.shape[1] != 3 or not len(x) or not np.isfinite(x).all()
+           for x in (ca, ea, cb, eb)) or ca.shape != ea.shape or cb.shape != eb.shape:
+        raise ValueError("invalid AABB arrays")
+    if np.any(ea < 0) or np.any(eb < 0):
+        raise ValueError("negative half extent")
+    delta = np.abs(ca[:, None, :] - cb[None, :, :]) - ea[:, None, :] - eb[None, :, :]
+    separation = np.linalg.norm(np.maximum(delta, 0.), axis=2)
+    return np.where(np.any(delta > 0., axis=2), separation, np.max(delta, axis=2))
+
+
 def clearance(mj, m, d, groups):
-    """Discrete, engine-reported minimum over every cross-arm primitive pair."""
-    points = np.zeros(6)
-    return min(float(mj.mj_geomDistance(m, d, a, b, .3, points))
-               for a in groups[0] for b in groups[1])
+    """Full cross-arm AABB gap; no exact penetration or swept-volume claim."""
+    kinds = {int(mj.mjtGeom.mjGEOM_BOX): "box",
+             int(mj.mjtGeom.mjGEOM_CAPSULE): "capsule",
+             int(mj.mjtGeom.mjGEOM_CYLINDER): "cylinder"}
+    extents = np.asarray([primitive_half_extent(kinds[int(m.geom_type[i])],
+                         m.geom_size[i], d.geom_xmat[i]) for i in range(m.ngeom)])
+    a, b = map(np.asarray, groups)
+    return float(np.min(aabb_pair_gaps(d.geom_xpos[a], extents[a],
+                                      d.geom_xpos[b], extents[b])))
 
 
 def experiment(frame=None):
@@ -100,19 +135,21 @@ def experiment(frame=None):
             q = command(d.time + m.opt.timestep, i == 1)
             step(mj, m, d, q)
             n, force = cross_contacts(mj, m, d, groups)
-            rows[i].append([d.time, n, force, *q, *d.qpos])
+            rows[i].append([d.time, n, force, *q, *d.qpos, clearance(mj, m, d, groups)])
         if k % 20 == 19 and frame is not None:
             frame(m, states, [r[-1] for r in rows],
-                  [clearance(mj, m, d, groups) for d in states])
+                  [r[-1][-1] for r in rows])
     return np.asarray(rows)
 
 
 def summarize(rows):
     x = np.asarray(rows)
-    if x.ndim != 3 or x.shape[0] != 2 or x.shape[2] != 31 or not np.isfinite(x).all():
+    if x.ndim != 3 or x.shape[0] != 2 or x.shape[2] != 32 or not np.isfinite(x).all():
         raise ValueError("invalid paired telemetry")
     return {name: {"samples": len(r), "contact_samples": int(np.count_nonzero(r[:, 1])),
                    "peak_contact_force_n": float(r[:, 2].max()),
+                   "min_aabb_gap_mm": float(1000*r[:, 31].min()),
+                   "aabb_overlap_samples": int(np.count_nonzero(r[:, 31] <= 0.)),
                    "joint_rmse": np.sqrt(np.mean((r[:, 3:17]-r[:, 17:31])**2, axis=0)).tolist()}
             for name, r in zip(PAIR_NAMES, x)}
 
@@ -137,7 +174,7 @@ def main():
         camera.distance = .58
         camera.azimuth = 90
         camera.elevation = -15
-        video = media / "v0.17.0_dual_articulated.mp4"
+        video = media / "v0.17.1_dual_articulated.mp4"
         proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo",
                                  "-pix_fmt", "rgb24", "-s", f"{2*width}x{height}", "-r", "25",
                                  "-i", "-", "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p",
@@ -157,7 +194,7 @@ def main():
                     font = ImageFont.load_default(size=17)
                     draw.text((10, 8), f"{PAIR_NAMES[i].upper()} | native MuJoCo | t={d.time:.2f}s", fill="white", font=font)
                     draw.text((10, 30), f"contacts={int(latest[i][1])} | peak force={latest[i][2]:.2f} N", fill="white", font=font)
-                    draw.text((10, 51), f"instantaneous link gap={1000*distances[i]:.1f} mm", fill="white", font=font)
+                    draw.text((10, 51), f"AABB gap bound / overlap={1000*distances[i]:.1f} mm", fill="white", font=font)
                     canvas.paste(panel, (i*width, 0))
                 proc.stdin.write(canvas.tobytes())
             rows = experiment(frame)
@@ -168,7 +205,7 @@ def main():
             status = proc.wait()
         if status or not video.exists() or video.stat().st_size == 0:
             raise RuntimeError("video encoding failed")
-    header = ["time_s", "cross_contacts", "peak_contact_force_n"] + [f"{p}_{n}" for p in ("target", "position") for n in NAMES]
+    header = ["time_s", "cross_contacts", "peak_contact_force_n"] + [f"{p}_{n}" for p in ("target", "position") for n in NAMES] + ["aabb_gap_m"]
     for name, r in zip(PAIR_NAMES, rows):
         np.savetxt(out/f"{name}.csv", r, delimiter=",", header=",".join(header), comments="")
     summary = summarize(rows)

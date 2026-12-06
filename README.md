@@ -1,8 +1,8 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.17.0 — dual articulated contact prototype, not a medical device.**
+**Release 0.17.1 — dual articulated contact prototype, not a medical device.**
 
-New [dual articulated contact prototype](docs/DUAL_ARTICULATED_REPORT.md) adds full cross-arm primitive collision masks, paired native motion telemetry and engine rendering; native results pending CI.
+New [dual articulated contact prototype](docs/DUAL_ARTICULATED_REPORT.md) adds full cross-arm primitive collision masks, paired native motion telemetry and engine rendering; v0.17.1 adds independent full-link AABB gap telemetry; native rerun pending CI.
 
 The [articulated wrist/gripper](docs/ARTICULATED_WRIST_REPORT.md) adds two distal wrist joints and two independently actuated jaws to an isolated gimbal model. Native push CI 47596953145 passed (43 physics tests), 2,000 motion samples and a verified native MP4.
 

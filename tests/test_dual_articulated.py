@@ -4,6 +4,7 @@ import pytest
 
 from surgiguard.dual_articulated import (
     MODEL, NAMES, command, setup, home, cross_contacts, clearance, experiment, summarize,
+    primitive_half_extent, aabb_pair_gaps,
 )
 
 
@@ -49,10 +50,32 @@ def test_native_cross_contact_geometry():
 def test_native_paired_motion_telemetry():
     pytest.importorskip("mujoco")
     x = experiment()
-    assert x.shape == (2, 2000, 31)
+    assert x.shape == (2, 2000, 32)
     np.testing.assert_allclose(np.diff(x[:, :, 0], axis=1), .002)
     assert np.isfinite(x).all()
     assert np.ptp(x[0, :, 17]) > .1
     assert np.ptp(x[0, :, 20]) > .05
     r = summarize(x)
     assert r["crossing"]["samples"] == r["separated"]["samples"] == 2000
+    assert r['crossing']['min_aabb_gap_mm'] == pytest.approx(1000*x[0, :, 31].min())
+    assert np.all(x[:, :, 31][x[:, :, 1] > 0] <= 1e-6)
+
+
+def test_rotated_primitive_aabb():
+    r = np.array([[0., 0., 1.], [0., 1., 0.], [-1., 0., 0.]])
+    np.testing.assert_allclose(primitive_half_extent("box", [.1,.2,.3], r), [.3,.2,.1])
+    np.testing.assert_allclose(primitive_half_extent("capsule", [.1,.2,0], r), [.3,.1,.1])
+    np.testing.assert_allclose(primitive_half_extent("cylinder", [.1,.2,0], r), [.2,.1,.1])
+    with pytest.raises(ValueError):
+        primitive_half_extent("mesh", [1,1,1], r)
+
+
+def test_aabb_pair_gaps_separated_touching_overlap():
+    c = [[0., 0., 0.]]
+    e = [[1., 1., 1.]]
+    b = [[3., 4., 0.], [2., 0., 0.], [1.5, 0., 0.]]
+    g = aabb_pair_gaps(c, e, b, np.tile(e, (3,1)))
+    np.testing.assert_allclose(g, [[np.sqrt(5), 0., -.5]])
+    np.testing.assert_allclose(g, aabb_pair_gaps(b, np.tile(e,(3,1)), c, e).T)
+    with pytest.raises(ValueError):
+        aabb_pair_gaps(c, [[-1.,1.,1.]], c, e)

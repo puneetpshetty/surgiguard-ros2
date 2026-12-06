@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.17.1
+- Correct ambiguous native distance aggregate using rotated primitive AABB separation lower bound and overlap proxy; record every sample, add analytic regressions, version MP4. Native CI 47597430043 had 46 passed and 1 failed; rerun pending.
+
 ## 0.17.0
 - Add dual seven-DOF articulated assemblies with named motors, all-cross-arm primitive collision masks, paired native contact telemetry and side-by-side engine MP4. Native verification pending CI.
 
