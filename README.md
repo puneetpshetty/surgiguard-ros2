@@ -1,6 +1,8 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.17.1 — dual articulated contact prototype, not a medical device.**
+**Release 0.18.0 — predictive dual-arm reference governor, not a medical device.**
+
+New [predictive dual-arm reference governor](docs/PREDICTIVE_DUAL_REPORT.md) forecasts candidate commands using native dynamics and a sampled full-link clearance margin; measured paired results pending CI.
 
 New [dual articulated contact prototype](docs/DUAL_ARTICULATED_REPORT.md) adds full cross-arm primitive collision masks, paired native motion telemetry and engine rendering; v0.17.1 adds independent full-link AABB gap telemetry; native rerun pending CI.
 

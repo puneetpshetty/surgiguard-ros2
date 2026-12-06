@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.18.0
+- Add receding-horizon six-candidate reference governor with native dynamics rollouts, explicit infeasibility flags, paired tracking/contact/clearance telemetry, two fixtures and native MP4. Four new tests and independent physics CI job; execution pending.
+
 ## 0.17.1
 - Correct ambiguous native distance aggregate using rotated primitive AABB separation lower bound and overlap proxy; record every sample, add analytic regressions, version MP4. Native CI 47597430043 had 46 passed and 1 failed; rerun pending.
 
