@@ -1,16 +1,16 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.30.0rc1 — nominal collision avoidance research candidate, not a medical device.**
+**Release 0.30.0rc2 — nominal collision avoidance research candidate, not a medical device.**
 
-**[Collision avoidance release report](docs/COLLISION_AVOIDANCE_RELEASE.md):** 600 paired native trials completed, all registered nominal checks passed; adverse collision failures remain open. The unrestricted release is blocked. v0.29.3 fallback remains experimental.
+**[Collision avoidance release report](docs/COLLISION_AVOIDANCE_RELEASE.md):** 600 paired native trials completed, all registered nominal checks passed; adverse collision failures remain open. The unrestricted release is blocked. v0.29.3 fallback development passed native tests and completed four comparisons; independent 100-pair evaluation pending.
 
 New [risk-ranked fallback](docs/RISK_FALLBACK_REPORT.md) evaluates bounded motion alternatives under stale obstacle observations; all fallback decisions remain unresolved, native results pending.
 
-New [independent dropout revalidation](docs/DROPOUT_REVALIDATION_REPORT.md) registers 100 fresh pairs comparing local hold with retreat, strict timing validation and generated results/report; execution pending.
+New [independent dropout revalidation](docs/DROPOUT_REVALIDATION_REPORT.md) completed 100 fresh pairs comparing local hold with retreat; report and failure metrics verified.
 
 New [dropout fallback ablation](docs/DROPOUT_HOLD_REPORT.md) compares original retreat to a latched local-servo position reference with explicit unresolved status; native validation pending.
 
-New [held-out validation](docs/HELDOUT_VALIDATION_REPORT.md) registers 500 paired trials, independently audits references and aggregates complete native shard evidence; execution pending.
+New [held-out validation](docs/HELDOUT_VALIDATION_REPORT.md) completed 500 paired trials with independently audited references and aggregate evidence.
 
 New [complex obstacle challenge](docs/CHALLENGE_DUAL_REPORT.md) adds two moving obstacles, unexpected motion, timestamped dropout and initial-overlap recovery metrics; native validation pending.
 

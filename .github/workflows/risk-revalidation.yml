@@ -1,0 +1,70 @@
+name: Independent risk-ranked fallback validation
+on:
+  push:
+    branches: [surgiguard-ros2]
+    paths:
+      - 'surgiguard/risk_revalidation.py'
+      - 'tests/test_risk_revalidation.py'
+      - '.github/workflows/risk-revalidation.yml'
+  workflow_dispatch:
+jobs:
+  shard:
+    strategy:
+      fail-fast: false
+      matrix:
+        index: [0,1,2,3,4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install '.[test,visual,physics,mpc]'
+      - run: python -m pytest -q tests/test_risk_revalidation.py
+      - run: python -m surgiguard.risk_revalidation shard --index ${{ matrix.index }} --out results/shard-${{ matrix.index }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: risk-shard-${{ matrix.index }}
+          path: results/shard-${{ matrix.index }}
+          if-no-files-found: error
+          retention-days: 30
+  aggregate:
+    needs: shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install '.[visual]'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: risk-shard-*
+          path: results/shards
+      - run: python -m surgiguard.risk_revalidation aggregate --root results/shards --out results/revalidation
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surgiguard-risk-revalidation-v030rc2
+          path: results/revalidation/
+          if-no-files-found: error
+          retention-days: 30
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install '.[test,visual,physics,mpc]'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1 libgl1-mesa-dri
+      - run: MUJOCO_GL=egl python -m surgiguard.risk_revalidation video --out media/v0.29.2_risk_revalidation.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: surgiguard-risk-revalidation-video-v030rc2
+          path: media/v0.29.2_risk_revalidation.mp4
+          if-no-files-found: error
+          retention-days: 30

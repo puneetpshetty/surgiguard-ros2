@@ -122,6 +122,8 @@ def trial(sc,frame=None,*,policies=("fixed_age","retreat"),modes=MODES):
              "min_gap_mm":min_gap,"tracking_fraction":track,
              "trial_task_proxy_pass":bool(ncontact==0 and min_gap>=MARGIN_MM and track>=TRACKING_TARGET),
              "decisions":len(w),"retreats":int(w[:,3].sum()),"stale_fallbacks":int(w[:,7].sum()),"hold_decisions":int(np.count_nonzero(r[::10,7]==-4)),
+             "risk_decisions":int(np.count_nonzero(r[::10,7]<=-10)),
+             "fallback_decisions":int(np.count_nonzero((w[:,3]>0)|(w[:,7]>0))),
              "deadline_misses":int(np.count_nonzero(w[:,4]>=DEADLINE_MS)),
              "p99_ms":float(np.percentile(w[:,4],99)),
              "unresolved_samples":int(np.count_nonzero(r[:,9]))}
@@ -179,7 +181,8 @@ def aggregate(root,out,expected=N_PAIRS,*,modes=MODES,seed_base=SEED_BASE):
             passed=sum(r["trial_task_proxy_pass"] for r in rows)
             retreat=sum(r["retreats"] for r in rows)/decisions
             hold=sum(r.get("hold_decisions",0) for r in rows)/decisions
-            fallback=retreat+hold
+            fallback=sum(r.get("fallback_decisions",r["retreats"]+r.get("hold_decisions",0)) for r in rows)/decisions
+            risk=sum(r.get("risk_decisions",0) for r in rows)/decisions
             p99=float(np.percentile(t,99))
             clearance=min(r["min_gap_mm"] for r in rows)
             audit=sum(r["reference_audit_pass"] for r in rows)
@@ -187,7 +190,7 @@ def aggregate(root,out,expected=N_PAIRS,*,modes=MODES,seed_base=SEED_BASE):
                 "contact_trial_rate_wilson95":wilson(hits,n),"task_proxy_passes":passed,
                 "task_proxy_rate_wilson95":wilson(passed,n),
                 "reference_audit_passes":audit,"min_clearance_mm":clearance,
-                "p99_decision_ms":p99,"retreat_fraction":retreat,"hold_fraction":hold,"fallback_fraction":fallback,
+                "p99_decision_ms":p99,"retreat_fraction":retreat,"hold_fraction":hold,"risk_fraction":risk,"fallback_fraction":fallback,
                 "deadline_misses":sum(r["deadline_misses"] for r in rows),
                 "acceptance_checks":{"zero_contacts":hits==0,"clearance":clearance>=MARGIN_MM,
                     "p99":p99<DEADLINE_MS,"task_proxy":passed/n>=TRACKING_TARGET,

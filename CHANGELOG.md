@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.30.0rc2
+- Record measured risk-ranked fallback development evidence and register independent 100-pair validation; count all fallback actions in acceptance metrics, not just retreat. Two new evidence tests and native evaluation pending. Unrestricted release remains blocked.
+
 ## 0.30.0rc1
 - Consolidate 600 verified paired trials, frozen source evidence, nominal acceptance gate, explicit adverse blockers, reproducibility and release report. Four evidence-gate tests and dedicated CI; no unrestricted release.
 
