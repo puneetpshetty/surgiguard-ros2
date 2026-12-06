@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.0
+- Cache and vectorize full-link geometry, add incumbent-based exact pruning, paired runtime/work/equivalence telemetry and native video, four tests; native results pending.
+- Verify v0.22 native results: 3 tests passed, offset obstacle contact samples 333 vs 0, with insertion and deadline tradeoffs.
+
 ## 0.22.0
 - Add selective insertion retraction and asymmetric yaw constrained candidates, matched against prior obstacle-aware governor, with regression tests and native video. Execution pending.
 - Record v0.20 dynamic obstacle evidence, including offset contacts and deadline misses.

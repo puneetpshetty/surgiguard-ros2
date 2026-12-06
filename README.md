@@ -1,6 +1,8 @@
 # SurgiGuard | Surgical robotics safety research platform
 
-**Release 0.22.0 — multi-axis moving obstacle candidate optimization, not a medical device.**
+**Release 0.23.0 — vectorized and pruned collision forecast, not a medical device.**
+
+New [optimized collision forecast](docs/OPTIMIZED_DUAL_REPORT.md) vectorizes primitive geometry and prunes provably noncompetitive candidate rollouts; performance and equivalence pending native CI.
 
 New [multi-axis reference search](docs/MULTIAXIS_DUAL_REPORT.md) adds selective insertion retraction and asymmetric yaw to target the measured moving-obstacle failure; native results pending.
 
