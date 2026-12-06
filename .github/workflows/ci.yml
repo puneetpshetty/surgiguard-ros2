@@ -44,8 +44,8 @@ jobs:
           python-version: '3.12'
       - run: pip install '.[test,visual,physics]'
       - run: python -c 'import mujoco; print(mujoco.__version__)'
-      - run: python -m pytest -q tests/test_mujoco_gimbal.py tests/test_contact_benchmark.py tests/test_native_dual.py tests/test_feedback_dual.py tests/test_stopping.py tests/test_brake_calibration.py tests/test_brake_active.py
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python -m pytest -q tests/test_mujoco_gimbal.py tests/test_contact_benchmark.py tests/test_native_dual.py tests/test_feedback_dual.py tests/test_stopping.py tests/test_brake_calibration.py tests/test_brake_active.py tests/test_articulated_wrist.py
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1 libgl1-mesa-dri
       - run: python -m surgiguard.contact_benchmark
       - run: python -m surgiguard.native_dual
       - run: python -m surgiguard.feedback_benchmark
@@ -53,6 +53,7 @@ jobs:
       - run: python -m surgiguard.brake_calibration
       - run: python -m surgiguard.brake_audit
       - run: python -m surgiguard.brake_active
+      - run: MUJOCO_GL=egl python -m surgiguard.articulated_wrist
       - uses: actions/upload-artifact@v4
         with:
           name: surgiguard-native-contact-results
@@ -69,5 +70,7 @@ jobs:
             media/brake_calibration/
             results/brake_active/
             media/brake_active/
+            results/articulated_wrist/
+            media/articulated_wrist/
           if-no-files-found: error
           retention-days: 30

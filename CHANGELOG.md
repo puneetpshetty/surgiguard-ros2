@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.16.0
+- Add original seven-DOF articulated wrist/jaws model, coupled native motion benchmark, regression tests and native camera MP4 pipeline. Native verification pending CI.
+
 ## 0.15.0
 - Correct missing native actuator application in a new paired active/passive experiment; preserve and relabel historical passive baseline.
 - Configure 168 trials, including coupled excitation, strict sampling, sustained settling and applied-force telemetry; five local tests passed, one native test skipped.
