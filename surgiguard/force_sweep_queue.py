@@ -4,7 +4,7 @@ import json
 import subprocess
 from pathlib import Path
 import numpy as np
-from surgiguard.needle_force_control import run, disturbance_metrics, disturbance_load
+from surgiguard.needle_force_control import run, disturbance_metrics, disturbance_load, matched_trace_metrics
 
 CASES = (("zero",0.),("neg040",-.04),("pos040",.04),("neg080",-.08),("pos080",.08),("neg120",-.12),("pos120",.12))
 LEDGER=Path("research/force_sweep_v0470")
@@ -12,6 +12,11 @@ OUTPUT=Path("results/force_sweep_v0470")
 
 def next_case(ledger):
     return next((case for case in CASES if not (ledger/(case[0]+".json")).exists()), None)
+
+def paired_metrics(mj, model, loaded, load):
+    """Use a fresh same-model zero-load run, never a stale ledger trace."""
+    control = run(mj, model, disturbance=True, pulse_load=0.) if load != 0 else loaded
+    return control, matched_trace_metrics(control, loaded, model.opt.timestep)
 
 def execute(case, output, ledger, source_sha):
     from surgiguard.needle_mount import contact_model
@@ -35,7 +40,17 @@ def execute(case, output, ledger, source_sha):
     if np.max(np.abs(a[:,3]))>.004+1e-12 or np.max(np.abs(np.diff(a[:,3])))>.008*m.opt.timestep+1e-12: raise RuntimeError("offset bounds violated")
     np.savetxt(output/"trace.csv",np.column_stack((a,[disturbance_load(k,load) for k in range(len(a))])),delimiter=",",header="time_s,target_N,force_N,offset_m,mount_m,applied_load_N",comments="")
     summary=dict(case=name,pulse_load_N=load,source_sha=source_sha,samples=len(a),timestep_s=float(m.opt.timestep),scope="registered synthetic experiment, not clinical or force tracking acceptance")
+    from surgiguard.haptic_cue import trace_cue
+    control, paired = paired_metrics(mj, m, a, load)
+    np.savetxt(output/"matched_control.csv", control, delimiter=",",
+               header="time_s,target_N,force_N,offset_m,mount_m", comments="")
+    np.savetxt(output/"haptic_trace.csv",
+               np.column_stack((a[:,0], trace_cue(control[:,2], m.opt.timestep),
+                                trace_cue(a[:,2], m.opt.timestep))),
+               delimiter=",", header="time_s,control_cue_N,loaded_cue_N", comments="")
     summary.update(disturbance_metrics(a,m.opt.timestep))
+    summary.update(paired)
+    summary["matched_control_source_sha"] = source_sha
     (output/"summary.json").write_text(json.dumps(summary,indent=2,allow_nan=False)+"\n")
     with (ledger/(name+".json")).open("x") as f: json.dump(summary,f,indent=2,allow_nan=False); f.write("\n")
     print(json.dumps(summary))

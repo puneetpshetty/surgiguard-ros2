@@ -88,3 +88,7 @@ Export physics-rate simulated haptic cue alongside measured contact magnitude in
 
 ## v0.50.0 matched trace analysis
 Add matched zero-load versus signed-load trace comparison with strict 500 Hz protocol checks, pre-pulse equality and pulse/post-pulse paired force RMSE and haptic cue RMSE. Synthetic analysis only; native execution pending until Actions quota resets January 1, 2027.
+
+
+## v0.51.0 same-revision matched sweep telemetry
+Persist per-case haptic telemetry and a matched zero-load comparison using a fresh control simulation under the same source revision for each nonzero trial. Preserve the registered ledger and existing gates; no cross-revision trace pairing. Native execution remains unvalidated while Actions quota is exhausted.

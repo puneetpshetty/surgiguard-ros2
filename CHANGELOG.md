@@ -1,3 +1,6 @@
+## v0.51.0
+Persist per-case haptic telemetry and a matched zero-load comparison using a fresh control simulation under the same source revision for each nonzero trial. Preserve the registered ledger and existing gates; no cross-revision trace pairing. Native execution remains unvalidated while Actions quota is exhausted.
+
 ## v0.48.0 simulated scalar haptic cue
 
 ## v0.50.0
