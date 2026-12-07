@@ -15,3 +15,7 @@ v0.41.0 native CI 47658573719 passed six tests including positive and negative c
 
 ## v0.42.1
 Native CI 47664430323, job 146129056317: 6 passed, 2 failed, both mount controls rejected by strict 16-axis setup before simulation. No artifact generated. General CI 47664430333 succeeded. Separate 17-DOF loader now checks joint names, addresses and 16 actuator mappings without weakening robot-only validation. Existing acceptance tests unchanged; added strict-loader rejection regression. Corrected native runtime and MP4 pending.
+
+
+## v0.48.0 simulated scalar haptic cue
+Add independent opposing normal-force cue with 0.12 N amplitude and 0.6 N/s slew limits, explicit units and invalid-state rejection. These are synthetic parameters, not hardware ratings. No coupling to robot control, passivity or clinical claim. Existing matched sweep remains unchanged; latest queue run 47859748370 failed before runner assignment, with no artifacts. Native integration and matched comparison remain pending.
