@@ -1,0 +1,53 @@
+"""Finite, pre-registered synthetic load sweep; no autonomous source editing."""
+import argparse
+import json
+import subprocess
+from pathlib import Path
+import numpy as np
+from surgiguard.needle_force_control import run, disturbance_metrics, disturbance_load
+
+CASES = (("zero",0.),("neg040",-.04),("pos040",.04),("neg080",-.08),("pos080",.08),("neg120",-.12),("pos120",.12))
+LEDGER=Path("research/force_sweep_v0470")
+OUTPUT=Path("results/force_sweep_v0470")
+
+def next_case(ledger):
+    return next((case for case in CASES if not (ledger/(case[0]+".json")).exists()), None)
+
+def execute(case, output, ledger, source_sha):
+    from surgiguard.needle_mount import contact_model
+    name,load=case
+    output.mkdir(parents=True,exist_ok=True)
+    ledger.mkdir(parents=True,exist_ok=True)
+    mj,m=contact_model(output/"model.xml")
+    cam=mj.MjvCamera(); mj.mjv_defaultCamera(cam)
+    cam.lookat[:]=[-.09,0,.12]; cam.distance=.30; cam.azimuth=90; cam.elevation=-15
+    renderer=mj.Renderer(m,height=600,width=800)
+    video=output/("v0.47.0_"+name+".mp4")
+    proc=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","800x600","-r","25","-i","-","-an","-c:v","libx264","-pix_fmt","yuv420p",str(video)],stdin=subprocess.PIPE)
+    try:
+        def frame(d):
+            renderer.update_scene(d,camera=cam); proc.stdin.write(renderer.render().tobytes())
+        a=run(mj,m,frame,disturbance=True,pulse_load=load)
+    finally:
+        renderer.close(); proc.stdin.close(); status=proc.wait()
+    if status or not video.is_file() or video.stat().st_size==0: raise RuntimeError("video failed")
+    if a.shape!=(4500,5) or not np.isfinite(a).all(): raise RuntimeError("bad trace")
+    if np.max(np.abs(a[:,3]))>.004+1e-12 or np.max(np.abs(np.diff(a[:,3])))>.008*m.opt.timestep+1e-12: raise RuntimeError("offset bounds violated")
+    np.savetxt(output/"trace.csv",np.column_stack((a,[disturbance_load(k,load) for k in range(len(a))])),delimiter=",",header="time_s,target_N,force_N,offset_m,mount_m,applied_load_N",comments="")
+    summary=dict(case=name,pulse_load_N=load,source_sha=source_sha,samples=len(a),timestep_s=float(m.opt.timestep),scope="registered synthetic experiment, not clinical or force tracking acceptance")
+    summary.update(disturbance_metrics(a,m.opt.timestep))
+    (output/"summary.json").write_text(json.dumps(summary,indent=2,allow_nan=False)+"\n")
+    with (ledger/(name+".json")).open("x") as f: json.dump(summary,f,indent=2,allow_nan=False); f.write("\n")
+    print(json.dumps(summary))
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--source-sha",required=True)
+    args=parser.parse_args()
+    case=next_case(LEDGER)
+    if case is None:
+        print("Registered queue complete; no new experiment or commit.")
+        return
+    execute(case,OUTPUT/case[0],LEDGER,args.source_sha)
+
+if __name__=="__main__": main()

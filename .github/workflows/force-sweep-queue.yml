@@ -1,0 +1,58 @@
+name: Registered force research queue
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [surgiguard-ros2]
+    paths: ['.github/workflows/force-sweep-queue.yml','surgiguard/force_sweep_queue.py','tests/test_force_sweep_queue.py']
+permissions:
+  contents: write
+concurrency:
+  group: surgiguard-force-sweep-queue
+  cancel-in-progress: false
+jobs:
+  experiment:
+    if: github.ref == 'refs/heads/surgiguard-ros2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: surgiguard-ros2
+      - id: remaining
+        shell: bash
+        run: |
+          count=0
+          for case in zero neg040 pos040 neg080 pos080 neg120 pos120; do
+            if [ -f "research/force_sweep_v0470/$case.json" ]; then count=$((count+1)); fi
+          done
+          if [ "$count" -lt 7 ]; then echo "work=true" >> "$GITHUB_OUTPUT"; else echo "work=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@v5
+        if: steps.remaining.outputs.work == 'true'
+        with:
+          python-version: '3.12'
+      - if: steps.remaining.outputs.work == 'true'
+        run: pip install '.[test,visual,physics,mpc]'
+      - if: steps.remaining.outputs.work == 'true'
+        run: python -m pytest -q tests/test_force_sweep_queue.py tests/test_needle_force_control.py
+      - if: steps.remaining.outputs.work == 'true'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri
+      - if: steps.remaining.outputs.work == 'true'
+        run: MUJOCO_GL=egl python -m surgiguard.force_sweep_queue --source-sha "$(git rev-parse HEAD)"
+      - if: steps.remaining.outputs.work == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: force-sweep-v0470-${{ github.run_id }}
+          path: results/force_sweep_v0470/
+          if-no-files-found: error
+      - if: steps.remaining.outputs.work == 'true'
+        shell: bash
+        run: |
+          test "$(git branch --show-current)" = surgiguard-ros2
+          git add -- research/force_sweep_v0470/
+          if git diff --cached --quiet; then echo "No new evidence"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "research: record registered force sweep case"
+          git push origin HEAD:refs/heads/surgiguard-ros2

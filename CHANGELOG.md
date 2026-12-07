@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.47.0
+- Register finite matched load sweep with native scheduled experiment runner, artifact upload, and append-only research evidence commits; retain prior force experiment and record measured limitations.
+
 ## 0.46.0
 - Add external passive-slide load pulse benchmark with sustained tracking-band and contact recovery metrics; record validated commanded reacquisition evidence. Native verification pending.
 

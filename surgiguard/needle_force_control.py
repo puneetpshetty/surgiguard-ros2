@@ -22,9 +22,9 @@ def recovery_target(k):
     # Deliberate release command, then reacquisition. Not an external disturbance.
     return .08 if 250 <= k < 2000 or 2500 <= k < 4500 else 0.
 
-def disturbance_load(k):
+def disturbance_load(k, amplitude=-.12):
     """Known opposing force pulse on passive slide, in generalized newtons."""
-    return -.12 if 2000 <= k < 2250 else 0.
+    return amplitude if 2000 <= k < 2250 else 0.
 
 def disturbance_metrics(a, dt):
     """Summarize external-load response without conflating release and recovery."""
@@ -40,7 +40,8 @@ def disturbance_metrics(a, dt):
                 post_pulse_band_entry_s=float((stable[0]+1)*dt) if stable.size else None,
                 post_pulse_peak_N=float(after.max()))
 
-def run(mj,m,frame=None,*,recovery=False,disturbance=False):
+def run(mj,m,frame=None,*,recovery=False,disturbance=False,pulse_load=-.12):
+    if not np.isfinite(pulse_load) or abs(pulse_load)>.12: raise ValueError('pulse outside registered synthetic bound')
     if recovery and disturbance: raise ValueError('select one experiment')
     from surgiguard.needle_task import solve_tip
     from surgiguard.modular_twin import HOME,KP,KD
@@ -59,7 +60,7 @@ def run(mj,m,frame=None,*,recovery=False,disturbance=False):
         q=solve_tip(mj,m,ref,site,desired)[:16]
         d.ctrl[:]=np.clip(d.qfrc_bias[:16]-d.qfrc_passive[:16]+KP*(q-d.qpos[:16])-KD*d.qvel[:16],m.actuator_ctrlrange[:,0],m.actuator_ctrlrange[:,1])
         if disturbance:
-            d.qfrc_applied[-1]=disturbance_load(k)
+            d.qfrc_applied[-1]=disturbance_load(k,pulse_load)
         mj.mj_step(m,d); mj.mj_forward(m,d)
         force=0.
         for i in range(d.ncon):
