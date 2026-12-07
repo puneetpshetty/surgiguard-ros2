@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.46.0
+- Add external passive-slide load pulse benchmark with sustained tracking-band and contact recovery metrics; record validated commanded reacquisition evidence. Native verification pending.
+
 ## 0.45.0
 - Add opt-in bounded contact seek and commanded release/reacquire benchmark; preserve v0.44.0 force trace and record its measured shortfall. Native validation pending.
 

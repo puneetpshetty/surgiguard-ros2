@@ -50,3 +50,31 @@ def test_native_recovery_bounded(tmp_path):
     assert np.all(a[:,2]>=0)
     assert abs(a[2499,3])<abs(a[1999,3])
     assert np.max(a[2500:,3])>a[2499,3]
+
+
+def test_disturbance_protocol_and_metrics():
+    import numpy as np
+    from surgiguard.needle_force_control import disturbance_load, disturbance_metrics
+    assert [disturbance_load(k) for k in (1999,2000,2249,2250)]==[0,-.12,-.12,0]
+    a=np.zeros((4500,5)); a[:,2]=.08; a[2000:2300,2]=0
+    metrics=disturbance_metrics(a,.002)
+    assert metrics["pulse_min_N"]==0
+    assert metrics["post_pulse_contact_latency_s"]==pytest.approx(.102)
+    assert metrics["post_pulse_band_entry_s"]==pytest.approx(.102)
+    a[2250:,2]=0
+    assert disturbance_metrics(a,.002)["post_pulse_band_entry_s"] is None
+
+def test_native_disturbance_bounded(tmp_path):
+    pytest.importorskip("mujoco")
+    import numpy as np
+    from surgiguard.needle_mount import contact_model
+    from surgiguard.needle_force_control import run
+    mj,m=contact_model(tmp_path/"model.xml")
+    a=run(mj,m,disturbance=True)
+    assert a.shape==(4500,5)
+    assert np.isfinite(a).all()
+    assert np.all(a[250:,1]==.08)
+    assert np.max(np.abs(a[:,3]))<=.004
+    assert np.max(np.abs(np.diff(a[:,3])))<=.008*m.opt.timestep+1e-12
+    assert np.all(a[:,2]>=0)
+    with pytest.raises(ValueError): run(mj,m,recovery=True,disturbance=True)

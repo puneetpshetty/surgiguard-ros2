@@ -21,9 +21,10 @@ jobs:
       - run: MUJOCO_GL=egl python -m surgiguard.needle_force_audit
       - run: MUJOCO_GL=egl python -m surgiguard.needle_force_control
       - run: MUJOCO_GL=egl python -m surgiguard.needle_force_control --recovery
+      - run: MUJOCO_GL=egl python -m surgiguard.needle_force_control --disturbance
       - uses: actions/upload-artifact@v4
         with:
-          name: surgiguard-needle-v0450
+          name: surgiguard-needle-v0460
           path: |
             results/needle_cartesian/
             media/needle_cartesian/
@@ -31,6 +32,8 @@ jobs:
             media/needle_contact/
             results/needle_force_audit/
             media/needle_force_audit/
+            results/needle_force_disturbance/
+            media/needle_force_disturbance/
             results/needle_force_recovery/
             media/needle_force_recovery/
             results/needle_force_control/
