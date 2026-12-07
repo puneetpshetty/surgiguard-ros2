@@ -92,3 +92,7 @@ Add matched zero-load versus signed-load trace comparison with strict 500 Hz pro
 
 ## v0.51.0 same-revision matched sweep telemetry
 Persist per-case haptic telemetry and a matched zero-load comparison using a fresh control simulation under the same source revision for each nonzero trial. Preserve the registered ledger and existing gates; no cross-revision trace pairing. Native execution remains unvalidated while Actions quota is exhausted.
+
+
+## v0.52.0 registered benchmark inventory
+Add read-only `python -m surgiguard.force_sweep_queue --benchmark` JSON inventory of seven registered cases, explicitly distinguishing missing, unpaired and paired evidence. Validate case/load identity, same-revision control provenance and finite nonnegative paired RMSE. Preserve source SHA per row; cross-revision aggregation is descriptive, not a controlled comparison. Regression added; execution pending due to Actions quota. No new native measurements.

@@ -34,3 +34,24 @@ def test_paired_metrics_fresh_control(monkeypatch):
     _, zero = queue.paired_metrics(None, model, a, 0.)
     assert all(value == 0 for value in zero.values())
     assert len(calls) == 1
+
+def test_benchmark_rows_preserve_missing_and_provenance(tmp_path):
+    import json
+    import pytest
+    from surgiguard.force_sweep_queue import benchmark_rows, PAIR_KEYS
+    assert all(r["status"] == "missing" for r in benchmark_rows(tmp_path))
+    data = dict(case="zero", pulse_load_N=0., source_sha="abc")
+    path = tmp_path / "zero.json"
+    path.write_text(json.dumps(data))
+    assert benchmark_rows(tmp_path)[0]["status"] == "unpaired"
+    data.update(matched_control_source_sha="abc")
+    data.update({key: 0. for key in PAIR_KEYS})
+    path.write_text(json.dumps(data))
+    rows = benchmark_rows(tmp_path)
+    assert rows[0]["status"] == "paired"
+    assert rows[0]["source_sha"] == "abc"
+    assert rows[1]["status"] == "missing"
+    data[PAIR_KEYS[0]] = -1.
+    path.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="invalid paired metrics"):
+        benchmark_rows(tmp_path)

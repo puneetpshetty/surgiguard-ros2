@@ -55,10 +55,42 @@ def execute(case, output, ledger, source_sha):
     with (ledger/(name+".json")).open("x") as f: json.dump(summary,f,indent=2,allow_nan=False); f.write("\n")
     print(json.dumps(summary))
 
+
+PAIR_KEYS = ("pulse_force_delta_rmse_N", "post_force_delta_rmse_N",
+             "pulse_cue_delta_rmse_N", "post_cue_delta_rmse_N")
+
+def benchmark_rows(ledger):
+    """Report every registered case without inventing missing measurements."""
+    rows = []
+    for name, load in CASES:
+        path = ledger / (name + ".json")
+        row = dict(case=name, pulse_load_N=load, status="missing")
+        if path.exists():
+            data = json.loads(path.read_text())
+            if data.get("case") != name or data.get("pulse_load_N") != load:
+                raise ValueError("ledger case mismatch: " + name)
+            sha = data.get("source_sha")
+            if not isinstance(sha, str) or not sha or data.get("matched_control_source_sha") != sha:
+                row["status"] = "unpaired"
+            else:
+                metrics = {key: data.get(key) for key in PAIR_KEYS}
+                if any(isinstance(x, bool) or not isinstance(x, (int, float))
+                       or not np.isfinite(x) or x < 0 for x in metrics.values()):
+                    raise ValueError("invalid paired metrics: " + name)
+                row.update(metrics, source_sha=sha, status="paired")
+        rows.append(row)
+    return rows
+
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("--source-sha",required=True)
+    parser.add_argument("--source-sha")
+    parser.add_argument("--benchmark", action="store_true")
     args=parser.parse_args()
+    if args.benchmark:
+        print(json.dumps(benchmark_rows(LEDGER), indent=2, allow_nan=False))
+        return
+    if not args.source_sha:
+        parser.error('--source-sha is required for simulation')
     case=next_case(LEDGER)
     if case is None:
         print("Registered queue complete; no new experiment or commit.")
