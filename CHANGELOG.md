@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.45.0
+- Add opt-in bounded contact seek and commanded release/reacquire benchmark; preserve v0.44.0 force trace and record its measured shortfall. Native validation pending.
+
 ## 0.44.0
 - Add exploratory bounded scalar force feedback and native telemetry; record verified physics-rate baseline.
 

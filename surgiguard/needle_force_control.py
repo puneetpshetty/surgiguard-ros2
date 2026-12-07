@@ -8,7 +8,21 @@ def advance(offset, force, target, dt, *, gain=.015, limit=.004, speed=.008):
         raise ValueError("invalid force controller state")
     return float(np.clip(offset+dt*np.clip(gain*(target-force),-speed,speed),-limit,limit))
 
-def run(mj,m,frame=None):
+def recovery_step(offset, force, target, dt):
+    """Bounded seek/release policy for the synthetic world-Z surrogate."""
+    # Validate inputs even for the explicit zero-target release branch.
+    advance(offset, force, target, dt)
+    if target == 0:
+        return float(np.sign(offset) * max(0., abs(offset)-.004*dt))
+    if force < .001:
+        return float(min(.004, offset + .004*dt))
+    return advance(offset, force, target, dt, gain=.05)
+
+def recovery_target(k):
+    # Deliberate release command, then reacquisition. Not an external disturbance.
+    return .08 if 250 <= k < 2000 or 2500 <= k < 4500 else 0.
+
+def run(mj,m,frame=None,*,recovery=False):
     from surgiguard.needle_task import solve_tip
     from surgiguard.modular_twin import HOME,KP,KD
     d=mj.MjData(m); d.qpos[:16]=HOME
@@ -19,9 +33,9 @@ def run(mj,m,frame=None):
     obstacle=mj.mj_name2id(m,mj.mjtObj.mjOBJ_GEOM,"contact_surrogate")
     start=d.site_xpos[site].copy()
     offset=0.; force=0.; rows=[]
-    for k in range(2000):
-        target=.08 if k>=250 else 0.
-        offset=advance(offset,force,target,m.opt.timestep)
+    for k in range(4500 if recovery else 2000):
+        target=recovery_target(k) if recovery else (.08 if k>=250 else 0.)
+        offset=(recovery_step if recovery else advance)(offset,force,target,m.opt.timestep)
         desired=start+np.array([0.,0.,offset])
         q=solve_tip(mj,m,ref,site,desired)[:16]
         d.ctrl[:]=np.clip(d.qfrc_bias[:16]-d.qfrc_passive[:16]+KP*(q-d.qpos[:16])-KD*d.qvel[:16],m.actuator_ctrlrange[:,0],m.actuator_ctrlrange[:,1])
@@ -39,26 +53,32 @@ def run(mj,m,frame=None):
     return a
 
 def main():
-    import json, subprocess
+    import argparse, json, subprocess
+    parser=argparse.ArgumentParser(); parser.add_argument('--recovery',action='store_true')
+    recovery=parser.parse_args().recovery
     from pathlib import Path
     from surgiguard.needle_mount import contact_model
-    out=Path("results/needle_force_control"); out.mkdir(parents=True,exist_ok=True)
-    media=Path("media/needle_force_control"); media.mkdir(parents=True,exist_ok=True)
+    out=Path("results/needle_force_recovery" if recovery else "results/needle_force_control"); out.mkdir(parents=True,exist_ok=True)
+    media=Path("media/needle_force_recovery" if recovery else "media/needle_force_control"); media.mkdir(parents=True,exist_ok=True)
     mj,m=contact_model(out/"model.xml")
     cam=mj.MjvCamera(); mj.mjv_defaultCamera(cam)
     cam.lookat[:]=[-.09,0,.12]; cam.distance=.30; cam.azimuth=90; cam.elevation=-15
     r=mj.Renderer(m,height=600,width=800)
-    p=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","800x600","-r","25","-i","-","-an","-c:v","libx264","-pix_fmt","yuv420p",str(media/"v0.44.0_force_control.mp4")],stdin=subprocess.PIPE)
+    p=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","800x600","-r","25","-i","-","-an","-c:v","libx264","-pix_fmt","yuv420p",str(media/("v0.45.0_force_recovery.mp4" if recovery else "v0.44.0_force_control.mp4"))],stdin=subprocess.PIPE)
     try:
         def frame(d):
             r.update_scene(d,camera=cam); p.stdin.write(r.render().tobytes())
-        a=run(mj,m,frame)
+        a=run(mj,m,frame,recovery=recovery)
     finally:
         r.close(); p.stdin.close(); status=p.wait()
     if status: raise RuntimeError("video failed")
     np.savetxt(out/"trace.csv",a,delimiter=",",header="time_s,target_N,force_N,offset_m,mount_m",comments="")
-    e=a[250:,2]-a[250:,1]
-    summary=dict(rmse_N=float(np.sqrt(np.mean(e**2))),peak_N=float(a[:,2].max()),overshoot_N=float(max(0,e.max())),contact_fraction=float(np.mean(a[250:,2]>0)),saturation_fraction=float(np.mean(np.abs(a[:,3])>=.004-1e-9)),scope="exploratory scalar normal-force feedback, no tracking acceptance claim")
+    active=a[:,1]>0
+    e=a[active,2]-a[active,1]
+    summary=dict(rmse_N=float(np.sqrt(np.mean(e**2))),peak_N=float(a[:,2].max()),overshoot_N=float(max(0,e.max())),contact_fraction=float(np.mean(a[active,2]>0)),saturation_fraction=float(np.mean(np.abs(a[:,3])>=.004-1e-9)),scope="exploratory scalar normal-force feedback, no tracking acceptance claim")
+    if recovery:
+        release=a[2000:2500]; reacquire=a[2500:]; contact=np.flatnonzero(reacquire[:,2]>=.001)
+        summary.update(release_end_force_N=float(release[-1,2]), release_end_offset_m=float(release[-1,3]), reacquire_latency_s=float((contact[0]+1)*m.opt.timestep) if contact.size else None, reacquire_peak_N=float(reacquire[:,2].max()), reacquire_rmse_N=float(np.sqrt(np.mean((reacquire[:,2]-reacquire[:,1])**2))))
     (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n")
     print(summary)
 
