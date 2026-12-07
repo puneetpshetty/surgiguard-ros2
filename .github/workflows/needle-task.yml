@@ -2,7 +2,7 @@ name: Native synthetic needle tracking
 on:
   push:
     branches: [surgiguard-ros2]
-    paths: ['surgiguard/needle_force_control.py','tests/test_needle_force_control.py','surgiguard/needle_force_audit.py','tests/test_needle_force_audit.py','surgiguard/needle_task.py','surgiguard/needle_contact.py','surgiguard/needle_mount.py','tests/test_needle_mount.py','tests/test_needle_contact.py','tests/test_needle_task.py','.github/workflows/needle-task.yml']
+    paths: ['surgiguard/haptic_cue.py','tests/test_haptic_cue.py','surgiguard/needle_force_control.py','tests/test_needle_force_control.py','surgiguard/needle_force_audit.py','tests/test_needle_force_audit.py','surgiguard/needle_task.py','surgiguard/needle_contact.py','surgiguard/needle_mount.py','tests/test_needle_mount.py','tests/test_needle_contact.py','tests/test_needle_task.py','.github/workflows/needle-task.yml']
   workflow_dispatch:
 jobs:
   native:
@@ -13,7 +13,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install '.[test,visual,physics,mpc]'
-      - run: python -m pytest -q tests/test_needle_task.py tests/test_needle_contact.py tests/test_needle_mount.py tests/test_needle_force_audit.py tests/test_needle_force_control.py
+      - run: python -m pytest -q tests/test_needle_task.py tests/test_needle_contact.py tests/test_needle_mount.py tests/test_needle_force_audit.py tests/test_needle_force_control.py tests/test_haptic_cue.py
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri
       - run: MUJOCO_GL=egl python -m surgiguard.needle_task --cartesian
       - run: MUJOCO_GL=egl python -m surgiguard.needle_contact
@@ -24,7 +24,7 @@ jobs:
       - run: MUJOCO_GL=egl python -m surgiguard.needle_force_control --disturbance
       - uses: actions/upload-artifact@v4
         with:
-          name: surgiguard-needle-v0460
+          name: surgiguard-needle-v0490
           path: |
             results/needle_cartesian/
             media/needle_cartesian/

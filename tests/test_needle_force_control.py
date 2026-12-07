@@ -78,3 +78,19 @@ def test_native_disturbance_bounded(tmp_path):
     assert np.max(np.abs(np.diff(a[:,3])))<=.008*m.opt.timestep+1e-12
     assert np.all(a[:,2]>=0)
     with pytest.raises(ValueError): run(mj,m,recovery=True,disturbance=True)
+
+
+def test_haptic_replay_on_native_disturbance(tmp_path):
+    pytest.importorskip("mujoco")
+    import numpy as np
+    from surgiguard.needle_mount import contact_model
+    from surgiguard.needle_force_control import run
+    from surgiguard.haptic_cue import trace_cue
+    mj,m=contact_model(tmp_path/"model.xml")
+    a=run(mj,m,disturbance=True)
+    cue=np.asarray(trace_cue(a[:,2],m.opt.timestep))
+    assert cue.shape==(4500,)
+    assert np.isfinite(cue).all()
+    assert np.all((-0.12<=cue)&(cue<=0))
+    assert np.min(cue)<0
+    assert np.max(np.abs(np.diff(np.r_[0.,cue])))<=.6*m.opt.timestep+1e-12

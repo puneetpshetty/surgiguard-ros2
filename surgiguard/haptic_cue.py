@@ -9,3 +9,12 @@ def haptic_step(previous_N, contact_N, dt_s, *, gain=1., limit_N=.12, slew_N_s=.
     target=-min(limit_N,gain*contact_N)
     delta=max(-slew_N_s*dt_s,min(slew_N_s*dt_s,target-previous_N))
     return max(-limit_N,min(0.,previous_N+delta))
+
+def trace_cue(contact_N, dt_s):
+    """Replay measured normal magnitudes at physics rate, starting at zero."""
+    previous = 0.
+    result = []
+    for force in contact_N:
+        previous = haptic_step(previous, force, dt_s)
+        result.append(previous)
+    return result

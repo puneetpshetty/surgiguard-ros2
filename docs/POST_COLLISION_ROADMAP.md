@@ -80,3 +80,7 @@ Native v0.46.0 CI 47740166709 passed 19 tests; general run 47740166707 passed. A
 
 ## v0.48.0 simulated scalar haptic cue
 Add independent opposing normal-force cue with 0.12 N amplitude and 0.6 N/s slew limits, explicit units and invalid-state rejection. These are synthetic parameters, not hardware ratings. No coupling to robot control, passivity or clinical claim. Existing matched sweep remains unchanged; latest queue run 47859748370 failed before runner assignment, with no artifacts. Native integration and matched comparison remain pending.
+
+
+## v0.49.0 native force trace haptic replay
+Export physics-rate simulated haptic cue alongside measured contact magnitude in the disturbance experiment, with peak amplitude and slew metrics and native regression. Offline replay is independent of robot control; no passivity or hardware claim. Prior v0.48 general CI 47885720409 failed before runner assignment, zero artifacts; new native evidence pending. Matched signed-load comparison remains next.

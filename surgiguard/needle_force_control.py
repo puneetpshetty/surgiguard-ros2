@@ -103,6 +103,10 @@ def main():
         release=a[2000:2500]; reacquire=a[2500:]; contact=np.flatnonzero(reacquire[:,2]>=.001)
         summary.update(release_end_force_N=float(release[-1,2]), release_end_offset_m=float(release[-1,3]), reacquire_latency_s=float((contact[0]+1)*m.opt.timestep) if contact.size else None, reacquire_peak_N=float(reacquire[:,2].max()), reacquire_rmse_N=float(np.sqrt(np.mean((reacquire[:,2]-reacquire[:,1])**2))))
     if disturbance:
+        from surgiguard.haptic_cue import trace_cue
+        cue = np.asarray(trace_cue(a[:,2], m.opt.timestep))
+        np.savetxt(out/"haptic_trace.csv", np.column_stack((a[:,0], a[:,2], cue)), delimiter=",", header="time_s,contact_N,cue_N", comments="")
+        summary.update(haptic_peak_abs_N=float(np.max(np.abs(cue))), haptic_peak_slew_N_s=float(np.max(np.abs(np.diff(np.r_[0.,cue])))/m.opt.timestep))
         summary.update(disturbance_metrics(a,m.opt.timestep))
         np.savetxt(out/"applied_load.csv",np.column_stack((a[:,0], [disturbance_load(k) for k in range(len(a))])),delimiter=",",header="time_s,applied_slide_force_N",comments="")
     (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n")
