@@ -113,3 +113,28 @@ def main():
     print(summary)
 
 if __name__=="__main__": main()
+
+
+def matched_trace_metrics(control, loaded, dt):
+    """Compare paired registered traces; caller supplies zero-load control first."""
+    from surgiguard.haptic_cue import trace_cue
+    control, loaded = np.asarray(control), np.asarray(loaded)
+    if not np.isfinite(dt) or not np.isclose(dt, .002, rtol=0, atol=1e-12):
+        raise ValueError("registered timestep must be 0.002 s")
+    for a in (control, loaded):
+        if a.shape != (4500, 5) or not np.isfinite(a).all() or np.any(a[:, 2] < 0):
+            raise ValueError("invalid registered force trace")
+        if not np.allclose(a[:, 0], dt*np.arange(1, 4501), rtol=0, atol=1e-8):
+            raise ValueError("invalid sample clock")
+        if not np.array_equal(a[:, 1], np.r_[np.zeros(250), np.full(4250, .08)]):
+            raise ValueError("invalid target schedule")
+    if not np.allclose(control[:2000], loaded[:2000], rtol=0, atol=1e-8):
+        raise ValueError("unmatched pre-pulse state")
+    delta = loaded[:, 2] - control[:, 2]
+    cue_delta = np.asarray(trace_cue(loaded[:, 2], dt)) - trace_cue(control[:, 2], dt)
+    def rmse(x):
+        return float(np.sqrt(np.mean(x*x)))
+    return dict(pulse_force_delta_rmse_N=rmse(delta[2000:2250]),
+                post_force_delta_rmse_N=rmse(delta[2250:]),
+                pulse_cue_delta_rmse_N=rmse(cue_delta[2000:2250]),
+                post_cue_delta_rmse_N=rmse(cue_delta[2250:]))

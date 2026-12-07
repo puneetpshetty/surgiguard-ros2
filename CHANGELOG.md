@@ -1,4 +1,7 @@
 ## v0.48.0 simulated scalar haptic cue
+
+## v0.50.0
+Add matched zero-load versus signed-load trace comparison with strict 500 Hz protocol checks, pre-pulse equality and pulse/post-pulse paired force RMSE and haptic cue RMSE. Synthetic analysis only; native execution pending until Actions quota resets January 1, 2027.
 Add independent opposing normal-force cue with 0.12 N amplitude and 0.6 N/s slew limits, explicit units and invalid-state rejection. These are synthetic parameters, not hardware ratings. No coupling to robot control, passivity or clinical claim. Existing matched sweep remains unchanged; latest queue run 47859748370 failed before runner assignment, with no artifacts. Native integration and matched comparison remain pending.
 
 # Changelog

@@ -94,3 +94,23 @@ def test_haptic_replay_on_native_disturbance(tmp_path):
     assert np.all((-0.12<=cue)&(cue<=0))
     assert np.min(cue)<0
     assert np.max(np.abs(np.diff(np.r_[0.,cue])))<=.6*m.opt.timestep+1e-12
+
+
+def test_matched_trace_metrics():
+    import numpy as np
+    from surgiguard.needle_force_control import matched_trace_metrics
+    a = np.zeros((4500, 5))
+    a[:, 0] = .002*np.arange(1, 4501)
+    a[250:, 1:3] = .08
+    b = a.copy()
+    assert all(v == 0 for v in matched_trace_metrics(a, b, .002).values())
+    b[2000:2250, 2] += .04
+    m = matched_trace_metrics(a, b, .002)
+    assert m["pulse_force_delta_rmse_N"] == pytest.approx(.04)
+    assert m["post_force_delta_rmse_N"] == 0
+    assert 0 < m["pulse_cue_delta_rmse_N"] <= .04 + 1e-12
+    assert m["post_cue_delta_rmse_N"] > 0
+    b[1999, 2] += .01
+    with pytest.raises(ValueError): matched_trace_metrics(a, b, .002)
+    with pytest.raises(ValueError): matched_trace_metrics(a, a, .004)
+    with pytest.raises(ValueError): matched_trace_metrics(a[:-1], a, .002)
