@@ -19,3 +19,25 @@ def test_native_contact_controls(gap, expected):
 def test_invalid_fixture(kwargs):
     with pytest.raises(ValueError):
         build_fixture(**kwargs)
+
+
+@pytest.mark.parametrize("load", [-.01, .01])
+def test_native_clearance_tangential_response(load):
+    import numpy as np
+    from surgiguard.needle_grasp_fixture import retention_trace
+    mj = pytest.importorskip("mujoco")
+    model = mj.MjModel.from_xml_string(build_fixture(jaw_half_gap_m=.004))
+    trace = retention_trace(mj, model, load_N=load, steps=10)
+    assert trace.shape == (10, 4)
+    assert np.allclose(trace[:, 0], .002*np.arange(1, 11))
+    assert np.allclose(trace[:, 2:], 0)
+    assert np.sign(trace[-1, 1]) == np.sign(load)
+    assert np.allclose(trace[-1, 1], load/.002 * .002**2 * 55, atol=1e-8)
+
+
+@pytest.mark.parametrize("kwargs", [{"load_N": float("nan")}, {"load_N": 0, "steps": 0},
+                                    {"load_N": 0, "settle_steps": -1}])
+def test_retention_invalid_input(kwargs):
+    from surgiguard.needle_grasp_fixture import retention_trace
+    with pytest.raises(ValueError):
+        retention_trace(None, None, **kwargs)

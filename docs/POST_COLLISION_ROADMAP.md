@@ -115,3 +115,6 @@ Add a separate quasi-static two-contact Coulomb feasibility screen with equal pr
 
 ## v0.56.0 isolated free-needle contact fixture
 Add an independent native MJCF capsule with six free degrees of freedom and two fixed opposing jaw surfaces, named per-jaw solver normal-force telemetry, and positive overlap/negative clearance controls. This is an initial contact fixture, not dynamic retention, actuated grasp, tissue or clinical evidence. Native tests pending; next add tangential load and retention measurement. Preserve all earlier experiments.
+
+## v0.57.0 tangential needle response trace
+Add fresh-state constant world-Y loading after a configurable settling interval, with elapsed time, signed needle displacement and independent jaw normal forces in SI units. Native clearance controls compare signed displacement against semi-implicit free-body integration; invalid input regressions added. Native execution pending; no retention or slip performance claim. Next compare closed-jaw retention and clearance under matched loads.

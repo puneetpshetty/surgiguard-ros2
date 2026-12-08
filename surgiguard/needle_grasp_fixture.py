@@ -42,3 +42,35 @@ def contact_normals(mj, model, data):
                     raise ValueError("nonfinite contact force")
                 totals[j] += max(0., float(wrench[0]))
     return tuple(totals)
+
+
+def retention_trace(mj, model, *, load_N: float, steps: int = 100, settle_steps: int = 50):
+    """Return time, tangential displacement and jaw normals in SI units.
+
+    Fresh state for each trial; constant world-Y force, no artificial attachment.
+    """
+    if not isfinite(load_N):
+        raise ValueError("invalid tangential load")
+    if type(steps) is not int or steps <= 0 or type(settle_steps) is not int or settle_steps < 0:
+        raise ValueError("invalid step count")
+    import numpy as np
+    body = mj.mj_name2id(model, mj.mjtObj.mjOBJ_BODY, "free_needle")
+    if body <= 0:
+        raise ValueError("missing free needle")
+    data = mj.MjData(model)
+    for _ in range(settle_steps):
+        mj.mj_step(model, data)
+    mj.mj_forward(model, data)
+    origin = float(data.xpos[body, 1])
+    start = float(data.time)
+    trace = []
+    for _ in range(steps):
+        data.xfrc_applied[body, 1] = load_N
+        mj.mj_step(model, data)
+        mj.mj_forward(model, data)
+        trace.append((float(data.time)-start, float(data.xpos[body, 1])-origin,
+                      *contact_normals(mj, model, data)))
+    result = np.asarray(trace)
+    if not np.isfinite(result).all():
+        raise ValueError("nonfinite retention trace")
+    return result
