@@ -1,3 +1,6 @@
+## v0.62.0 matched actuated loaded-phase metrics
+Compare independent open and closed trials with identical load and timing. Report peak absolute and final signed slip relative to last closure sample, bilateral contact fraction and mean absolute normal-force asymmetry. Reject invalid timebase, load protocol and negative normals. Six regression cases added; execution pending. Final slip is measured under load, not residual after release. No native performance or clinical claim. Next add unload phase and retention evidence export.
+
 ## v0.61.0 actuated closure and load telemetry
 Add fresh-state open/closed actuated trials with named joint travel, bilateral solver normal forces, signed needle displacement, time and applied load in SI units. Explicit closure/load phases and signed free-body negative controls; no retention acceptance threshold. Six regression cases added; native execution pending. Next summarize matched loaded-phase retention and slip metrics.
 

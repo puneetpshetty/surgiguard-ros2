@@ -181,3 +181,36 @@ def actuated_retention_trace(mj, model, *, close: bool, load_N: float,
     if not np.isfinite(result).all():
         raise ValueError("nonfinite actuated retention trace")
     return result
+
+
+def actuated_loaded_metrics(trace, *, closure_steps, load_N, timestep_s=.002):
+    """Describe loaded-phase motion relative to the last closure sample."""
+    import numpy as np
+    a = np.asarray(trace, dtype=float)
+    if (type(closure_steps) is not int or closure_steps < 1 or
+            a.ndim != 2 or a.shape[1] != 7 or len(a) <= closure_steps or
+            not np.isfinite(a).all() or not isfinite(load_N) or
+            not isfinite(timestep_s) or timestep_s <= 0):
+        raise ValueError("invalid loaded trace")
+    if (not np.allclose(a[:, 0], timestep_s*np.arange(1, len(a)+1), rtol=0, atol=1e-10)
+            or np.any(a[:, 4:6] < 0) or np.any(a[:closure_steps, 6] != 0)
+            or np.any(a[closure_steps:, 6] != load_N)):
+        raise ValueError("invalid loaded protocol")
+    loaded = a[closure_steps:]
+    delta = loaded[:, 3] - a[closure_steps-1, 3]
+    return dict(peak_abs_slip_m=float(np.max(np.abs(delta))),
+                final_signed_slip_m=float(delta[-1]),
+                bilateral_contact_fraction=float(np.mean(np.all(loaded[:, 4:6] > 0, axis=1))),
+                mean_normal_asymmetry_N=float(np.mean(np.abs(loaded[:, 4]-loaded[:, 5]))))
+
+
+def matched_actuated_retention(mj, *, load_N, friction=.5, closure_steps=250, load_steps=10):
+    """Compare independent open and closed trials under identical loading."""
+    model = mj.MjModel.from_xml_string(build_actuated_fixture(friction=friction))
+    traces = {name: actuated_retention_trace(mj, model, close=close, load_N=load_N,
+              closure_steps=closure_steps, load_steps=load_steps)
+              for name, close in (("open", False), ("closed", True))}
+    metrics = {name: actuated_loaded_metrics(trace, closure_steps=closure_steps,
+               load_N=load_N, timestep_s=model.opt.timestep)
+               for name, trace in traces.items()}
+    return traces, metrics

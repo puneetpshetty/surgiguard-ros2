@@ -142,3 +142,39 @@ def test_native_actuated_trace_protocol(load):
     assert np.allclose(opened[:, 4:6], 0)
     assert np.all(closed[249, 4:6] > 0)
     assert np.allclose(opened[-1, 3], load/.002*.002**2*55, atol=1e-8)
+
+
+def test_loaded_metrics_reference_and_contact():
+    import numpy as np
+    from surgiguard.needle_grasp_fixture import actuated_loaded_metrics
+    a = np.zeros((4, 7))
+    a[:, 0] = .002*np.arange(1, 5)
+    a[:, 3] = [.001, .002, .003, .0015]
+    a[2:, 4:6] = [[.1, .2], [.1, 0]]
+    a[2:, 6] = -.01
+    m = actuated_loaded_metrics(a, closure_steps=2, load_N=-.01)
+    assert m["peak_abs_slip_m"] == pytest.approx(.001)
+    assert m["final_signed_slip_m"] == pytest.approx(-.0005)
+    assert m["bilateral_contact_fraction"] == .5
+    assert m["mean_normal_asymmetry_N"] == pytest.approx(.1)
+
+
+@pytest.mark.parametrize("column,value", [(0, .99), (4, -1), (6, .02), (3, float("nan"))])
+def test_loaded_metrics_reject_bad_protocol(column, value):
+    import numpy as np
+    from surgiguard.needle_grasp_fixture import actuated_loaded_metrics
+    a = np.zeros((3, 7))
+    a[:, 0] = .002*np.arange(1, 4)
+    a[1:, 6] = .01
+    a[2, column] = value
+    with pytest.raises(ValueError):
+        actuated_loaded_metrics(a, closure_steps=1, load_N=.01)
+
+
+def test_native_matched_actuated_retention():
+    from surgiguard.needle_grasp_fixture import matched_actuated_retention
+    mj = pytest.importorskip("mujoco")
+    traces, metrics = matched_actuated_retention(mj, load_N=.01)
+    assert traces["open"].shape == traces["closed"].shape == (260, 7)
+    assert metrics["open"]["bilateral_contact_fraction"] == 0
+    assert metrics["open"]["final_signed_slip_m"] == pytest.approx(.0011)
