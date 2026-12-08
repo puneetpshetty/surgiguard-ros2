@@ -1,3 +1,6 @@
+## v0.68.0 synthetic indentation surrogate
+Add an independent unilateral Kelvin-Voigt indentation law with SI stiffness, damping, signed depth and velocity, nonadhesive reaction clipping and finite-input checks. Ten analytical regression cases added; execution pending. No native coupling, puncture, biological calibration or clinical claim. Preserve prior grasp and force-control gates. Next add a controlled indentation trajectory and force/work telemetry, then a separately scoped puncture state model. Native validation and video backlog remains pending until Actions quota resets.
+
 ## v0.67.0 optional native grasp video
 Add opt-in paired native MuJoCo rendering via a post-step callback, sampled every 20 physics steps at 25 fps, open trial left and closed trial right. Existing CSV/JSON protocol and gates retained. Requires imageio/FFmpeg and working GL. Callback regression added; tests and MP4 execution pending. No new measurements or clinical claims. Next synthetic tissue interaction.
 
