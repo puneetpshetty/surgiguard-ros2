@@ -81,11 +81,43 @@ def benchmark_rows(ledger):
         rows.append(row)
     return rows
 
+
+def benchmark_svg(rows):
+    """Render paired RMSE in mN; missing evidence has no numeric mark."""
+    from xml.sax.saxutils import escape
+    values = [r[k]*1000 for r in rows if r["status"] == "paired" for k in PAIR_KEYS]
+    scale = max(values + [1.])
+    parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="760" height="340" viewBox="0 0 760 340">',
+             '<rect width="760" height="340" fill="white"/>',
+             '<g font-family="sans-serif" font-size="12" fill="black">',
+             '<text x="12" y="20">Paired force and cue RMSE (mN); descriptive across revisions</text>']
+    for j, key in enumerate(PAIR_KEYS):
+        x = 130 + 155*j
+        parts.append(f'<text x="{x}" y="44">{escape(key.replace("_delta_rmse_N", "").replace("_", " "))}</text>')
+    for i, row in enumerate(rows):
+        y = 65 + 36*i
+        parts.append(f'<text x="12" y="{y+12}">{escape(row["case"])} ({row["pulse_load_N"]*1000:g})</text>')
+        for j, key in enumerate(PAIR_KEYS):
+            x = 130 + 155*j
+            if row["status"] != "paired":
+                parts.append(f'<text x="{x}" y="{y+12}">{escape(row["status"])}</text>')
+                continue
+            v = row[key]*1000
+            parts.append(f'<rect x="{x}" y="{y}" width="{100*v/scale:.6g}" height="8" fill="#287d8e"/>')
+            parts.append(f'<text x="{x}" y="{y+23}">{v:.4g}</text>')
+    parts.append('</g></svg>')
+    return "\n".join(parts) + "\n"
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--source-sha")
     parser.add_argument("--benchmark", action="store_true")
+    parser.add_argument("--benchmark-svg", type=Path)
     args=parser.parse_args()
+    if args.benchmark_svg is not None:
+        args.benchmark_svg.write_text(benchmark_svg(benchmark_rows(LEDGER)))
+        return
     if args.benchmark:
         print(json.dumps(benchmark_rows(LEDGER), indent=2, allow_nan=False))
         return

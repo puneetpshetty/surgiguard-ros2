@@ -96,3 +96,7 @@ Persist per-case haptic telemetry and a matched zero-load comparison using a fre
 
 ## v0.52.0 registered benchmark inventory
 Add read-only `python -m surgiguard.force_sweep_queue --benchmark` JSON inventory of seven registered cases, explicitly distinguishing missing, unpaired and paired evidence. Validate case/load identity, same-revision control provenance and finite nonnegative paired RMSE. Preserve source SHA per row; cross-revision aggregation is descriptive, not a controlled comparison. Regression added; execution pending due to Actions quota. No new native measurements.
+
+
+## v0.53.0 benchmark visualization
+Add read-only SVG visualization of registered paired force/haptic RMSE in mN, preserving missing/unpaired status and genuine zero values. Cross-revision display is descriptive only. Regression added; native validation pending due to Actions quota.

@@ -55,3 +55,16 @@ def test_benchmark_rows_preserve_missing_and_provenance(tmp_path):
     path.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="invalid paired metrics"):
         benchmark_rows(tmp_path)
+
+
+def test_benchmark_svg_missing_and_zero(tmp_path):
+    import xml.etree.ElementTree as ET
+    from surgiguard.force_sweep_queue import benchmark_rows, benchmark_svg, PAIR_KEYS
+    rows = benchmark_rows(tmp_path)
+    rows[0].update(status="paired", **{k: 0. for k in PAIR_KEYS})
+    root = ET.fromstring(benchmark_svg(rows))
+    ns = {"s": "http://www.w3.org/2000/svg"}
+    bars = root.findall(".//s:rect", ns)[1:]
+    assert len(bars) == 4
+    assert all(float(bar.attrib["width"]) == 0 for bar in bars)
+    assert benchmark_svg(rows).count(">missing<") == 24
