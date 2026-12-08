@@ -41,3 +41,18 @@ def test_retention_invalid_input(kwargs):
     from surgiguard.needle_grasp_fixture import retention_trace
     with pytest.raises(ValueError):
         retention_trace(None, None, **kwargs)
+
+
+@pytest.mark.parametrize("load", [-.01, .01])
+def test_matched_retention_controls(load):
+    import numpy as np
+    from surgiguard.needle_grasp_fixture import matched_retention
+    mj = pytest.importorskip("mujoco")
+    traces, metrics = matched_retention(mj, load_N=load, steps=10)
+    assert np.array_equal(traces["overlap"][:, 0], traces["clearance"][:, 0])
+    assert metrics["clearance"]["bilateral_contact_fraction"] == 0
+    assert np.isclose(metrics["clearance"]["peak_abs_displacement_m"], abs(load)/.002*.002**2*55)
+    for name, trace in traces.items():
+        assert np.isfinite(trace).all()
+        assert 0 <= metrics[name]["bilateral_contact_fraction"] <= 1
+        assert metrics[name]["peak_abs_displacement_m"] == np.max(np.abs(trace[:, 1]))

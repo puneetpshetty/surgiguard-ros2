@@ -118,3 +118,7 @@ Add an independent native MJCF capsule with six free degrees of freedom and two 
 
 ## v0.57.0 tangential needle response trace
 Add fresh-state constant world-Y loading after a configurable settling interval, with elapsed time, signed needle displacement and independent jaw normal forces in SI units. Native clearance controls compare signed displacement against semi-implicit free-body integration; invalid input regressions added. Native execution pending; no retention or slip performance claim. Next compare closed-jaw retention and clearance under matched loads.
+
+
+## v0.58.0 matched retention controls
+Add matched fixed-jaw overlap and clearance trials with identical signed load, friction, timestep and settling protocol. Report peak absolute displacement and bilateral contact fraction for each trial; no pass threshold or native performance claim. Native regression execution pending.

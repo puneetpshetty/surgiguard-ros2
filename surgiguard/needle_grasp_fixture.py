@@ -74,3 +74,19 @@ def retention_trace(mj, model, *, load_N: float, steps: int = 100, settle_steps:
     if not np.isfinite(result).all():
         raise ValueError("nonfinite retention trace")
     return result
+
+
+def matched_retention(mj, *, load_N: float, friction: float = .5, steps: int = 100, settle_steps: int = 50):
+    """Compare overlap and clearance with identical synthetic loading protocols."""
+    import numpy as np
+    traces = {}
+    metrics = {}
+    for name, gap in (("overlap", .0018), ("clearance", .004)):
+        model = mj.MjModel.from_xml_string(build_fixture(jaw_half_gap_m=gap, friction=friction))
+        trace = retention_trace(mj, model, load_N=load_N, steps=steps, settle_steps=settle_steps)
+        traces[name] = trace
+        metrics[name] = dict(peak_abs_displacement_m=float(np.max(np.abs(trace[:, 1]))),
+                             bilateral_contact_fraction=float(np.mean(np.all(trace[:, 2:] > 0, axis=1))))
+    if not np.array_equal(traces["overlap"][:, 0], traces["clearance"][:, 0]):
+        raise ValueError("unmatched trial timebase")
+    return traces, metrics
