@@ -56,3 +56,26 @@ def test_matched_retention_controls(load):
         assert np.isfinite(trace).all()
         assert 0 <= metrics[name]["bilateral_contact_fraction"] <= 1
         assert metrics[name]["peak_abs_displacement_m"] == np.max(np.abs(trace[:, 1]))
+
+
+def test_retention_sweep_protocol(monkeypatch):
+    import surgiguard.needle_grasp_fixture as fixture
+    calls = []
+    def fake(mj, **kwargs):
+        calls.append(kwargs)
+        return {}, {"overlap": {"peak_abs_displacement_m": 0.},
+                    "clearance": {"peak_abs_displacement_m": .001}}
+    monkeypatch.setattr(fixture, "matched_retention", fake)
+    rows = fixture.retention_sweep(None, loads_N=(-.01, .01), frictions=(0., .5))
+    assert len(rows) == len(calls) == 4
+    assert [(r["friction"], r["load_N"]) for r in rows] == [(0., -.01), (0., .01), (.5, -.01), (.5, .01)]
+    assert all(c["steps"] == 10 and c["settle_steps"] == 50 for c in calls)
+    assert all(r["clearance"]["peak_abs_displacement_m"] == .001 for r in rows)
+
+
+@pytest.mark.parametrize("kwargs", [{"loads_N": ()}, {"loads_N": (0., 0.)},
+                                    {"frictions": (-1.,)}, {"frictions": (float("nan"),)}])
+def test_retention_sweep_invalid(kwargs):
+    from surgiguard.needle_grasp_fixture import retention_sweep
+    with pytest.raises(ValueError):
+        retention_sweep(None, **kwargs)

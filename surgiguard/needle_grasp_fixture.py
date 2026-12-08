@@ -90,3 +90,22 @@ def matched_retention(mj, *, load_N: float, friction: float = .5, steps: int = 1
     if not np.array_equal(traces["overlap"][:, 0], traces["clearance"][:, 0]):
         raise ValueError("unmatched trial timebase")
     return traces, metrics
+
+
+def retention_sweep(mj, *, loads_N=(-.01, 0., .01), frictions=(0., .5, 1.), steps=10, settle_steps=50):
+    """Return matched descriptive metrics for each unique friction/load pair."""
+    loads, coefficients = tuple(loads_N), tuple(frictions)
+    if not loads or not coefficients or any(not isfinite(x) for x in loads):
+        raise ValueError("invalid sweep loads")
+    if any(not isfinite(x) or x < 0 for x in coefficients):
+        raise ValueError("invalid sweep friction")
+    if len(set(loads)) != len(loads) or len(set(coefficients)) != len(coefficients):
+        raise ValueError("duplicate sweep condition")
+    rows = []
+    for friction in coefficients:
+        for load in loads:
+            _, metrics = matched_retention(mj, load_N=load, friction=friction,
+                                           steps=steps, settle_steps=settle_steps)
+            rows.append(dict(load_N=load, friction=friction, steps=steps,
+                             settle_steps=settle_steps, **metrics))
+    return rows

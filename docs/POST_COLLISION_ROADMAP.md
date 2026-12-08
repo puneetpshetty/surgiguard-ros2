@@ -122,3 +122,7 @@ Add fresh-state constant world-Y loading after a configurable settling interval,
 
 ## v0.58.0 matched retention controls
 Add matched fixed-jaw overlap and clearance trials with identical signed load, friction, timestep and settling protocol. Report peak absolute displacement and bilateral contact fraction for each trial; no pass threshold or native performance claim. Native regression execution pending.
+
+
+## v0.59.0 matched retention sweep
+Add a deterministic friction/load matrix of independent matched overlap and clearance trials, with signed loads in N, dimensionless friction and explicit step counts. Reject empty, duplicate and invalid conditions. Protocol regressions added; native execution pending. No physical retention performance or clinical claim.
