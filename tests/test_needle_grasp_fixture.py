@@ -311,3 +311,16 @@ def test_grasp_runner_invalid(tmp_path, extra):
     with pytest.raises(SystemExit):
         main([str(out), "--source-sha", "a"*40, *extra])
     assert not out.exists()
+
+
+def test_native_grasp_frame_callback():
+    from surgiguard.needle_grasp_fixture import matched_actuated_unloading
+    mj = pytest.importorskip("mujoco")
+    seen = []
+    def capture(name, k, model, data):
+        seen.append((name, k, float(data.time)))
+    traces, _ = matched_actuated_unloading(mj, load_N=0., closure_steps=2,
+        load_steps=1, unload_steps=1, frame_callback=capture)
+    assert [(name, k) for name, k, _ in seen] == [(name, k) for name in ("open", "closed") for k in range(4)]
+    for name in traces:
+        assert [t for n, _, t in seen if n == name] == pytest.approx(traces[name][:, 0])

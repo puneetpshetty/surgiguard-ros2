@@ -96,3 +96,9 @@ Add deterministic CSV and JSON serialization of validated matched unloading trac
 Add a native matched-unloading CLI producing validated CSV and JSON in a new output directory; explicit source SHA and protocol parameters. Regression execution pending; no new native measurements. Video rendering remains pending.
 
 Run `python -m surgiguard.needle_grasp_runner evidence/grasp --source-sha <full-sha>` from the matching checkout. Existing output directories are rejected.
+
+
+## v0.67.0 optional native grasp video
+Add opt-in paired native MuJoCo rendering via a post-step callback, sampled every 20 physics steps at 25 fps, open trial left and closed trial right. Existing CSV/JSON protocol and gates retained. Requires imageio/FFmpeg and working GL. Callback regression added; tests and MP4 execution pending. No new measurements or clinical claims. Next synthetic tissue interaction.
+
+Use `--video` on the grasp runner to generate `matched.mp4`; the default remains telemetry only.

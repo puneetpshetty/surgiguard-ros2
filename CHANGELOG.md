@@ -1,3 +1,6 @@
+## v0.67.0 optional native grasp video
+Add opt-in paired native MuJoCo rendering via a post-step callback, sampled every 20 physics steps at 25 fps, open trial left and closed trial right. Existing CSV/JSON protocol and gates retained. Requires imageio/FFmpeg and working GL. Callback regression added; tests and MP4 execution pending. No new measurements or clinical claims. Next synthetic tissue interaction.
+
 ## v0.65.0 phase-labelled grasp evidence export
 Add deterministic CSV and JSON serialization of validated matched unloading traces, explicit SI columns, sample-index phase labels (including zero load), recomputed metrics and caller-supplied full source SHA. Seven regression cases added; execution pending. No new native measurements or clinical claims. Next integrate native experiment runner and artifact generation.
 

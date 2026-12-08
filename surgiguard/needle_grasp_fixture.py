@@ -143,7 +143,7 @@ def build_actuated_fixture(*, initial_half_gap_m=.004, travel_m=.0022, friction=
 
 
 def actuated_retention_trace(mj, model, *, close: bool, load_N: float,
-                             closure_steps: int = 250, load_steps: int = 10, unload_steps: int = 0):
+                             closure_steps: int = 250, load_steps: int = 10, unload_steps: int = 0, frame_callback=None):
     """Fresh-state closure then signed world-Y loading; return seven SI channels.
 
     Columns: time_s, left_travel_m, right_travel_m, needle_y_m (relative
@@ -174,6 +174,8 @@ def actuated_retention_trace(mj, model, *, close: bool, load_N: float,
         data.xfrc_applied[body, 1] = applied
         mj.mj_step(model, data)
         mj.mj_forward(model, data)
+        if frame_callback is not None:
+            frame_callback(k, model, data)
         rows.append((float(data.time),
                      *(float(data.qpos[model.jnt_qposadr[j]]) for j in joints),
                      float(data.xpos[body, 1])-origin,
@@ -241,7 +243,7 @@ def actuated_unload_metrics(trace, *, closure_steps, load_steps, load_N, timeste
 
 
 def matched_actuated_unloading(mj, *, load_N, friction=.5, closure_steps=250,
-                               load_steps=10, unload_steps=5):
+                               load_steps=10, unload_steps=5, frame_callback=None):
     """Compare independent open/closed trials through force removal."""
     import numpy as np
     if type(unload_steps) is not int or unload_steps < 1:
@@ -249,7 +251,9 @@ def matched_actuated_unloading(mj, *, load_N, friction=.5, closure_steps=250,
     model = mj.MjModel.from_xml_string(build_actuated_fixture(friction=friction))
     traces = {name: actuated_retention_trace(
         mj, model, close=close, load_N=load_N, closure_steps=closure_steps,
-        load_steps=load_steps, unload_steps=unload_steps)
+        load_steps=load_steps, unload_steps=unload_steps,
+        frame_callback=None if frame_callback is None else
+        lambda k, m, d: frame_callback(name, k, m, d))
         for name, close in (("open", False), ("closed", True))}
     expected = closure_steps + load_steps + unload_steps
     if any(t.shape != (expected, 7) for t in traces.values()):

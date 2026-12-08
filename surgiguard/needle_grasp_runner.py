@@ -16,6 +16,7 @@ def main(argv=None):
     parser.add_argument("--closure-steps", type=int, default=250)
     parser.add_argument("--load-steps", type=int, default=10)
     parser.add_argument("--unload-steps", type=int, default=5)
+    parser.add_argument("--video", action="store_true", help="render native paired MP4 (requires imageio and GL)")
     args = parser.parse_args(argv)
     if (not re.fullmatch(r"[0-9a-f]{40}", args.source_sha)
             or not isfinite(args.load_N) or not isfinite(args.friction)
@@ -28,12 +29,38 @@ def main(argv=None):
     protocol = dict(load_N=args.load_N, friction=args.friction,
                     closure_steps=args.closure_steps, load_steps=args.load_steps,
                     unload_steps=args.unload_steps)
-    traces, _ = matched_actuated_unloading(mujoco, **protocol)
+    frames = {"open": [], "closed": []}
+    renderer = None
+    def capture(name, k, model, data):
+        nonlocal renderer
+        if k % 20 != 0:
+            return
+        if renderer is None:
+            renderer = mujoco.Renderer(model, height=480, width=640)
+        camera = mujoco.MjvCamera()
+        camera.lookat[:] = (0, 0, 0)
+        camera.distance = .065
+        camera.azimuth = 90
+        camera.elevation = -65
+        renderer.update_scene(data, camera=camera)
+        frames[name].append(renderer.render().copy())
+    try:
+        traces, _ = matched_actuated_unloading(
+            mujoco, **protocol, frame_callback=capture if args.video else None)
+    finally:
+        if renderer is not None:
+            renderer.close()
     csv_text, json_text = export_actuated_unloading(
         traces, source_sha=args.source_sha, **protocol)
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / "telemetry.csv").write_text(csv_text, encoding="utf-8")
     (args.output / "summary.json").write_text(json_text, encoding="utf-8")
+    if args.video:
+        import imageio.v2 as imageio
+        import numpy as np
+        with imageio.get_writer(str(args.output / "matched.mp4"), fps=25) as writer:
+            for opened, closed in zip(frames["open"], frames["closed"], strict=True):
+                writer.append_data(np.concatenate((opened, closed), axis=1))
     return 0
 
 
