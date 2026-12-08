@@ -1,3 +1,6 @@
+## v0.64.0 matched actuated unloading
+Compare independent open and closed trials through force removal with identical timing, signed load and friction. Check matched trace length and timebase; report existing loaded and residual slip metrics separately. Six regression cases added; execution pending. No new native measurements or clinical claims. Next export phase-labelled telemetry and provenance.
+
 ## v0.63.0 controlled external-load removal
 Add optional zero-force unloading with jaw commands held fixed and separate residual signed slip, peak unload displacement and bilateral contact fraction. Preserve default trace behavior and loaded metrics. Six regression cases added; execution pending. No native performance or clinical claim.
 

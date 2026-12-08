@@ -238,3 +238,26 @@ def actuated_unload_metrics(trace, *, closure_steps, load_steps, load_N, timeste
     return dict(**metrics, residual_signed_slip_m=float(residual[-1]),
                 unload_peak_abs_slip_m=float(np.max(np.abs(residual))),
                 unload_bilateral_contact_fraction=float(np.mean(np.all(tail[:, 4:6] > 0, axis=1))))
+
+
+def matched_actuated_unloading(mj, *, load_N, friction=.5, closure_steps=250,
+                               load_steps=10, unload_steps=5):
+    """Compare independent open/closed trials through force removal."""
+    import numpy as np
+    if type(unload_steps) is not int or unload_steps < 1:
+        raise ValueError("positive unloading duration required")
+    model = mj.MjModel.from_xml_string(build_actuated_fixture(friction=friction))
+    traces = {name: actuated_retention_trace(
+        mj, model, close=close, load_N=load_N, closure_steps=closure_steps,
+        load_steps=load_steps, unload_steps=unload_steps)
+        for name, close in (("open", False), ("closed", True))}
+    expected = closure_steps + load_steps + unload_steps
+    if any(t.shape != (expected, 7) for t in traces.values()):
+        raise ValueError("unmatched trial length")
+    if not np.array_equal(traces["open"][:, 0], traces["closed"][:, 0]):
+        raise ValueError("unmatched trial timebase")
+    metrics = {name: actuated_unload_metrics(
+        trace, closure_steps=closure_steps, load_steps=load_steps,
+        load_N=load_N, timestep_s=model.opt.timestep)
+        for name, trace in traces.items()}
+    return traces, metrics

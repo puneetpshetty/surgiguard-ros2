@@ -215,3 +215,23 @@ def test_native_unload_free_body():
     m = actuated_unload_metrics(a, closure_steps=250, load_steps=10, load_N=.01)
     assert a.shape == (265, 7)
     assert m["residual_signed_slip_m"] == pytest.approx(.0021)
+
+
+@pytest.mark.parametrize("load", [-.01, 0., .01])
+def test_native_matched_unloading(load):
+    import numpy as np
+    from surgiguard.needle_grasp_fixture import matched_actuated_unloading
+    mj = pytest.importorskip("mujoco")
+    traces, metrics = matched_actuated_unloading(mj, load_N=load)
+    assert traces["open"].shape == traces["closed"].shape == (265, 7)
+    assert np.array_equal(traces["open"][:, 0], traces["closed"][:, 0])
+    assert metrics["open"]["residual_signed_slip_m"] == pytest.approx(load * .21)
+    assert metrics["open"]["unload_bilateral_contact_fraction"] == 0
+    assert all(np.all(t[-5:, 6] == 0) for t in traces.values())
+
+
+@pytest.mark.parametrize("steps", [0, -1, True])
+def test_matched_unloading_invalid_duration(steps):
+    from surgiguard.needle_grasp_fixture import matched_actuated_unloading
+    with pytest.raises(ValueError, match="positive unloading"):
+        matched_actuated_unloading(None, load_N=.01, unload_steps=steps)
