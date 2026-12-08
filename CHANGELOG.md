@@ -289,3 +289,7 @@ Add read-only SVG visualization of registered paired force/haptic RMSE in mN, pr
 
 ## v0.66.0 native grasp evidence runner
 Add a native matched-unloading CLI producing validated CSV and JSON in a new output directory; explicit source SHA and protocol parameters. Regression execution pending; no new native measurements. Video rendering remains pending.
+
+
+## v0.69.0 prescribed indentation cycle
+Add triangular loading/unloading with midpoint SI telemetry (phase, time, depth, velocity, compressive force, cumulative signed work in J). Separate interval velocities avoid reversal ambiguity. Seven regression cases cover elastic work cancellation, damped work and invalid protocols; execution pending. Synthetic analytical model only, no puncture or native coupling. Preserve existing gates and validation/video backlog. Next: synthetic puncture state transition.

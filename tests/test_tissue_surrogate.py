@@ -22,3 +22,34 @@ def test_invalid_coefficients(kwargs):
 def test_nonfinite_depth():
     with pytest.raises(ValueError):
         indentation_force(float("nan"), 0.)
+
+
+from surgiguard.tissue_surrogate import indentation_cycle
+
+
+def test_elastic_cycle_zero_net_work():
+    rows, work = indentation_cycle(damping_N_s_m=0., steps=20)
+    assert len(rows) == 40
+    assert work == pytest.approx(0., abs=1e-15)
+    assert rows[19][5] == pytest.approx(.5 * 80 * .002**2)
+    assert rows[0][0] == "loading"
+    assert rows[-1][0] == "unloading"
+
+
+def test_damped_cycle_positive_work():
+    rows, work = indentation_cycle(steps=100)
+    assert work > 0
+    assert all(r[4] >= 0 for r in rows)
+    assert all(a[1] < b[1] for a, b in zip(rows, rows[1:]))
+    assert rows[0][3] == .01
+    assert rows[-1][3] == -.01
+    assert rows[-1][5] == work
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"peak_depth_m": 0.}, {"speed_m_s": float("inf")},
+    {"steps": 0}, {"steps": True}, {"damping_N_s_m": -1.},
+])
+def test_invalid_cycle(kwargs):
+    with pytest.raises(ValueError):
+        indentation_cycle(**kwargs)

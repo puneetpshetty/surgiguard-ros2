@@ -162,3 +162,7 @@ Add opt-in paired native MuJoCo rendering via a post-step callback, sampled ever
 
 ## v0.68.0 synthetic indentation surrogate
 Add an independent unilateral Kelvin-Voigt indentation law with SI stiffness, damping, signed depth and velocity, nonadhesive reaction clipping and finite-input checks. Ten analytical regression cases added; execution pending. No native coupling, puncture, biological calibration or clinical claim. Preserve prior grasp and force-control gates. Next add a controlled indentation trajectory and force/work telemetry, then a separately scoped puncture state model. Native validation and video backlog remains pending until Actions quota resets.
+
+
+## v0.69.0 prescribed indentation cycle
+Add triangular loading/unloading with midpoint SI telemetry (phase, time, depth, velocity, compressive force, cumulative signed work in J). Separate interval velocities avoid reversal ambiguity. Seven regression cases cover elastic work cancellation, damped work and invalid protocols; execution pending. Synthetic analytical model only, no puncture or native coupling. Preserve existing gates and validation/video backlog. Next: synthetic puncture state transition.
