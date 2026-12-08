@@ -48,3 +48,6 @@ Add read-only benchmark CSV export with explicit evidence status and source revi
 
 ## v0.54.1 unpaired evidence provenance
 Preserve the recorded source revision for unpaired benchmark rows in JSON and CSV without promoting them to paired evidence or filling missing metrics. Add regression for mismatched control revision and absent evidence. No new native measurements; execution pending.
+
+## v0.55.0 synthetic planar pinch screen
+Add a separate quasi-static two-contact Coulomb feasibility screen with equal prescribed normal forces, explicit SI units, signed tangential load and moment, and per-contact friction margin. Eight isolated local pytest cases passed (balanced load, signed moments, zero friction, invalid inputs). This is not native physical grasp, force closure, dynamic slip or clinical evidence. Existing virtual grasp and force-control experiments remain unchanged. Native CI deferred until quota reset; next build a free-needle contact fixture with positive and negative controls.
