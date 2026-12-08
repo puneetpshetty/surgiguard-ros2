@@ -1,3 +1,9 @@
+## v0.54.1 unpaired evidence provenance
+Preserve the recorded source revision for unpaired benchmark rows in JSON and CSV without promoting them to paired evidence or filling missing metrics. Add regression for mismatched control revision and absent evidence. No new native measurements; execution pending.
+
+## v0.54.0 benchmark CSV export
+Read-only CSV export preserving missing metrics and genuine zeros.
+
 ## v0.52.0 registered benchmark inventory
 Add read-only `python -m surgiguard.force_sweep_queue --benchmark` JSON inventory of seven registered cases, explicitly distinguishing missing, unpaired and paired evidence. Validate case/load identity, same-revision control provenance and finite nonnegative paired RMSE. Preserve source SHA per row; cross-revision aggregation is descriptive, not a controlled comparison. Regression added; execution pending due to Actions quota. No new native measurements.
 

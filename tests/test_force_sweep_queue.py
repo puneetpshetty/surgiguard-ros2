@@ -84,3 +84,18 @@ def test_benchmark_csv_preserves_evidence(tmp_path):
     assert parsed[1]["status"] == "unpaired"
     assert parsed[2]["status"] == "missing"
     assert all(r[k] == "" for r in parsed[1:] for k in PAIR_KEYS)
+
+
+def test_unpaired_source_provenance(tmp_path):
+    import csv
+    import io
+    import json
+    from surgiguard.force_sweep_queue import benchmark_rows, benchmark_csv, PAIR_KEYS
+    (tmp_path / "zero.json").write_text(json.dumps(dict(case="zero", pulse_load_N=0., source_sha="old-revision", matched_control_source_sha="other-revision")))
+    rows = benchmark_rows(tmp_path)
+    assert rows[0]["status"] == "unpaired"
+    assert rows[0]["source_sha"] == "old-revision"
+    parsed = list(csv.DictReader(io.StringIO(benchmark_csv(rows))))
+    assert parsed[0]["source_sha"] == "old-revision"
+    assert all(parsed[0][key] == "" for key in PAIR_KEYS)
+    assert parsed[1]["source_sha"] == ""

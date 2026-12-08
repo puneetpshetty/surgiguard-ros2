@@ -44,3 +44,7 @@ Run `python -m surgiguard.force_sweep_queue --benchmark-svg benchmark.svg`.
 
 ## v0.54.0 benchmark CSV export
 Add read-only benchmark CSV export with explicit evidence status and source revision, preserving missing values as empty fields and genuine zero RMSE as numeric zero. No new native measurements; validation pending. Run `python -m surgiguard.force_sweep_queue --benchmark-csv benchmark.csv`. Cross-revision results remain descriptive only.
+
+
+## v0.54.1 unpaired evidence provenance
+Preserve the recorded source revision for unpaired benchmark rows in JSON and CSV without promoting them to paired evidence or filling missing metrics. Add regression for mismatched control revision and absent evidence. No new native measurements; execution pending.

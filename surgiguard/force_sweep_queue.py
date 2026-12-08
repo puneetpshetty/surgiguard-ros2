@@ -70,6 +70,8 @@ def benchmark_rows(ledger):
             if data.get("case") != name or data.get("pulse_load_N") != load:
                 raise ValueError("ledger case mismatch: " + name)
             sha = data.get("source_sha")
+            if isinstance(sha, str) and sha:
+                row["source_sha"] = sha
             if not isinstance(sha, str) or not sha or data.get("matched_control_source_sha") != sha:
                 row["status"] = "unpaired"
             else:
