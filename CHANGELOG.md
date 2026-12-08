@@ -1,3 +1,6 @@
+## v0.63.0 controlled external-load removal
+Add optional zero-force unloading with jaw commands held fixed and separate residual signed slip, peak unload displacement and bilateral contact fraction. Preserve default trace behavior and loaded metrics. Six regression cases added; execution pending. No native performance or clinical claim.
+
 ## v0.62.0 matched actuated loaded-phase metrics
 Compare independent open and closed trials with identical load and timing. Report peak absolute and final signed slip relative to last closure sample, bilateral contact fraction and mean absolute normal-force asymmetry. Reject invalid timebase, load protocol and negative normals. Six regression cases added; execution pending. Final slip is measured under load, not residual after release. No native performance or clinical claim. Next add unload phase and retention evidence export.
 

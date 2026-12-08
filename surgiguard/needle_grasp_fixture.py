@@ -143,7 +143,7 @@ def build_actuated_fixture(*, initial_half_gap_m=.004, travel_m=.0022, friction=
 
 
 def actuated_retention_trace(mj, model, *, close: bool, load_N: float,
-                             closure_steps: int = 250, load_steps: int = 10):
+                             closure_steps: int = 250, load_steps: int = 10, unload_steps: int = 0):
     """Fresh-state closure then signed world-Y loading; return seven SI channels.
 
     Columns: time_s, left_travel_m, right_travel_m, needle_y_m (relative
@@ -152,7 +152,8 @@ def actuated_retention_trace(mj, model, *, close: bool, load_N: float,
     """
     if type(close) is not bool or not isfinite(load_N):
         raise ValueError("invalid actuated trial command")
-    if any(type(n) is not int or n <= 0 for n in (closure_steps, load_steps)):
+    if (any(type(n) is not int or n <= 0 for n in (closure_steps, load_steps))
+            or type(unload_steps) is not int or unload_steps < 0):
         raise ValueError("invalid actuated trial step count")
     import numpy as np
     body = mj.mj_name2id(model, mj.mjtObj.mjOBJ_BODY, "free_needle")
@@ -168,8 +169,8 @@ def actuated_retention_trace(mj, model, *, close: bool, load_N: float,
     for drive in drives:
         data.ctrl[drive] = model.actuator_ctrlrange[drive, int(close)]
     rows = []
-    for k in range(closure_steps + load_steps):
-        applied = 0. if k < closure_steps else load_N
+    for k in range(closure_steps + load_steps + unload_steps):
+        applied = load_N if closure_steps <= k < closure_steps + load_steps else 0.
         data.xfrc_applied[body, 1] = applied
         mj.mj_step(model, data)
         mj.mj_forward(model, data)
@@ -214,3 +215,26 @@ def matched_actuated_retention(mj, *, load_N, friction=.5, closure_steps=250, lo
                load_N=load_N, timestep_s=model.opt.timestep)
                for name, trace in traces.items()}
     return traces, metrics
+
+
+def actuated_unload_metrics(trace, *, closure_steps, load_steps, load_N, timestep_s=.002):
+    """Measure residual slip after external force removal, with jaws held commanded."""
+    import numpy as np
+    a = np.asarray(trace, dtype=float)
+    if (type(closure_steps) is not int or closure_steps < 1 or
+            type(load_steps) is not int or load_steps < 1 or
+            a.ndim != 2 or a.shape[1] != 7 or len(a) <= closure_steps + load_steps):
+        raise ValueError("invalid unload trace")
+    end = closure_steps + load_steps
+    metrics = actuated_loaded_metrics(a[:end], closure_steps=closure_steps,
+                                      load_N=load_N, timestep_s=timestep_s)
+    tail = a[end:]
+    if (not np.isfinite(tail).all() or np.any(tail[:, 4:6] < 0)
+            or np.any(tail[:, 6] != 0)
+            or not np.allclose(tail[:, 0], timestep_s*np.arange(end+1, len(a)+1),
+                               rtol=0, atol=1e-10)):
+        raise ValueError("invalid unload protocol")
+    residual = tail[:, 3] - a[closure_steps-1, 3]
+    return dict(**metrics, residual_signed_slip_m=float(residual[-1]),
+                unload_peak_abs_slip_m=float(np.max(np.abs(residual))),
+                unload_bilateral_contact_fraction=float(np.mean(np.all(tail[:, 4:6] > 0, axis=1))))

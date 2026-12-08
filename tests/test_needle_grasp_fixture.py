@@ -178,3 +178,40 @@ def test_native_matched_actuated_retention():
     assert traces["open"].shape == traces["closed"].shape == (260, 7)
     assert metrics["open"]["bilateral_contact_fraction"] == 0
     assert metrics["open"]["final_signed_slip_m"] == pytest.approx(.0011)
+
+
+def test_unload_metrics_reference():
+    import numpy as np
+    from surgiguard.needle_grasp_fixture import actuated_unload_metrics
+    a = np.zeros((5, 7))
+    a[:, 0] = .002*np.arange(1, 6)
+    a[:, 3] = [.001, .002, .004, .003, .0025]
+    a[2, 6] = .01
+    a[3, 4:6] = .1
+    m = actuated_unload_metrics(a, closure_steps=2, load_steps=1, load_N=.01)
+    assert m["final_signed_slip_m"] == pytest.approx(.002)
+    assert m["residual_signed_slip_m"] == pytest.approx(.0005)
+    assert m["unload_peak_abs_slip_m"] == pytest.approx(.001)
+    assert m["unload_bilateral_contact_fraction"] == .5
+
+
+@pytest.mark.parametrize("column,value", [(0, .99), (4, -1), (6, .01), (3, float("nan"))])
+def test_unload_metrics_invalid(column, value):
+    import numpy as np
+    from surgiguard.needle_grasp_fixture import actuated_unload_metrics
+    a = np.zeros((3, 7))
+    a[:, 0] = .002*np.arange(1, 4)
+    a[1, 6] = .01
+    a[2, column] = value
+    with pytest.raises(ValueError):
+        actuated_unload_metrics(a, closure_steps=1, load_steps=1, load_N=.01)
+
+
+def test_native_unload_free_body():
+    from surgiguard.needle_grasp_fixture import build_actuated_fixture, actuated_retention_trace, actuated_unload_metrics
+    mj = pytest.importorskip("mujoco")
+    model = mj.MjModel.from_xml_string(build_actuated_fixture())
+    a = actuated_retention_trace(mj, model, close=False, load_N=.01, load_steps=10, unload_steps=5)
+    m = actuated_unload_metrics(a, closure_steps=250, load_steps=10, load_N=.01)
+    assert a.shape == (265, 7)
+    assert m["residual_signed_slip_m"] == pytest.approx(.0021)
