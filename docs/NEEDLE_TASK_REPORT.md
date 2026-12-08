@@ -40,3 +40,7 @@ Add read-only `python -m surgiguard.force_sweep_queue --benchmark` JSON inventor
 ## v0.53.0 benchmark visualization
 Add read-only SVG visualization of registered paired force/haptic RMSE in mN, preserving missing/unpaired status and genuine zero values. Cross-revision display is descriptive only. Regression added; native validation pending due to Actions quota.
 Run `python -m surgiguard.force_sweep_queue --benchmark-svg benchmark.svg`.
+
+
+## v0.54.0 benchmark CSV export
+Add read-only benchmark CSV export with explicit evidence status and source revision, preserving missing values as empty fields and genuine zero RMSE as numeric zero. No new native measurements; validation pending. Run `python -m surgiguard.force_sweep_queue --benchmark-csv benchmark.csv`. Cross-revision results remain descriptive only.

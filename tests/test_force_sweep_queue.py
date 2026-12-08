@@ -68,3 +68,19 @@ def test_benchmark_svg_missing_and_zero(tmp_path):
     assert len(bars) == 4
     assert all(float(bar.attrib["width"]) == 0 for bar in bars)
     assert benchmark_svg(rows).count(">missing<") == 24
+
+
+def test_benchmark_csv_preserves_evidence(tmp_path):
+    import csv
+    import io
+    from surgiguard.force_sweep_queue import benchmark_rows, benchmark_csv, PAIR_KEYS
+    rows = benchmark_rows(tmp_path)
+    rows[0].update(status="paired", source_sha="abc", **{k: 0. for k in PAIR_KEYS})
+    rows[1]["status"] = "unpaired"
+    parsed = list(csv.DictReader(io.StringIO(benchmark_csv(rows))))
+    assert len(parsed) == 7
+    assert parsed[0]["source_sha"] == "abc"
+    assert all(float(parsed[0][k]) == 0 for k in PAIR_KEYS)
+    assert parsed[1]["status"] == "unpaired"
+    assert parsed[2]["status"] == "missing"
+    assert all(r[k] == "" for r in parsed[1:] for k in PAIR_KEYS)

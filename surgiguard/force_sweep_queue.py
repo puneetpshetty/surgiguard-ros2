@@ -109,12 +109,29 @@ def benchmark_svg(rows):
     return "\n".join(parts) + "\n"
 
 
+def benchmark_csv(rows):
+    """Machine-readable paired evidence; absent metrics remain empty."""
+    import csv
+    import io
+    stream = io.StringIO(newline="")
+    fields = ("case", "pulse_load_N", "status", "source_sha", *PAIR_KEYS)
+    writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
+    writer.writeheader()
+    for row in rows:
+        writer.writerow({key: row.get(key, "") for key in fields})
+    return stream.getvalue()
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--source-sha")
     parser.add_argument("--benchmark", action="store_true")
     parser.add_argument("--benchmark-svg", type=Path)
+    parser.add_argument("--benchmark-csv", type=Path)
     args=parser.parse_args()
+    if args.benchmark_csv is not None:
+        args.benchmark_csv.write_text(benchmark_csv(benchmark_rows(LEDGER)))
+        return
     if args.benchmark_svg is not None:
         args.benchmark_svg.write_text(benchmark_svg(benchmark_rows(LEDGER)))
         return
