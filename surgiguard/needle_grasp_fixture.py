@@ -109,3 +109,34 @@ def retention_sweep(mj, *, loads_N=(-.01, 0., .01), frictions=(0., .5, 1.), step
             rows.append(dict(load_N=load, friction=friction, steps=steps,
                              settle_steps=settle_steps, **metrics))
     return rows
+
+def build_actuated_fixture(*, initial_half_gap_m=.004, travel_m=.0022, friction=.5):
+    """Independent symmetric position-actuated jaws; SI units, no needle weld."""
+    if not all(isfinite(v) for v in (initial_half_gap_m, travel_m, friction)):
+        raise ValueError("nonfinite actuator fixture parameter")
+    if not 0 < travel_m < initial_half_gap_m or friction < 0:
+        raise ValueError("invalid actuator fixture parameter")
+    x = initial_half_gap_m + .002
+    jaws = []
+    actuators = []
+    for name, sign in (("left", -1), ("right", 1)):
+        jaws.append(f"""<body name="{name}_carrier" pos="{sign*x} 0 0">
+          <joint name="{name}_closure" type="slide" axis="{-sign} 0 0"
+                 limited="true" range="0 {travel_m}" damping=".1"/>
+          <geom name="{name}_jaw" type="box" size=".002 .01 .01"
+                mass=".02" friction="{friction} .005 .0001"/>
+        </body>""")
+        actuators.append(f"""<position name="{name}_drive" joint="{name}_closure"
+            kp="100" ctrllimited="true" ctrlrange="0 {travel_m}"
+            forcelimited="true" forcerange="-1 1"/>""")
+    return f"""<mujoco model="synthetic_actuated_pinch">
+      <option timestep=".002" gravity="0 0 0"/>
+      <worldbody>
+        {''.join(jaws)}
+        <body name="free_needle"><freejoint/>
+          <geom name="needle" type="capsule" size=".002 .006"
+                mass=".002" friction="{friction} .005 .0001"/>
+        </body>
+      </worldbody>
+      <actuator>{''.join(actuators)}</actuator>
+    </mujoco>"""

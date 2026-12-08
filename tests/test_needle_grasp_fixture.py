@@ -79,3 +79,36 @@ def test_retention_sweep_invalid(kwargs):
     from surgiguard.needle_grasp_fixture import retention_sweep
     with pytest.raises(ValueError):
         retention_sweep(None, **kwargs)
+
+@pytest.mark.parametrize("kwargs", [{"travel_m": 0}, {"travel_m": .005},
+                                    {"friction": -1}, {"initial_half_gap_m": float("nan")}])
+def test_actuated_fixture_invalid(kwargs):
+    from surgiguard.needle_grasp_fixture import build_actuated_fixture
+    with pytest.raises(ValueError):
+        build_actuated_fixture(**kwargs)
+
+
+def test_actuated_fixture_structure():
+    import xml.etree.ElementTree as ET
+    from surgiguard.needle_grasp_fixture import build_actuated_fixture
+    root = ET.fromstring(build_actuated_fixture())
+    assert len(root.findall(".//freejoint")) == 1
+    assert len(root.findall(".//joint")) == 2
+    assert len(root.findall(".//actuator/position")) == 2
+    assert root.find("equality") is None
+    assert all(a.attrib["forcerange"] == "-1 1" for a in root.findall(".//actuator/position"))
+
+
+def test_native_actuated_fixture_closure():
+    from surgiguard.needle_grasp_fixture import build_actuated_fixture
+    mj = pytest.importorskip("mujoco")
+    model = mj.MjModel.from_xml_string(build_actuated_fixture())
+    data = mj.MjData(model)
+    mj.mj_forward(model, data)
+    assert model.nu == 2 and model.nv == 8
+    assert contact_normals(mj, model, data) == (0., 0.)
+    data.ctrl[:] = .0022
+    for _ in range(250):
+        mj.mj_step(model, data)
+    mj.mj_forward(model, data)
+    assert all(f > 0 for f in contact_normals(mj, model, data))

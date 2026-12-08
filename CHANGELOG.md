@@ -1,3 +1,6 @@
+## v0.60.0 actuated synthetic pinch fixture
+Add independent opposing slide-joint jaws with bounded position commands and actuator force, retaining the free needle and fixed-gap controls. SI units; synthetic parameters only. XML structure, invalid inputs and native closure regressions added; execution pending. No measured grasp or clinical claim. Next record closure telemetry and matched loaded retention.
+
 ## v0.59.0 matched retention sweep
 Add a deterministic friction/load matrix of independent matched overlap and clearance trials, with signed loads in N, dimensionless friction and explicit step counts. Reject empty, duplicate and invalid conditions. Protocol regressions added; native execution pending. No physical retention performance or clinical claim.
 
