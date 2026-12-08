@@ -51,3 +51,7 @@ Preserve the recorded source revision for unpaired benchmark rows in JSON and CS
 
 ## v0.55.0 synthetic planar pinch screen
 Add a separate quasi-static two-contact Coulomb feasibility screen with equal prescribed normal forces, explicit SI units, signed tangential load and moment, and per-contact friction margin. Eight isolated local pytest cases passed (balanced load, signed moments, zero friction, invalid inputs). This is not native physical grasp, force closure, dynamic slip or clinical evidence. Existing virtual grasp and force-control experiments remain unchanged. Native CI deferred until quota reset; next build a free-needle contact fixture with positive and negative controls.
+
+
+## v0.56.0 isolated free-needle contact fixture
+Add an independent native MJCF capsule with six free degrees of freedom and two fixed opposing jaw surfaces, named per-jaw solver normal-force telemetry, and positive overlap/negative clearance controls. This is an initial contact fixture, not dynamic retention, actuated grasp, tissue or clinical evidence. Native tests pending; next add tangential load and retention measurement. Preserve all earlier experiments.
