@@ -261,3 +261,52 @@ def matched_actuated_unloading(mj, *, load_N, friction=.5, closure_steps=250,
         load_N=load_N, timestep_s=model.opt.timestep)
         for name, trace in traces.items()}
     return traces, metrics
+
+
+def export_actuated_unloading(traces, *, source_sha, load_N, friction,
+                              closure_steps, load_steps, unload_steps,
+                              timestep_s=.002):
+    """Return deterministic CSV and JSON strings from validated matched traces.
+
+    Source SHA is caller-supplied provenance, not independently authenticated.
+    Phase labels use sample indices, including for zero-load controls.
+    """
+    import csv
+    import io
+    import json
+    import re
+    import numpy as np
+    if not isinstance(source_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", source_sha):
+        raise ValueError("full source SHA required")
+    if not isfinite(friction) or friction < 0:
+        raise ValueError("invalid friction")
+    if any(type(n) is not int or n < 1 for n in
+           (closure_steps, load_steps, unload_steps)):
+        raise ValueError("invalid phase duration")
+    if set(traces) != {"open", "closed"}:
+        raise ValueError("matched open and closed traces required")
+    total = closure_steps + load_steps + unload_steps
+    arrays = {name: np.asarray(traces[name], dtype=float)
+              for name in ("open", "closed")}
+    if any(a.shape != (total, 7) for a in arrays.values()):
+        raise ValueError("unmatched trial length")
+    if not np.array_equal(arrays["open"][:, 0], arrays["closed"][:, 0]):
+        raise ValueError("unmatched trial timebase")
+    metrics = {name: actuated_unload_metrics(
+        a, closure_steps=closure_steps, load_steps=load_steps,
+        load_N=load_N, timestep_s=timestep_s) for name, a in arrays.items()}
+    stream = io.StringIO(newline="")
+    writer = csv.writer(stream, lineterminator="\n")
+    writer.writerow(("source_sha", "trial", "phase", "sample_index", "time_s",
+                     "left_travel_m", "right_travel_m", "needle_y_m",
+                     "left_normal_N", "right_normal_N", "applied_load_N"))
+    for name, a in arrays.items():
+        for i, row in enumerate(a):
+            phase = ("closure" if i < closure_steps else
+                     "loading" if i < closure_steps + load_steps else "unloading")
+            writer.writerow((source_sha, name, phase, i, *map(float, row)))
+    summary = dict(schema_version=1, source_sha=source_sha, load_N=float(load_N),
+                   friction=float(friction), timestep_s=float(timestep_s),
+                   closure_steps=closure_steps, load_steps=load_steps,
+                   unload_steps=unload_steps, metrics=metrics)
+    return stream.getvalue(), json.dumps(summary, sort_keys=True, allow_nan=False) + "\n"

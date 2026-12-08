@@ -235,3 +235,51 @@ def test_matched_unloading_invalid_duration(steps):
     from surgiguard.needle_grasp_fixture import matched_actuated_unloading
     with pytest.raises(ValueError, match="positive unloading"):
         matched_actuated_unloading(None, load_N=.01, unload_steps=steps)
+
+
+@pytest.mark.parametrize("load", [-.01, 0., .01])
+def test_unloading_export_roundtrip(load):
+    import csv
+    import io
+    import json
+    import numpy as np
+    from surgiguard.needle_grasp_fixture import export_actuated_unloading
+    a = np.zeros((4, 7))
+    a[:, 0] = .002*np.arange(1, 5)
+    a[1:3, 6] = load
+    a[:, 3] = [0., .001, .002, .003]
+    args = dict(source_sha="a"*40, load_N=load, friction=.5,
+                closure_steps=1, load_steps=2, unload_steps=1)
+    traces = {"closed": a.copy(), "open": a}
+    csv_text, summary = export_actuated_unloading(traces, **args)
+    rows = list(csv.DictReader(io.StringIO(csv_text)))
+    assert len(rows) == 8
+    assert [r["phase"] for r in rows[:4]] == ["closure", "loading", "loading", "unloading"]
+    assert rows[0]["trial"] == "open" and rows[4]["trial"] == "closed"
+    assert all(r["source_sha"] == args["source_sha"] for r in rows)
+    assert float(rows[1]["applied_load_N"]) == load
+    result = json.loads(summary)
+    assert result["metrics"]["open"]["residual_signed_slip_m"] == pytest.approx(.003)
+    assert result["source_sha"] == args["source_sha"]
+    assert export_actuated_unloading(traces, **args) == (csv_text, summary)
+
+
+@pytest.mark.parametrize("bad", ["sha", "length", "time", "load"])
+def test_unloading_export_rejects_invalid(bad):
+    import numpy as np
+    from surgiguard.needle_grasp_fixture import export_actuated_unloading
+    a = np.zeros((3, 7))
+    a[:, 0] = .002*np.arange(1, 4)
+    traces = {"open": a.copy(), "closed": a.copy()}
+    args = dict(source_sha="a"*40, load_N=0., friction=.5,
+                closure_steps=1, load_steps=1, unload_steps=1)
+    if bad == "sha":
+        args["source_sha"] = "short"
+    elif bad == "length":
+        traces["closed"] = a[:2]
+    elif bad == "time":
+        traces["closed"][1, 0] = .003
+    else:
+        traces["closed"][2, 6] = .01
+    with pytest.raises(ValueError):
+        export_actuated_unloading(traces, **args)

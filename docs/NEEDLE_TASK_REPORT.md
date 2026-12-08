@@ -86,3 +86,7 @@ Add optional zero-force unloading with jaw commands held fixed and separate resi
 
 ## v0.64.0 matched actuated unloading
 Compare independent open and closed trials through force removal with identical timing, signed load and friction. Check matched trace length and timebase; report existing loaded and residual slip metrics separately. Six regression cases added; execution pending. No new native measurements or clinical claims. Next export phase-labelled telemetry and provenance.
+
+
+## v0.65.0 phase-labelled grasp evidence export
+Add deterministic CSV and JSON serialization of validated matched unloading traces, explicit SI columns, sample-index phase labels (including zero load), recomputed metrics and caller-supplied full source SHA. Seven regression cases added; execution pending. No new native measurements or clinical claims. Next integrate native experiment runner and artifact generation.
