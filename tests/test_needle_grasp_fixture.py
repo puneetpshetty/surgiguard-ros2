@@ -112,3 +112,33 @@ def test_native_actuated_fixture_closure():
         mj.mj_step(model, data)
     mj.mj_forward(model, data)
     assert all(f > 0 for f in contact_normals(mj, model, data))
+
+
+@pytest.mark.parametrize("kwargs", [{"close": 1}, {"load_N": float("nan")},
+                                    {"closure_steps": 0}, {"load_steps": -1}])
+def test_actuated_trace_invalid(kwargs):
+    from surgiguard.needle_grasp_fixture import actuated_retention_trace
+    args = dict(close=True, load_N=.01)
+    args.update(kwargs)
+    with pytest.raises(ValueError):
+        actuated_retention_trace(None, None, **args)
+
+
+@pytest.mark.parametrize("load", [-.01, .01])
+def test_native_actuated_trace_protocol(load):
+    import numpy as np
+    from surgiguard.needle_grasp_fixture import build_actuated_fixture, actuated_retention_trace
+    mj = pytest.importorskip("mujoco")
+    model = mj.MjModel.from_xml_string(build_actuated_fixture())
+    opened = actuated_retention_trace(mj, model, close=False, load_N=load)
+    closed = actuated_retention_trace(mj, model, close=True, load_N=load)
+    assert opened.shape == closed.shape == (260, 7)
+    assert np.array_equal(opened[:, 0], closed[:, 0])
+    assert np.allclose(opened[:, 0], .002*np.arange(1, 261))
+    for trace in (opened, closed):
+        assert np.isfinite(trace).all()
+        assert np.all(trace[:250, 6] == 0)
+        assert np.all(trace[250:, 6] == load)
+    assert np.allclose(opened[:, 4:6], 0)
+    assert np.all(closed[249, 4:6] > 0)
+    assert np.allclose(opened[-1, 3], load/.002*.002**2*55, atol=1e-8)

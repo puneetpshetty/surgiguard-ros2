@@ -140,3 +140,44 @@ def build_actuated_fixture(*, initial_half_gap_m=.004, travel_m=.0022, friction=
       </worldbody>
       <actuator>{''.join(actuators)}</actuator>
     </mujoco>"""
+
+
+def actuated_retention_trace(mj, model, *, close: bool, load_N: float,
+                             closure_steps: int = 250, load_steps: int = 10):
+    """Fresh-state closure then signed world-Y loading; return seven SI channels.
+
+    Columns: time_s, left_travel_m, right_travel_m, needle_y_m (relative
+    to initial position), left_normal_N, right_normal_N, applied_load_N.
+    No attachment or retention acceptance threshold is imposed.
+    """
+    if type(close) is not bool or not isfinite(load_N):
+        raise ValueError("invalid actuated trial command")
+    if any(type(n) is not int or n <= 0 for n in (closure_steps, load_steps)):
+        raise ValueError("invalid actuated trial step count")
+    import numpy as np
+    body = mj.mj_name2id(model, mj.mjtObj.mjOBJ_BODY, "free_needle")
+    drives = [mj.mj_name2id(model, mj.mjtObj.mjOBJ_ACTUATOR, n+"_drive")
+              for n in ("left", "right")]
+    joints = [mj.mj_name2id(model, mj.mjtObj.mjOBJ_JOINT, n+"_closure")
+              for n in ("left", "right")]
+    if body <= 0 or min(drives+joints) < 0:
+        raise ValueError("missing actuated fixture components")
+    data = mj.MjData(model)
+    mj.mj_forward(model, data)
+    origin = float(data.xpos[body, 1])
+    for drive in drives:
+        data.ctrl[drive] = model.actuator_ctrlrange[drive, int(close)]
+    rows = []
+    for k in range(closure_steps + load_steps):
+        applied = 0. if k < closure_steps else load_N
+        data.xfrc_applied[body, 1] = applied
+        mj.mj_step(model, data)
+        mj.mj_forward(model, data)
+        rows.append((float(data.time),
+                     *(float(data.qpos[model.jnt_qposadr[j]]) for j in joints),
+                     float(data.xpos[body, 1])-origin,
+                     *contact_normals(mj, model, data), applied))
+    result = np.asarray(rows)
+    if not np.isfinite(result).all():
+        raise ValueError("nonfinite actuated retention trace")
+    return result

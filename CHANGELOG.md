@@ -1,3 +1,6 @@
+## v0.61.0 actuated closure and load telemetry
+Add fresh-state open/closed actuated trials with named joint travel, bilateral solver normal forces, signed needle displacement, time and applied load in SI units. Explicit closure/load phases and signed free-body negative controls; no retention acceptance threshold. Six regression cases added; native execution pending. Next summarize matched loaded-phase retention and slip metrics.
+
 ## v0.60.0 actuated synthetic pinch fixture
 Add independent opposing slide-joint jaws with bounded position commands and actuator force, retaining the free needle and fixed-gap controls. SI units; synthetic parameters only. XML structure, invalid inputs and native closure regressions added; execution pending. No measured grasp or clinical claim. Next record closure telemetry and matched loaded retention.
 
