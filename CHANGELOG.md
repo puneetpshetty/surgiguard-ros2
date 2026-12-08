@@ -279,3 +279,7 @@ Export physics-rate simulated haptic cue alongside measured contact magnitude in
 
 ## v0.53.0
 Add read-only SVG visualization of registered paired force/haptic RMSE in mN, preserving missing/unpaired status and genuine zero values. Cross-revision display is descriptive only. Regression added; native validation pending due to Actions quota.
+
+
+## v0.66.0 native grasp evidence runner
+Add a native matched-unloading CLI producing validated CSV and JSON in a new output directory; explicit source SHA and protocol parameters. Regression execution pending; no new native measurements. Video rendering remains pending.

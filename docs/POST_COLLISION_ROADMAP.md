@@ -150,3 +150,7 @@ Compare independent open and closed trials through force removal with identical 
 
 ## v0.65.0 phase-labelled grasp evidence export
 Add deterministic CSV and JSON serialization of validated matched unloading traces, explicit SI columns, sample-index phase labels (including zero load), recomputed metrics and caller-supplied full source SHA. Seven regression cases added; execution pending. No new native measurements or clinical claims. Next integrate native experiment runner and artifact generation.
+
+
+## v0.66.0 native grasp evidence runner
+Add a native matched-unloading CLI producing validated CSV and JSON in a new output directory; explicit source SHA and protocol parameters. Regression execution pending; no new native measurements. Video rendering remains pending.

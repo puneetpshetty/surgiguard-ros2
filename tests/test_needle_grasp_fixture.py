@@ -283,3 +283,31 @@ def test_unloading_export_rejects_invalid(bad):
         traces["closed"][2, 6] = .01
     with pytest.raises(ValueError):
         export_actuated_unloading(traces, **args)
+
+
+def test_native_grasp_runner(tmp_path):
+    import csv
+    import json
+    pytest.importorskip("mujoco")
+    from surgiguard.needle_grasp_runner import main
+    out = tmp_path / "trial"
+    assert main([str(out), "--source-sha", "a"*40, "--load-N", "0"]) == 0
+    summary = json.loads((out / "summary.json").read_text())
+    assert summary["source_sha"] == "a"*40
+    assert summary["load_N"] == 0
+    with (out / "telemetry.csv").open() as stream:
+        assert len(list(csv.DictReader(stream))) == 530
+    with pytest.raises(SystemExit):
+        main([str(out), "--source-sha", "a"*40])
+
+
+@pytest.mark.parametrize("extra", [["--source-sha", "short"],
+                                  ["--friction", "-1"],
+                                  ["--load-N", "nan"],
+                                  ["--unload-steps", "0"]])
+def test_grasp_runner_invalid(tmp_path, extra):
+    from surgiguard.needle_grasp_runner import main
+    out = tmp_path / "trial"
+    with pytest.raises(SystemExit):
+        main([str(out), "--source-sha", "a"*40, *extra])
+    assert not out.exists()
