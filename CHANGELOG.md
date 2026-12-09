@@ -1,3 +1,7 @@
+# v0.80.0 — Sampled planar velocity projection
+
+Add single-plane sampled normal-velocity projection in SI units, preserving tangential and inward motion and preventing further outward motion when penetrating. Nine regression cases added; execution pending. Static plane and constant step velocity only; no native coupling or clinical claim. Existing gates and validation/video backlog retained. Next: multiple-plane constraints and infeasibility handling.
+
 ## v0.75.0 causal motion conditioning
 Add independent three-axis Cartesian velocity low-pass conditioning with exact exponential coefficient, explicit unscaled state, SI timestep and cutoff, and uniform scaling in [0,1]. Eight regression cases added; execution pending. No measured attenuation, native coupling or clinical claim. Existing safety gates must remain downstream and are unchanged. Preserve native validation/video backlog until Actions quota reset. Next: matched synthetic frequency-response and lag benchmark.
 

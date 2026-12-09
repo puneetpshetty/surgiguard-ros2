@@ -47,3 +47,7 @@ Add deterministic synthetic two-tone CSV/JSON evidence from the same benchmark r
 
 ## v0.79.0 synthetic orthopedic plane clearance
 Add independent signed sphere-to-plane clearance in SI units, normalized inward normal and finite geometry validation. Nine regression cases added; execution pending. Infinite static plane and spherical tool proxy only; no native coupling, clinical claim or safety gate changes. Preserve validation/video backlog. Next: bounded normal velocity projection for sampled tool motion.
+
+
+## Sampled planar velocity projection (v0.80.0)
+Add single-plane sampled normal-velocity projection in SI units, preserving tangential and inward motion and preventing further outward motion when penetrating. Nine regression cases added; execution pending. Static plane and constant step velocity only; no native coupling or clinical claim. Existing gates and validation/video backlog retained. Next: multiple-plane constraints and infeasibility handling.

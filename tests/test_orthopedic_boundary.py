@@ -17,3 +17,28 @@ def test_oblique_translated_plane():
 def test_invalid_geometry(normal, radius):
     with pytest.raises(ValueError):
         plane_clearance((0,0,0), (0,0,0), normal, tool_radius_m=radius)
+
+
+from surgiguard.orthopedic_boundary import project_plane_velocity
+
+
+@pytest.mark.parametrize("z,vz,expected", [
+    (.03,-.4,-.2), (.01,-.4,0.), (0.,-.4,0.),
+    (0.,.4,.4), (.03,-.1,-.1)])
+def test_projection(z, vz, expected):
+    result = project_plane_velocity((0,0,z), (.2,.3,vz), (0,0,0),
+                                    (0,0,5), dt_s=.1, tool_radius_m=.01)
+    assert result == pytest.approx((.2,.3,expected))
+
+
+def test_oblique_projection():
+    result = project_plane_velocity((0,0,0), (-2,0,3), (0,0,0),
+                                    (1,1,0), dt_s=.1)
+    assert result == pytest.approx((-1,1,3))
+
+
+@pytest.mark.parametrize("dt", [0., -1., float("nan")])
+def test_projection_invalid_dt(dt):
+    with pytest.raises(ValueError):
+        project_plane_velocity((0,0,0), (0,0,0), (0,0,0),
+                               (0,0,1), dt_s=dt)
