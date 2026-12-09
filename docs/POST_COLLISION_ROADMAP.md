@@ -190,3 +190,7 @@ Add deterministic SI CSV and JSON summary with caller-supplied full source SHA, 
 
 ## v0.75.0 causal motion conditioning
 Add independent three-axis Cartesian velocity low-pass conditioning with exact exponential coefficient, explicit unscaled state, SI timestep and cutoff, and uniform scaling in [0,1]. Eight regression cases added; execution pending. No measured attenuation, native coupling or clinical claim. Existing safety gates must remain downstream and are unchanged. Preserve native validation/video backlog until Actions quota reset. Next: matched synthetic frequency-response and lag benchmark.
+
+
+## v0.76.0 matched sinusoidal motion benchmark
+Add offline steady-state sinusoidal gain and phase-delay estimation using matched input/output samples over integer cycles after a configurable settling interval. Report unscaled filter and scaled output gains separately; reject aliasing and invalid protocols. Four regression cases added; execution pending. No native measurements or clinical claims; retain existing gates and validation/video backlog. Next: mixed voluntary-motion/tremor benchmark.

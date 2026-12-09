@@ -315,3 +315,7 @@ Add triangular length trajectories with midpoint SI tension and signed work tele
 
 ## v0.74.0 synthetic suture evidence export
 Add deterministic SI CSV and JSON summary with caller-supplied full source SHA, complete protocol, sample count, peak tension and net signed work. Six regression cases added; execution pending. Provenance is caller asserted, not independently authenticated. Analytical simulation only; no native measurements, clinical claims or new video. Preserve prior gates and validation backlog. Next: tremor filtering and motion scaling.
+
+
+## v0.76.0 matched sinusoidal motion benchmark
+Add offline steady-state sinusoidal gain and phase-delay estimation using matched input/output samples over integer cycles after a configurable settling interval. Report unscaled filter and scaled output gains separately; reject aliasing and invalid protocols. Four regression cases added; execution pending. No native measurements or clinical claims; retain existing gates and validation/video backlog. Next: mixed voluntary-motion/tremor benchmark.
