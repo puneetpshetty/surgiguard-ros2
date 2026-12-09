@@ -186,3 +186,7 @@ Add triangular length trajectories with midpoint SI tension and signed work tele
 
 ## v0.74.0 synthetic suture evidence export
 Add deterministic SI CSV and JSON summary with caller-supplied full source SHA, complete protocol, sample count, peak tension and net signed work. Six regression cases added; execution pending. Provenance is caller asserted, not independently authenticated. Analytical simulation only; no native measurements, clinical claims or new video. Preserve prior gates and validation backlog. Next: tremor filtering and motion scaling.
+
+
+## v0.75.0 causal motion conditioning
+Add independent three-axis Cartesian velocity low-pass conditioning with exact exponential coefficient, explicit unscaled state, SI timestep and cutoff, and uniform scaling in [0,1]. Eight regression cases added; execution pending. No measured attenuation, native coupling or clinical claim. Existing safety gates must remain downstream and are unchanged. Preserve native validation/video backlog until Actions quota reset. Next: matched synthetic frequency-response and lag benchmark.

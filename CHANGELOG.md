@@ -1,3 +1,6 @@
+## v0.75.0 causal motion conditioning
+Add independent three-axis Cartesian velocity low-pass conditioning with exact exponential coefficient, explicit unscaled state, SI timestep and cutoff, and uniform scaling in [0,1]. Eight regression cases added; execution pending. No measured attenuation, native coupling or clinical claim. Existing safety gates must remain downstream and are unchanged. Preserve native validation/video backlog until Actions quota reset. Next: matched synthetic frequency-response and lag benchmark.
+
 ## v0.70.0 synthetic puncture state
 Add a caller-carried irreversible single-site puncture flag, advancing-contact force threshold and lower constant advancing resistance after puncture. Withdrawal and separation produce zero post-puncture force; no healing, fracture energy, native coupling or biological calibration. Nine regression cases added; execution pending. Existing indentation, grasp and force gates unchanged. Native validation and video backlog retained. Next add sampled puncture trajectory and event telemetry.
 

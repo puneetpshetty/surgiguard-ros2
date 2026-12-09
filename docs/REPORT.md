@@ -28,3 +28,7 @@ The adaptive method combines several changes; attribution to any one component i
 ## Reproduction and verification
 
 Run python -m surgiguard.benchmark --seeds 16 and python -m surgiguard.render. The generated run manifest, per-step telemetry, episode-level metrics and aggregate summary are in results/. Original release: Python 28 tests passed; C++ analytic cases and 1,000 seeded randomized feasibility checks passed. C++ tests check feasibility, not numerical equivalence across all Python conditions. ROS 2 and Docker runtime were unavailable in the original execution environment; their artifacts are source/configuration only. All media is generated from this simulator, not operating-room recordings. GitHub CI status is separate from the original local verification.
+
+
+## v0.75.0 causal motion conditioning
+Add independent three-axis Cartesian velocity low-pass conditioning with exact exponential coefficient, explicit unscaled state, SI timestep and cutoff, and uniform scaling in [0,1]. Eight regression cases added; execution pending. No measured attenuation, native coupling or clinical claim. Existing safety gates must remain downstream and are unchanged. Preserve native validation/video backlog until Actions quota reset. Next: matched synthetic frequency-response and lag benchmark.
