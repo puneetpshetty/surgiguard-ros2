@@ -126,3 +126,7 @@ Add independent unilateral Kelvin-Voigt filament tension with explicit SI rest l
 
 ## v0.73.0 prescribed suture loading cycle
 Add triangular length trajectories with midpoint SI tension and signed work telemetry, slack controls and nine regression cases. Execution pending; no native coupling, knot, rupture or clinical claim. Preserve prior gates and validation/video backlog. Next: synthetic suture evidence export.
+
+
+## v0.74.0 synthetic suture evidence export
+Add deterministic SI CSV and JSON summary with caller-supplied full source SHA, complete protocol, sample count, peak tension and net signed work. Six regression cases added; execution pending. Provenance is caller asserted, not independently authenticated. Analytical simulation only; no native measurements, clinical claims or new video. Preserve prior gates and validation backlog. Next: tremor filtering and motion scaling.

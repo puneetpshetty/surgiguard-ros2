@@ -183,3 +183,39 @@ def test_suture_entirely_slack():
 def test_invalid_suture_cycle(kwargs):
     with pytest.raises(ValueError):
         suture_cycle(**kwargs)
+
+
+from surgiguard.tissue_surrogate import suture_evidence
+
+
+def test_suture_evidence_roundtrip():
+    import csv
+    import io
+    import json
+    sha = "a" * 40
+    csv_text, metadata = suture_evidence(source_sha=sha, steps=12)
+    rows, work = suture_cycle(steps=12)
+    parsed = list(csv.DictReader(io.StringIO(csv_text)))
+    summary = json.loads(metadata)
+    assert len(parsed) == summary["sample_count"] == 24
+    assert summary["source_sha"] == sha
+    assert summary["protocol"]["steps"] == 12
+    assert summary["evidence_type"] == "synthetic_analytical"
+    assert summary["net_work_J"] == work
+    assert summary["peak_tension_N"] == max(r[4] for r in rows)
+    for actual, expected in zip(parsed, rows):
+        assert actual["phase"] == expected[0]
+        assert tuple(float(actual[k]) for k in
+                     ("time_s", "length_m", "velocity_m_s", "tension_N", "work_J")) == expected[1:]
+    assert suture_evidence(source_sha=sha, steps=12) == (csv_text, metadata)
+
+
+@pytest.mark.parametrize("sha", ["", "a" * 39, "g" * 40, None])
+def test_suture_evidence_invalid_sha(sha):
+    with pytest.raises(ValueError):
+        suture_evidence(source_sha=sha)
+
+
+def test_suture_evidence_invalid_protocol():
+    with pytest.raises(ValueError):
+        suture_evidence(source_sha="a" * 40, steps=0)

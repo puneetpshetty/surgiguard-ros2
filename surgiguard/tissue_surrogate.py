@@ -153,3 +153,28 @@ def suture_cycle(*, start_length_m=.018, peak_length_m=.024,
                 raise ValueError("nonfinite suture telemetry")
             rows.append((phase, time, length, velocity, force, work))
     return rows, work
+
+
+def suture_evidence(*, source_sha, start_length_m=.018, peak_length_m=.024,
+                    speed_m_s=.01, steps=120, rest_length_m=.02,
+                    stiffness_N_m=50., damping_N_s_m=.1):
+    """Return deterministic CSV and JSON strings for an analytical cycle."""
+    import csv
+    import io
+    import json
+    import re
+    if not isinstance(source_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", source_sha):
+        raise ValueError("expected full lowercase source SHA")
+    protocol = dict(start_length_m=start_length_m, peak_length_m=peak_length_m,
+                    speed_m_s=speed_m_s, steps=steps, rest_length_m=rest_length_m,
+                    stiffness_N_m=stiffness_N_m, damping_N_s_m=damping_N_s_m)
+    rows, work = suture_cycle(**protocol)
+    stream = io.StringIO(newline="")
+    writer = csv.writer(stream, lineterminator="\n")
+    writer.writerow(("phase", "time_s", "length_m", "velocity_m_s", "tension_N", "work_J"))
+    writer.writerows(rows)
+    summary = dict(schema_version=1, evidence_type="synthetic_analytical",
+                   source_sha=source_sha, protocol=protocol, sample_count=len(rows),
+                   peak_tension_N=max(row[4] for row in rows),
+                   net_work_J=work)
+    return stream.getvalue(), json.dumps(summary, sort_keys=True, allow_nan=False) + "\n"
