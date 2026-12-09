@@ -221,3 +221,7 @@ Add matched constant-command synthetic corner trajectory benchmark with independ
 
 ## v0.83.0 boundary evidence export
 Add deterministic SI CSV and JSON from the same matched corner trajectory, with complete protocol, caller-asserted full source SHA and finite telemetry checks. Five regression cases added; execution pending. Initial-state clearance remains included in summary metrics. Synthetic static geometry only; no native coupling or clinical claims. Preserve existing gates and native validation/video backlog. Next: synthetic stereo projection and visual servoing.
+
+
+## v0.84.0 rectified synthetic stereo geometry
+Add independent ideal rectified pinhole projection and disparity reconstruction, explicit pixel intrinsics and SI baseline/depth, positive-depth and finite-input checks. Nine parameterized regression cases added; execution pending. No image matching, calibration, native coupling or clinical claims. Preserve prior gates and native validation/video backlog. Next: disparity uncertainty and tracking benchmark.
