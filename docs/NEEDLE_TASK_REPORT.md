@@ -118,3 +118,7 @@ Add a caller-carried irreversible single-site puncture flag, advancing-contact f
 ## v0.71.0 sampled puncture trajectory
 
 Add sampled triangular puncture trajectory with persistent state, zero-based first-event index (or None), SI force/work telemetry and five regression cases. Midpoint detection is resolution-dependent; no fracture-energy, native coupling or clinical claim. Tests and native video pending; retain validation backlog. Next: synthetic suture tension model.
+
+
+## v0.72.0 synthetic suture tension
+Add independent unilateral Kelvin-Voigt filament tension with explicit SI rest length, stiffness, damping and signed length rate. Slack carries zero force; shortening cannot produce compression. Twelve regression cases added; execution pending. No knot, rupture, biological calibration or native coupling. Preserve all prior gates and validation/video backlog. Next: prescribed tensile loading cycle and work telemetry.

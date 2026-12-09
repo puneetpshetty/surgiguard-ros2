@@ -119,3 +119,31 @@ def test_no_event_matches_indentation():
 def test_invalid_puncture_cycle(kwargs):
     with pytest.raises(ValueError):
         puncture_cycle(**kwargs)
+
+
+from surgiguard.tissue_surrogate import suture_tension
+
+
+@pytest.mark.parametrize("length,velocity,expected", [
+    (.019, .01, 0.), (.02, .01, 0.), (.022, 0., .1),
+    (.022, .01, .101), (.022, -.01, .099), (.022, -2., 0.),
+])
+def test_suture_tension(length, velocity, expected):
+    assert suture_tension(length, velocity) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"rest_length_m": 0.}, {"stiffness_N_m": -1.},
+    {"damping_N_s_m": -1.}, {"rest_length_m": float("nan")},
+])
+def test_invalid_suture_coefficients(kwargs):
+    with pytest.raises(ValueError):
+        suture_tension(.022, 0., **kwargs)
+
+
+@pytest.mark.parametrize("length,velocity", [
+    (-.01, 0.), (.022, float("inf")),
+])
+def test_invalid_suture_state(length, velocity):
+    with pytest.raises(ValueError):
+        suture_tension(length, velocity)

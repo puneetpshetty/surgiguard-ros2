@@ -102,3 +102,23 @@ def puncture_cycle(*, peak_depth_m=.002, speed_m_s=.01, steps=100,
             raise ValueError("nonfinite puncture work")
         rows.append((phase, time, depth, velocity, force, work, state))
     return rows, event, work
+
+
+def suture_tension(length_m, velocity_m_s, *, rest_length_m=.02,
+                   stiffness_N_m=50., damping_N_s_m=.1):
+    """Return tensile magnitude in N for a prescribed synthetic filament.
+
+    Positive velocity increases length. Slack carries no force; shortening
+    cannot produce compression. No knot, rupture, tissue or robot coupling.
+    """
+    if not all(isfinite(x) for x in (length_m, velocity_m_s, rest_length_m,
+                                     stiffness_N_m, damping_N_s_m)):
+        raise ValueError("nonfinite suture parameter")
+    if length_m < 0 or rest_length_m <= 0 or stiffness_N_m <= 0 or damping_N_s_m < 0:
+        raise ValueError("invalid suture parameter")
+    if length_m <= rest_length_m:
+        return 0.
+    tension = stiffness_N_m * (length_m - rest_length_m) + damping_N_s_m * velocity_m_s
+    if not isfinite(tension):
+        raise ValueError("nonfinite suture tension")
+    return max(0., tension)
