@@ -333,3 +333,7 @@ Add deterministic synthetic two-tone CSV/JSON evidence from the same benchmark r
 
 ## v0.79.0 synthetic orthopedic plane clearance
 Add independent signed sphere-to-plane clearance in SI units, normalized inward normal and finite geometry validation. Nine regression cases added; execution pending. Infinite static plane and spherical tool proxy only; no native coupling, clinical claim or safety gate changes. Preserve validation/video backlog. Next: bounded normal velocity projection for sampled tool motion.
+
+
+### v0.81.0 — simultaneous orthopedic plane constraints
+Dykstra projection preserves the nearest feasible Cartesian command within numerical tolerance for static planes. The non-worsening penetration policy always admits zero velocity; iteration exhaustion raises rather than returning an unchecked command. Five new regression cases pending execution; native integration, CI and video validation remain in the backlog. Synthetic simulation only.

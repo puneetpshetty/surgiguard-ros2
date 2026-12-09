@@ -55,3 +55,44 @@ def project_plane_velocity(position_m, velocity_m_s, plane_point_m, inward_norma
         return v
     correction = lower - vn
     return _vector(a + correction*b for a,b in zip(v,n))
+
+
+def project_plane_velocities(position_m, velocity_m_s, planes, *, dt_s,
+                             tool_radius_m=0., max_iterations=200, tolerance_m_s=1e-10):
+    """Dykstra projection onto simultaneous static half-space speed limits.
+
+    Each plane is (point, inward normal). Zero velocity is feasible under
+    the non-worsening penetration policy. Raise on nonconvergence rather
+    than return an unchecked command. Offline synthetic geometry only.
+    """
+    v = _vector(velocity_m_s)
+    p = _vector(position_m)
+    if not math.isfinite(dt_s) or dt_s <= 0:
+        raise ValueError("invalid timestep")
+    if not math.isfinite(tool_radius_m) or tool_radius_m < 0:
+        raise ValueError("invalid tool radius")
+    if type(max_iterations) is not int or max_iterations < 1:
+        raise ValueError("invalid iteration limit")
+    if not math.isfinite(tolerance_m_s) or tolerance_m_s <= 0:
+        raise ValueError("invalid tolerance")
+    constraints = []
+    for point, normal in planes:
+        n = _vector(normal)
+        d = plane_clearance(p, point, n, tool_radius_m=tool_radius_m)
+        scale = max(map(abs, n))
+        n = tuple(x / scale for x in n)
+        norm = math.hypot(*n)
+        constraints.append((tuple(x / norm for x in n), -max(0., d) / dt_s))
+    corrections = [(0., 0., 0.) for _ in constraints]
+    for _ in range(max_iterations):
+        old = v
+        for i, (n, lower) in enumerate(constraints):
+            y = _vector(a+b for a,b in zip(v, corrections[i]))
+            delta = max(0., lower - math.fsum(a*b for a,b in zip(y,n)))
+            v = _vector(a+delta*b for a,b in zip(y,n))
+            corrections[i] = _vector(a-b for a,b in zip(y,v))
+        if (math.dist(old, v) <= tolerance_m_s and
+                all(math.fsum(a*b for a,b in zip(v,n)) >= lower-tolerance_m_s
+                    for n,lower in constraints)):
+            return v
+    raise RuntimeError("multi-plane projection did not converge")

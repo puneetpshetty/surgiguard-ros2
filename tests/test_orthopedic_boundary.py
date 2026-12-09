@@ -42,3 +42,35 @@ def test_projection_invalid_dt(dt):
     with pytest.raises(ValueError):
         project_plane_velocity((0,0,0), (0,0,0), (0,0,0),
                                (0,0,1), dt_s=dt)
+
+
+from surgiguard.orthopedic_boundary import project_plane_velocities
+
+
+def test_corner_projection():
+    planes = [((0,0,0),(1,0,0)), ((0,0,0),(0,1,0))]
+    assert project_plane_velocities((.02,.03,0), (-1,-1,.4), planes,
+        dt_s=.1, tool_radius_m=.01) == pytest.approx((-.1,-.2,.4))
+
+
+def test_oblique_corner():
+    planes = [((0,0,0),(1,0,0)), ((0,0,0),(-1,1,0))]
+    result = project_plane_velocities((0,0,0), (-1,-2,3), planes, dt_s=.1)
+    assert result == pytest.approx((0,0,3), abs=1e-9)
+
+
+def test_opposing_planes():
+    planes = [((0,0,0),(1,0,0)), ((0,0,0),(-1,0,0))]
+    assert project_plane_velocities((0,0,0), (2,3,4), planes,
+        dt_s=.1) == pytest.approx((0,3,4))
+
+
+def test_empty_planes():
+    assert project_plane_velocities((0,0,0), (1,2,3), [], dt_s=.1) == (1,2,3)
+
+
+def test_iteration_exhaustion():
+    planes = [((0,0,0),(1,0,0)), ((0,0,0),(-1,1,0))]
+    with pytest.raises(RuntimeError):
+        project_plane_velocities((0,0,0), (-1,-2,3), planes,
+                                 dt_s=.1, max_iterations=1)

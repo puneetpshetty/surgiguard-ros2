@@ -51,3 +51,7 @@ Add independent signed sphere-to-plane clearance in SI units, normalized inward 
 
 ## Sampled planar velocity projection (v0.80.0)
 Add single-plane sampled normal-velocity projection in SI units, preserving tangential and inward motion and preventing further outward motion when penetrating. Nine regression cases added; execution pending. Static plane and constant step velocity only; no native coupling or clinical claim. Existing gates and validation/video backlog retained. Next: multiple-plane constraints and infeasibility handling.
+
+
+### v0.81.0 — simultaneous orthopedic plane constraints
+Dykstra projection preserves the nearest feasible Cartesian command within numerical tolerance for static planes. The non-worsening penetration policy always admits zero velocity; iteration exhaustion raises rather than returning an unchecked command. Five new regression cases pending execution; native integration, CI and video validation remain in the backlog. Synthetic simulation only.
