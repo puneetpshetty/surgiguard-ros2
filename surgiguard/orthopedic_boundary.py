@@ -96,3 +96,38 @@ def project_plane_velocities(position_m, velocity_m_s, planes, *, dt_s,
                     for n,lower in constraints)):
             return v
     raise RuntimeError("multi-plane projection did not converge")
+
+
+def boundary_trajectory(*, initial_m=(.03,.03,0.), command_m_s=(-.04,-.03,.01),
+                        dt_s=.01, steps=100, tool_radius_m=.005):
+    """Matched constant-command corner experiment, sampled in SI units.
+
+    Compare independent unconstrained and projected spherical tool paths.
+    Static orthogonal planes; no native dynamics or clinical safety claim.
+    """
+    initial, command = map(_vector, (initial_m, command_m_s))
+    if type(steps) is not int or steps < 1:
+        raise ValueError("invalid step count")
+    if not math.isfinite(dt_s) or dt_s <= 0:
+        raise ValueError("invalid timestep")
+    planes = (((0.,0.,0.), (1.,0.,0.)), ((0.,0.,0.), (0.,1.,0.)))
+    def clearance(p):
+        return min(plane_clearance(p, q, n, tool_radius_m=tool_radius_m)
+                   for q,n in planes)
+    raw = constrained = initial
+    rows = []
+    raw_min = projected_min = clearance(initial)
+    squared_error = 0.
+    for k in range(steps):
+        velocity = project_plane_velocities(constrained, command, planes,
+                    dt_s=dt_s, tool_radius_m=tool_radius_m)
+        raw = _vector(a+dt_s*b for a,b in zip(raw,command))
+        constrained = _vector(a+dt_s*b for a,b in zip(constrained,velocity))
+        cr, cp = clearance(raw), clearance(constrained)
+        raw_min, projected_min = min(raw_min,cr), min(projected_min,cp)
+        distortion = math.dist(command, velocity)
+        squared_error += distortion**2
+        rows.append(((k+1)*dt_s, raw, constrained, velocity, cr, cp))
+    return rows, dict(samples=steps, raw_min_clearance_m=raw_min,
+                      projected_min_clearance_m=projected_min,
+                      command_distortion_rmse_m_s=math.sqrt(squared_error/steps))

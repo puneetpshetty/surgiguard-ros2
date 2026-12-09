@@ -74,3 +74,33 @@ def test_iteration_exhaustion():
     with pytest.raises(RuntimeError):
         project_plane_velocities((0,0,0), (-1,-2,3), planes,
                                  dt_s=.1, max_iterations=1)
+
+
+from surgiguard.orthopedic_boundary import boundary_trajectory
+
+
+def test_matched_corner_trajectory():
+    rows, metrics = boundary_trajectory()
+    assert len(rows) == metrics["samples"] == 100
+    assert metrics["raw_min_clearance_m"] == pytest.approx(-.015)
+    assert metrics["projected_min_clearance_m"] >= -1e-12
+    assert rows[-1][2] == pytest.approx((.005,.005,.01))
+    assert metrics["command_distortion_rmse_m_s"] > 0
+
+
+def test_matched_inward_trajectory():
+    rows, metrics = boundary_trajectory(command_m_s=(.01,.02,.03))
+    assert all(row[1] == row[2] for row in rows)
+    assert metrics["command_distortion_rmse_m_s"] == 0
+
+
+def test_trajectory_initial_penetration():
+    rows, metrics = boundary_trajectory(initial_m=(0.,.03,0.))
+    assert metrics["projected_min_clearance_m"] == pytest.approx(-.005)
+    assert rows[-1][2][0] == pytest.approx(0.)
+
+
+@pytest.mark.parametrize("kwargs", [{"steps":0}, {"dt_s":0}, {"tool_radius_m":-1}])
+def test_invalid_trajectory(kwargs):
+    with pytest.raises(ValueError):
+        boundary_trajectory(**kwargs)

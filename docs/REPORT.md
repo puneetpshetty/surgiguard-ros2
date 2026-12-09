@@ -55,3 +55,7 @@ Add single-plane sampled normal-velocity projection in SI units, preserving tang
 
 ### v0.81.0 — simultaneous orthopedic plane constraints
 Dykstra projection preserves the nearest feasible Cartesian command within numerical tolerance for static planes. The non-worsening penetration policy always admits zero velocity; iteration exhaustion raises rather than returning an unchecked command. Five new regression cases pending execution; native integration, CI and video validation remain in the backlog. Synthetic simulation only.
+
+
+## v0.82.0 matched corner trajectory
+Add matched constant-command synthetic corner trajectory benchmark with independent projected/unconstrained paths, signed minimum clearance including initial state, and velocity distortion RMSE. Six regression cases added; execution pending. Static spherical proxy only; no native coupling or clinical claim. Retain all prior gates and native validation/video backlog. Next: boundary evidence export.
