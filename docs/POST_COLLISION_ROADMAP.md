@@ -201,3 +201,7 @@ Add coherent same-axis two-tone projection with separate unscaled gains and matc
 
 ## v0.78.0 motion-conditioning evidence export
 Add deterministic synthetic two-tone CSV/JSON evidence from the same benchmark run, with SI telemetry, caller-asserted full source SHA and complete protocol. Five regression cases added; execution pending. No native coupling or clinical claims. Preserve downstream safety gates and native validation/video backlog. Next: synthetic orthopedic boundaries.
+
+
+## v0.79.0 synthetic orthopedic plane clearance
+Add independent signed sphere-to-plane clearance in SI units, normalized inward normal and finite geometry validation. Nine regression cases added; execution pending. Infinite static plane and spherical tool proxy only; no native coupling, clinical claim or safety gate changes. Preserve validation/video backlog. Next: bounded normal velocity projection for sampled tool motion.
