@@ -122,3 +122,7 @@ Add sampled triangular puncture trajectory with persistent state, zero-based fir
 
 ## v0.72.0 synthetic suture tension
 Add independent unilateral Kelvin-Voigt filament tension with explicit SI rest length, stiffness, damping and signed length rate. Slack carries zero force; shortening cannot produce compression. Twelve regression cases added; execution pending. No knot, rupture, biological calibration or native coupling. Preserve all prior gates and validation/video backlog. Next: prescribed tensile loading cycle and work telemetry.
+
+
+## v0.73.0 prescribed suture loading cycle
+Add triangular length trajectories with midpoint SI tension and signed work telemetry, slack controls and nine regression cases. Execution pending; no native coupling, knot, rupture or clinical claim. Preserve prior gates and validation/video backlog. Next: synthetic suture evidence export.

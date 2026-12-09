@@ -122,3 +122,34 @@ def suture_tension(length_m, velocity_m_s, *, rest_length_m=.02,
     if not isfinite(tension):
         raise ValueError("nonfinite suture tension")
     return max(0., tension)
+
+
+def suture_cycle(*, start_length_m=.018, peak_length_m=.024,
+                 speed_m_s=.01, steps=120, rest_length_m=.02,
+                 stiffness_N_m=50., damping_N_s_m=.1):
+    """Return midpoint tensile telemetry and net signed work in joules.
+
+    Rows: phase, time_s, length_m, velocity_m_s, tension_N, work_J.
+    Prescribed triangular length, not a native filament simulation.
+    """
+    if (not all(isfinite(x) for x in (start_length_m, peak_length_m, speed_m_s))
+            or not 0 <= start_length_m < peak_length_m or speed_m_s <= 0
+            or type(steps) is not int or steps < 1):
+        raise ValueError("invalid suture trajectory")
+    dx = (peak_length_m - start_length_m) / steps
+    dt = dx / speed_m_s
+    if dx <= 0 or dt <= 0 or not isfinite(dt):
+        raise ValueError("invalid trajectory resolution")
+    rows, work = [], 0.
+    for phase, sign in (("loading", 1), ("unloading", -1)):
+        for i in range(steps):
+            length = start_length_m + dx * (i + .5 if sign > 0 else steps - i - .5)
+            velocity = sign * speed_m_s
+            force = suture_tension(length, velocity, rest_length_m=rest_length_m,
+                                   stiffness_N_m=stiffness_N_m, damping_N_s_m=damping_N_s_m)
+            work += force * sign * dx
+            time = (len(rows) + .5) * dt
+            if not isfinite(work) or not isfinite(time):
+                raise ValueError("nonfinite suture telemetry")
+            rows.append((phase, time, length, velocity, force, work))
+    return rows, work

@@ -147,3 +147,39 @@ def test_invalid_suture_coefficients(kwargs):
 def test_invalid_suture_state(length, velocity):
     with pytest.raises(ValueError):
         suture_tension(length, velocity)
+
+
+from surgiguard.tissue_surrogate import suture_cycle
+
+
+def test_suture_elastic_cycle():
+    rows, work = suture_cycle(damping_N_s_m=0.)
+    assert len(rows) == 240
+    assert rows[119][5] == pytest.approx(.5 * 50 * .004**2)
+    assert work == pytest.approx(0., abs=1e-15)
+    assert rows[0][4] == rows[-1][4] == 0.
+
+
+def test_suture_damped_cycle():
+    rows, work = suture_cycle()
+    assert work > 0
+    assert rows[-1][5] == work
+    assert all(r[4] >= 0 for r in rows)
+    assert all(a[1] < b[1] for a, b in zip(rows, rows[1:]))
+    assert rows[119][3] == .01 and rows[120][3] == -.01
+
+
+def test_suture_entirely_slack():
+    rows, work = suture_cycle(peak_length_m=.019)
+    assert work == 0.
+    assert all(r[4] == 0. for r in rows)
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"start_length_m": -.01}, {"peak_length_m": .018},
+    {"speed_m_s": 0.}, {"steps": True}, {"steps": 0},
+    {"rest_length_m": float("nan")},
+])
+def test_invalid_suture_cycle(kwargs):
+    with pytest.raises(ValueError):
+        suture_cycle(**kwargs)
