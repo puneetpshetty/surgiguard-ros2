@@ -81,3 +81,36 @@ def test_mixed_zero_scale():
 def test_mixed_invalid_protocol(kwargs):
     with pytest.raises(ValueError):
         mixed_motion_response(**kwargs)
+
+
+from surgiguard.motion_conditioning import motion_evidence
+
+
+def test_motion_evidence_roundtrip():
+    import csv
+    import io
+    import json
+    sha = "a" * 40
+    csv_text, summary = motion_evidence(source_sha=sha)
+    rows = list(csv.DictReader(io.StringIO(csv_text)))
+    data = json.loads(summary)
+    assert data["source_sha"] == sha
+    assert data["metrics"] == mixed_motion_response()
+    assert len(rows) == data["metrics"]["measurement_samples"]
+    assert float(rows[0]["time_s"]) == pytest.approx(10.)
+    errors = [(float(r["output_m_s"]) - .25 * float(r["intended_m_s"]))**2
+              for r in rows]
+    assert math.sqrt(sum(errors)/len(errors)) == pytest.approx(
+        data["metrics"]["filtered_tracking_rmse_m_s"])
+    assert (csv_text, summary) == motion_evidence(source_sha=sha)
+
+
+@pytest.mark.parametrize("sha", ["abc", "g"*40, None])
+def test_motion_evidence_invalid_sha(sha):
+    with pytest.raises(ValueError):
+        motion_evidence(source_sha=sha)
+
+
+def test_motion_evidence_invalid_protocol():
+    with pytest.raises(ValueError):
+        motion_evidence(source_sha="a"*40, scale=2.)

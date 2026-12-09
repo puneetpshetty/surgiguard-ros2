@@ -61,7 +61,8 @@ def sinusoidal_response(*, frequency_hz, dt_s, cutoff_hz, scale,
 def mixed_motion_response(*, dt_s=.005, cutoff_hz=2., scale=.25,
                           voluntary_hz=1., tremor_hz=10.,
                           voluntary_m_s=.02, tremor_m_s=.004,
-                          window_s=1., settle_windows=10, measure_windows=5):
+                          window_s=1., settle_windows=10, measure_windows=5,
+                          _sample_callback=None):
     """Matched same-axis two-tone experiment with coherent projection.
 
     Report unscaled component gains and scaled tracking RMSE against the
@@ -98,6 +99,8 @@ def mixed_motion_response(*, dt_s=.005, cutoff_hz=2., scale=.25,
         if i >= n * settle_windows:
             for j, basis in enumerate((math.sin(a), math.cos(a), math.sin(b), math.cos(b))):
                 projections[j] += state[0] * basis
+            if _sample_callback is not None:
+                _sample_callback((i * dt_s, intended, noise, state[0], output[0]))
             raw_error += (scale * noise) ** 2
             filtered_error += (output[0] - scale * intended) ** 2
     return {"voluntary_gain": 2 * math.hypot(*projections[:2]) / (total * voluntary_m_s),
@@ -105,3 +108,37 @@ def mixed_motion_response(*, dt_s=.005, cutoff_hz=2., scale=.25,
             "raw_tracking_rmse_m_s": math.sqrt(raw_error / total),
             "filtered_tracking_rmse_m_s": math.sqrt(filtered_error / total),
             "measurement_samples": total}
+
+
+def motion_evidence(*, source_sha, dt_s=.005, cutoff_hz=2., scale=.25,
+                    voluntary_hz=1., tremor_hz=10., voluntary_m_s=.02,
+                    tremor_m_s=.004, window_s=1., settle_windows=10,
+                    measure_windows=5):
+    """Return deterministic CSV and JSON from the same synthetic benchmark run."""
+    import csv
+    import io
+    import json
+    import re
+
+    if not isinstance(source_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", source_sha):
+        raise ValueError("expected full lowercase source SHA")
+    protocol = dict(dt_s=dt_s, cutoff_hz=cutoff_hz, scale=scale,
+                    voluntary_hz=voluntary_hz, tremor_hz=tremor_hz,
+                    voluntary_m_s=voluntary_m_s, tremor_m_s=tremor_m_s,
+                    window_s=window_s, settle_windows=settle_windows,
+                    measure_windows=measure_windows)
+    stream = io.StringIO(newline="")
+    writer = csv.writer(stream, lineterminator="\n")
+    writer.writerow(("time_s", "intended_m_s", "tremor_m_s",
+                     "filtered_unscaled_m_s", "output_m_s"))
+
+    def record(row):
+        if not all(math.isfinite(v) for v in row):
+            raise ValueError("nonfinite telemetry")
+        writer.writerow(row)
+
+    metrics = mixed_motion_response(**protocol, _sample_callback=record)
+    summary = dict(schema_version=1, source_sha=source_sha,
+                   provenance="caller_asserted", model="synthetic_two_tone",
+                   protocol=protocol, metrics=metrics)
+    return stream.getvalue(), json.dumps(summary, sort_keys=True, allow_nan=False) + "\n"

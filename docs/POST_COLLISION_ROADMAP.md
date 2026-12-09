@@ -197,3 +197,7 @@ Add offline steady-state sinusoidal gain and phase-delay estimation using matche
 
 ## v0.77.0 mixed voluntary-motion and tremor benchmark
 Add coherent same-axis two-tone projection with separate unscaled gains and matched scaled tracking RMSE against intended velocity. Six regression cases added; execution pending. Synthetic only; no native measurements, clinical claim or safety gate changes. Retain validation/video backlog. Next: motion-conditioning evidence export and integration planning.
+
+
+## v0.78.0 motion-conditioning evidence export
+Add deterministic synthetic two-tone CSV/JSON evidence from the same benchmark run, with SI telemetry, caller-asserted full source SHA and complete protocol. Five regression cases added; execution pending. No native coupling or clinical claims. Preserve downstream safety gates and native validation/video backlog. Next: synthetic orthopedic boundaries.
