@@ -104,3 +104,34 @@ def test_trajectory_initial_penetration():
 def test_invalid_trajectory(kwargs):
     with pytest.raises(ValueError):
         boundary_trajectory(**kwargs)
+
+
+from surgiguard.orthopedic_boundary import boundary_evidence
+import csv
+import io
+import json
+
+
+def test_boundary_evidence_consistency():
+    sha = "a" * 40
+    csv_text, summary = boundary_evidence(source_sha=sha)
+    assert (csv_text, summary) == boundary_evidence(source_sha=sha)
+    data = json.loads(summary)
+    rows = list(csv.DictReader(io.StringIO(csv_text)))
+    assert data["source_sha"] == sha
+    assert data["provenance"] == "caller_asserted"
+    assert len(rows) == data["metrics"]["samples"] == 100
+    assert float(rows[-1]["projected_x_m"]) == pytest.approx(.005)
+    assert min(float(r["raw_clearance_m"]) for r in rows) == pytest.approx(
+        data["metrics"]["raw_min_clearance_m"])
+
+
+def test_boundary_evidence_initial_penetration():
+    _, summary = boundary_evidence(source_sha="b"*40, initial_m=(0,.03,0))
+    assert json.loads(summary)["metrics"]["projected_min_clearance_m"] == pytest.approx(-.005)
+
+
+@pytest.mark.parametrize("sha", ["abc", "A"*40, None])
+def test_boundary_evidence_invalid_sha(sha):
+    with pytest.raises(ValueError):
+        boundary_evidence(source_sha=sha)

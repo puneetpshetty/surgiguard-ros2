@@ -131,3 +131,34 @@ def boundary_trajectory(*, initial_m=(.03,.03,0.), command_m_s=(-.04,-.03,.01),
     return rows, dict(samples=steps, raw_min_clearance_m=raw_min,
                       projected_min_clearance_m=projected_min,
                       command_distortion_rmse_m_s=math.sqrt(squared_error/steps))
+
+
+def boundary_evidence(*, source_sha, initial_m=(.03,.03,0.),
+                      command_m_s=(-.04,-.03,.01), dt_s=.01,
+                      steps=100, tool_radius_m=.005):
+    """Serialize matched synthetic corner telemetry and metrics from one run."""
+    import csv
+    import io
+    import json
+    import re
+
+    if not isinstance(source_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", source_sha):
+        raise ValueError("expected full lowercase source SHA")
+    protocol = dict(initial_m=_vector(initial_m), command_m_s=_vector(command_m_s),
+                    dt_s=dt_s, steps=steps, tool_radius_m=tool_radius_m)
+    rows, metrics = boundary_trajectory(**protocol)
+    stream = io.StringIO(newline="")
+    writer = csv.writer(stream, lineterminator="\n")
+    writer.writerow(["time_s", *[f"{kind}_{axis}_m" for kind in ("raw", "projected")
+                                 for axis in "xyz"],
+                     *[f"projected_v{axis}_m_s" for axis in "xyz"],
+                     "raw_clearance_m", "projected_clearance_m"])
+    for t, raw, projected, velocity, cr, cp in rows:
+        row = (t, *raw, *projected, *velocity, cr, cp)
+        if not all(math.isfinite(v) for v in row):
+            raise ValueError("nonfinite telemetry")
+        writer.writerow(row)
+    summary = dict(schema_version=1, source_sha=source_sha,
+                   provenance="caller_asserted", model="synthetic_orthogonal_corner",
+                   protocol=protocol, metrics=metrics)
+    return stream.getvalue(), json.dumps(summary, sort_keys=True, allow_nan=False) + "\n"

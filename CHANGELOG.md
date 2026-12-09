@@ -341,3 +341,7 @@ Dykstra projection preserves the nearest feasible Cartesian command within numer
 
 ## v0.82.0
 Add matched constant-command synthetic corner trajectory benchmark with independent projected/unconstrained paths, signed minimum clearance including initial state, and velocity distortion RMSE. Six regression cases added; execution pending. Static spherical proxy only; no native coupling or clinical claim. Retain all prior gates and native validation/video backlog. Next: boundary evidence export.
+
+
+## v0.83.0 boundary evidence export
+Add deterministic SI CSV and JSON from the same matched corner trajectory, with complete protocol, caller-asserted full source SHA and finite telemetry checks. Five regression cases added; execution pending. Initial-state clearance remains included in summary metrics. Synthetic static geometry only; no native coupling or clinical claims. Preserve existing gates and native validation/video backlog. Next: synthetic stereo projection and visual servoing.
