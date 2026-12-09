@@ -114,3 +114,7 @@ Add triangular loading/unloading with midpoint SI telemetry (phase, time, depth,
 
 ## v0.70.0 synthetic puncture state
 Add a caller-carried irreversible single-site puncture flag, advancing-contact force threshold and lower constant advancing resistance after puncture. Withdrawal and separation produce zero post-puncture force; no healing, fracture energy, native coupling or biological calibration. Nine regression cases added; execution pending. Existing indentation, grasp and force gates unchanged. Native validation and video backlog retained. Next add sampled puncture trajectory and event telemetry.
+
+## v0.71.0 sampled puncture trajectory
+
+Add sampled triangular puncture trajectory with persistent state, zero-based first-event index (or None), SI force/work telemetry and five regression cases. Midpoint detection is resolution-dependent; no fracture-energy, native coupling or clinical claim. Tests and native video pending; retain validation backlog. Next: synthetic suture tension model.

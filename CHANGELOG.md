@@ -296,3 +296,7 @@ Add a native matched-unloading CLI producing validated CSV and JSON in a new out
 
 ## v0.69.0 prescribed indentation cycle
 Add triangular loading/unloading with midpoint SI telemetry (phase, time, depth, velocity, compressive force, cumulative signed work in J). Separate interval velocities avoid reversal ambiguity. Seven regression cases cover elastic work cancellation, damped work and invalid protocols; execution pending. Synthetic analytical model only, no puncture or native coupling. Preserve existing gates and validation/video backlog. Next: synthetic puncture state transition.
+
+## v0.71.0
+
+Add sampled triangular puncture trajectory with persistent state, zero-based first-event index (or None), SI force/work telemetry and five regression cases. Midpoint detection is resolution-dependent; no fracture-energy, native coupling or clinical claim. Tests and native video pending; retain validation backlog. Next: synthetic suture tension model.

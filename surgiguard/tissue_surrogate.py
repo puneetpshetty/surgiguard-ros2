@@ -73,3 +73,32 @@ def puncture_step(depth_m, velocity_m_s, *, punctured=False,
     if punctured:
         return (resistance_N if velocity_m_s > 0 else 0.), True
     return elastic, False
+
+
+def puncture_cycle(*, peak_depth_m=.002, speed_m_s=.01, steps=100,
+                   threshold_N=.12, resistance_N=.04,
+                   stiffness_N_m=80., damping_N_s_m=.4):
+    """Sample a triangular trajectory with persistent single-site state.
+
+    Return (rows, event_index, signed_work_J). Rows extend indentation_cycle
+    telemetry with a punctured flag. Event index is zero-based or None.
+    Midpoint detection is sampled, not an exact crossing or fracture model.
+    """
+    trajectory, _ = indentation_cycle(
+        peak_depth_m=peak_depth_m, speed_m_s=speed_m_s, steps=steps,
+        stiffness_N_m=stiffness_N_m, damping_N_s_m=damping_N_s_m)
+    dx = peak_depth_m / steps
+    rows, event, state, work = [], None, False, 0.
+    for phase, time, depth, velocity, _, _ in trajectory:
+        force, new_state = puncture_step(
+            depth, velocity, punctured=state, threshold_N=threshold_N,
+            resistance_N=resistance_N, stiffness_N_m=stiffness_N_m,
+            damping_N_s_m=damping_N_s_m)
+        if new_state and not state:
+            event = len(rows)
+        state = new_state
+        work += force * (dx if velocity > 0 else -dx)
+        if not isfinite(work):
+            raise ValueError("nonfinite puncture work")
+        rows.append((phase, time, depth, velocity, force, work, state))
+    return rows, event, work

@@ -88,3 +88,34 @@ def test_exact_threshold():
 def test_invalid_puncture(kwargs):
     with pytest.raises(ValueError):
         puncture_step(.001, .01, **kwargs)
+
+
+from surgiguard.tissue_surrogate import puncture_cycle
+
+
+def test_sampled_puncture_event():
+    rows, event, work = puncture_cycle(steps=100)
+    assert event == 72
+    assert len(rows) == 200
+    assert not any(r[6] for r in rows[:event])
+    assert all(r[6] for r in rows[event:])
+    assert rows[event][4] == pytest.approx(.04)
+    assert all(r[4] == 0. for r in rows[100:])
+    assert work == pytest.approx(sum(r[4] * .00002 for r in rows[:100]))
+    assert rows[-1][5] == work
+
+
+def test_no_event_matches_indentation():
+    rows, event, work = puncture_cycle(threshold_N=1.)
+    baseline, expected = indentation_cycle()
+    assert event is None
+    assert [r[:6] for r in rows] == baseline
+    assert work == expected
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"steps": 0}, {"threshold_N": float("nan")}, {"resistance_N": -.01},
+])
+def test_invalid_puncture_cycle(kwargs):
+    with pytest.raises(ValueError):
+        puncture_cycle(**kwargs)
