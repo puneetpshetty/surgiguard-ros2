@@ -1,3 +1,6 @@
+## v0.70.0 synthetic puncture state
+Add a caller-carried irreversible single-site puncture flag, advancing-contact force threshold and lower constant advancing resistance after puncture. Withdrawal and separation produce zero post-puncture force; no healing, fracture energy, native coupling or biological calibration. Nine regression cases added; execution pending. Existing indentation, grasp and force gates unchanged. Native validation and video backlog retained. Next add sampled puncture trajectory and event telemetry.
+
 ## v0.68.0 synthetic indentation surrogate
 Add an independent unilateral Kelvin-Voigt indentation law with SI stiffness, damping, signed depth and velocity, nonadhesive reaction clipping and finite-input checks. Ten analytical regression cases added; execution pending. No native coupling, puncture, biological calibration or clinical claim. Preserve prior grasp and force-control gates. Next add a controlled indentation trajectory and force/work telemetry, then a separately scoped puncture state model. Native validation and video backlog remains pending until Actions quota resets.
 

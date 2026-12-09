@@ -53,3 +53,38 @@ def test_damped_cycle_positive_work():
 def test_invalid_cycle(kwargs):
     with pytest.raises(ValueError):
         indentation_cycle(**kwargs)
+
+
+from surgiguard.tissue_surrogate import puncture_step
+
+
+def test_puncture_transition_and_persistence():
+    force, state = puncture_step(.001, .01)
+    assert force == pytest.approx(.084)
+    assert state is False
+    force, state = puncture_step(.002, .01, punctured=state)
+    assert force == pytest.approx(.04)
+    assert state is True
+    assert puncture_step(.001, -.01, punctured=state) == (0., True)
+    assert puncture_step(-.001, -.01, punctured=state) == (0., True)
+    assert puncture_step(.001, .01, punctured=state) == (.04, True)
+
+
+def test_no_puncture_without_advance():
+    assert puncture_step(.002, 0.) == (.16, False)
+    assert puncture_step(0., 1.) == (0., False)
+
+
+def test_exact_threshold():
+    assert puncture_step(.001, .01, threshold_N=.125,
+                         stiffness_N_m=125., damping_N_s_m=0.) == (.04, True)
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"threshold_N": 0.}, {"resistance_N": -.01},
+    {"resistance_N": .12}, {"threshold_N": float("nan")},
+    {"punctured": 1}, {"stiffness_N_m": -1.},
+])
+def test_invalid_puncture(kwargs):
+    with pytest.raises(ValueError):
+        puncture_step(.001, .01, **kwargs)

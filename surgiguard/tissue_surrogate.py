@@ -48,3 +48,28 @@ def indentation_cycle(*, peak_depth_m=.002, speed_m_s=.01, steps=100,
                 raise ValueError("nonfinite trajectory telemetry")
             rows.append((phase, time, depth, velocity, force, work))
     return rows, work
+
+
+def puncture_step(depth_m, velocity_m_s, *, punctured=False,
+                  threshold_N=.12, resistance_N=.04,
+                  stiffness_N_m=80., damping_N_s_m=.4):
+    """Return (compressive reaction N, irreversible puncture flag).
+
+    Synthetic single-site state, supplied by caller; no healing or native
+    coupling. Threshold is evaluated on advancing contact only. After
+    puncture, resistance is constant during advance and zero on withdrawal.
+    """
+    if (type(punctured) is not bool
+            or not all(isfinite(x) for x in (threshold_N, resistance_N))
+            or not 0 <= resistance_N < threshold_N):
+        raise ValueError("invalid puncture parameters")
+    elastic = indentation_force(depth_m, velocity_m_s,
+                                stiffness_N_m=stiffness_N_m,
+                                damping_N_s_m=damping_N_s_m)
+    if depth_m <= 0:
+        return 0., punctured
+    if not punctured and velocity_m_s > 0 and elastic >= threshold_N:
+        punctured = True
+    if punctured:
+        return (resistance_N if velocity_m_s > 0 else 0.), True
+    return elastic, False
