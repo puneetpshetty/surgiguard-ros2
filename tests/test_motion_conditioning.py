@@ -53,3 +53,31 @@ def test_response_rejects_noninteger_cycle():
     with pytest.raises(ValueError):
         sinusoidal_response(frequency_hz=10, dt_s=.005, cutoff_hz=2,
                             scale=1, samples_per_cycle=19)
+
+
+from surgiguard.motion_conditioning import mixed_motion_response
+
+
+def test_mixed_tones_match_independent_response():
+    result = mixed_motion_response()
+    for hz, key in [(1., "voluntary_gain"), (10., "tremor_gain")]:
+        reference = sinusoidal_response(frequency_hz=hz, dt_s=.005,
+                                        cutoff_hz=2., scale=.25,
+                                        samples_per_cycle=round(200/hz))
+        assert result[key] == pytest.approx(reference["filter_gain"], abs=1e-9)
+    assert result["voluntary_gain"] > result["tremor_gain"]
+    assert result["raw_tracking_rmse_m_s"] == pytest.approx(.25*.004/math.sqrt(2))
+    assert result["measurement_samples"] == 1000
+
+
+def test_mixed_zero_scale():
+    result = mixed_motion_response(scale=0)
+    assert result["raw_tracking_rmse_m_s"] == result["filtered_tracking_rmse_m_s"] == 0
+    assert result["tremor_gain"] > 0
+
+
+@pytest.mark.parametrize("kwargs", [{"tremor_hz":100}, {"voluntary_hz":1.5},
+                                    {"window_s":.999}, {"tremor_m_s":0}])
+def test_mixed_invalid_protocol(kwargs):
+    with pytest.raises(ValueError):
+        mixed_motion_response(**kwargs)

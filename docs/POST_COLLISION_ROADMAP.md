@@ -194,3 +194,6 @@ Add independent three-axis Cartesian velocity low-pass conditioning with exact e
 
 ## v0.76.0 matched sinusoidal motion benchmark
 Add offline steady-state sinusoidal gain and phase-delay estimation using matched input/output samples over integer cycles after a configurable settling interval. Report unscaled filter and scaled output gains separately; reject aliasing and invalid protocols. Four regression cases added; execution pending. No native measurements or clinical claims; retain existing gates and validation/video backlog. Next: mixed voluntary-motion/tremor benchmark.
+
+## v0.77.0 mixed voluntary-motion and tremor benchmark
+Add coherent same-axis two-tone projection with separate unscaled gains and matched scaled tracking RMSE against intended velocity. Six regression cases added; execution pending. Synthetic only; no native measurements, clinical claim or safety gate changes. Retain validation/video backlog. Next: motion-conditioning evidence export and integration planning.

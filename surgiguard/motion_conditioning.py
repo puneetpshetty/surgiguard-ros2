@@ -56,3 +56,52 @@ def sinusoidal_response(*, frequency_hz, dt_s, cutoff_hz, scale,
             "filter_phase_delay_s": delay,
             "output_phase_delay_s": delay if scale > 0 else None,
             "measurement_samples": n}
+
+
+def mixed_motion_response(*, dt_s=.005, cutoff_hz=2., scale=.25,
+                          voluntary_hz=1., tremor_hz=10.,
+                          voluntary_m_s=.02, tremor_m_s=.004,
+                          window_s=1., settle_windows=10, measure_windows=5):
+    """Matched same-axis two-tone experiment with coherent projection.
+
+    Report unscaled component gains and scaled tracking RMSE against the
+    intended velocity. Synthetic inputs only; no native controller coupling.
+    """
+    values = (dt_s, cutoff_hz, scale, voluntary_hz, tremor_hz,
+              voluntary_m_s, tremor_m_s, window_s)
+    if not all(math.isfinite(v) for v in values):
+        raise ValueError("nonfinite protocol")
+    if not (dt_s > 0 and window_s > 0 and 0 < voluntary_hz < tremor_hz
+            < .5 / dt_s and voluntary_m_s > 0 and tremor_m_s > 0):
+        raise ValueError("invalid two-tone protocol")
+    for count, minimum in ((settle_windows, 0), (measure_windows, 1)):
+        if type(count) is not int or count < minimum:
+            raise ValueError("invalid window count")
+    n = round(window_s / dt_s)
+    if n < 3 or not math.isclose(n * dt_s, window_s, rel_tol=1e-10):
+        raise ValueError("nonintegral sample window")
+    for hz in (voluntary_hz, tremor_hz):
+        cycles = hz * window_s
+        if round(cycles) < 1 or not math.isclose(cycles, round(cycles), rel_tol=1e-10):
+            raise ValueError("noncoherent tone")
+    state = (0., 0., 0.)
+    projections = [0., 0., 0., 0.]
+    raw_error = filtered_error = 0.
+    total = n * measure_windows
+    for i in range(n * settle_windows + total):
+        t = (i % n) * dt_s
+        a, b = (2 * math.pi * hz * t for hz in (voluntary_hz, tremor_hz))
+        intended = voluntary_m_s * math.sin(a)
+        noise = tremor_m_s * math.sin(b)
+        state, output = condition_velocity((intended + noise, 0., 0.), state,
+                                           dt_s=dt_s, cutoff_hz=cutoff_hz, scale=scale)
+        if i >= n * settle_windows:
+            for j, basis in enumerate((math.sin(a), math.cos(a), math.sin(b), math.cos(b))):
+                projections[j] += state[0] * basis
+            raw_error += (scale * noise) ** 2
+            filtered_error += (output[0] - scale * intended) ** 2
+    return {"voluntary_gain": 2 * math.hypot(*projections[:2]) / (total * voluntary_m_s),
+            "tremor_gain": 2 * math.hypot(*projections[2:]) / (total * tremor_m_s),
+            "raw_tracking_rmse_m_s": math.sqrt(raw_error / total),
+            "filtered_tracking_rmse_m_s": math.sqrt(filtered_error / total),
+            "measurement_samples": total}
