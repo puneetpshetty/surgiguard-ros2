@@ -56,7 +56,14 @@ def test_independent_outcomes(tmp_path, monkeypatch, regression, native, integri
         else:
             folder = Path(argv[-3])
             folder.mkdir()
-            (folder / "summary.json").write_text(json.dumps({"source_sha": "a"*40}))
+            from surgiguard.benchmark_assessment import SCHEMA
+            summary = {"source_sha": "a"*40}
+            for _, keys, _, _ in SCHEMA[folder.name]:
+                target = summary
+                for key in keys[:-1]:
+                    target = target.setdefault(key, {})
+                target[keys[-1]] = 0
+            (folder / "summary.json").write_text(json.dumps(summary))
             (folder / "telemetry.csv").write_text("header\n1\n")
             status = "passed"
         return {"status": status, "returncode": 0 if status == "passed" else 1}
@@ -66,6 +73,8 @@ def test_independent_outcomes(tmp_path, monkeypatch, regression, native, integri
     result = protocol.run_protocol(root, output, source_sha="a"*40)
     assert len(calls) == 7
     assert result["protocol_complete"] is complete
+    assert result["completion_gate"]["complete"] is complete
+    assert result["experimental_evidence"]["benchmark_assessment"]["metrics_complete"]
     assert result["clinical_validation"] == "not_assessed"
     assert result == json.loads((output / "validation.json").read_text())
 

@@ -10,6 +10,7 @@ import sys
 from .evidence_inventory import _valid_sha
 from .native_evidence import inspect_native_evidence
 from .junit_evidence import inspect_junit
+from .protocol_gate import assess_completion
 
 REGRESSION = (
     "tests/test_modular_twin.py", "tests/test_needle_grasp_fixture.py",
@@ -20,6 +21,7 @@ REGRESSION = (
     "tests/test_experiment_evidence.py",
     "tests/test_benchmark_assessment.py",
     "tests/test_junit_evidence.py",
+    "tests/test_protocol_gate.py",
 )
 
 
@@ -77,10 +79,6 @@ def run_protocol(root, output, *, source_sha, timeout=600):
     evidence = inspect_native_evidence(output / "results/modular_twin",
                                        source_sha=source_sha)
     junit = inspect_junit(output / "regression.xml")
-    # A successful subprocess alone cannot establish complete evidence.
-    complete = (regression["status"] == native["status"] == "passed"
-                and evidence["status"] == "matched_current_revision"
-                and junit["status"] == "passed")
     from .evidence_inventory import EXPERIMENTS
     from .experiment_evidence import collect_experiments
     experiments_root = output / "experiments"
@@ -96,15 +94,14 @@ def run_protocol(root, output, *, source_sha, timeout=600):
                                   log=output / f"{name}.log", timeout=timeout)
     experimental = collect_experiments(experiments_root, source_sha=source_sha)
     experimental["execution"] = outcomes
-    experimental_complete = (
-        all(row["status"] == "passed" for row in outcomes.values())
-        and experimental["inventory"]["counts"]["current_revision"] == len(EXPERIMENTS))
-    complete = complete and experimental_complete
+    gate = assess_completion(regression=regression, junit=junit, native=native,
+                             evidence=evidence, experimental=experimental,
+                             experiments=EXPERIMENTS)
     result = dict(source_sha=source_sha, scope="targeted_synthetic_validation",
                   regression=regression, regression_evidence=junit,
                   native_execution=native,
                   native_evidence=evidence, experimental_evidence=experimental,
-                  protocol_complete=complete,
+                  protocol_complete=gate["complete"], completion_gate=gate,
                   clinical_validation="not_assessed",
                   pending_checks=["full_regression", "experimental_native_integration",
                                   "video_review"])
