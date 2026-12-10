@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .evidence_inventory import _valid_sha, EXPERIMENTS, evidence_inventory
 from .artifact_integrity import check_summary_manifest
+from .benchmark_assessment import benchmark_assessment
 
 
 def generate_analytical(name, *, source_sha):
@@ -56,7 +57,8 @@ def collect_experiments(root, *, source_sha):
                 manifest=manifest,
                 summary_integrity=check_summary_manifest(manifest, raw_summaries,
                                                          source_sha=source_sha),
-                telemetry=files, validation="not_assessed")
+                telemetry=files, validation="not_assessed",
+                benchmark_assessment=benchmark_assessment(summaries, source_sha=source_sha))
 
 
 def main(argv=None):

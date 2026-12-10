@@ -17,6 +17,7 @@ REGRESSION = (
     "tests/test_evidence_inventory.py", "tests/test_artifact_integrity.py",
     "tests/test_native_evidence.py", "tests/test_validation_protocol.py",
     "tests/test_experiment_evidence.py",
+    "tests/test_benchmark_assessment.py",
 )
 
 
