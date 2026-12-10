@@ -1,0 +1,76 @@
+name: Windows native simulation
+on:
+  push:
+    branches: [surgiguard-ros2]
+    paths:
+      - '.github/workflows/windows-native.yml'
+      - 'surgiguard/**'
+      - 'models/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: surgiguard-windows-native
+  cancel-in-progress: false
+jobs:
+  native:
+    if: github.ref == 'refs/heads/surgiguard-ros2'
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Create isolated environment
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $venv = Join-Path $env:RUNNER_TEMP "sg-venv-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          python -m venv $venv
+          if ($LASTEXITCODE -ne 0) { throw 'venv failed' }
+          $scripts = Join-Path $venv 'Scripts'
+          $py = Join-Path $scripts 'python.exe'
+          & $py -m pip install '.[test,visual,physics,mpc]' imageio-ffmpeg
+          if ($LASTEXITCODE -ne 0) { throw 'dependency installation failed' }
+          $ffmpeg = & $py -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"
+          if ($LASTEXITCODE -ne 0) { throw 'ffmpeg resolution failed' }
+          Copy-Item -LiteralPath $ffmpeg -Destination (Join-Path $scripts 'ffmpeg.exe') -Force
+          $scripts | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "SG_VENV=$venv" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Verify native dependencies
+        run: |
+          python -c "import mujoco; print(mujoco.__version__)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ffmpeg -version
+      - name: Targeted regression backlog
+        id: tests
+        run: python -m pytest -q tests/test_modular_twin.py tests/test_needle_grasp_fixture.py tests/test_tissue_surrogate.py tests/test_motion_conditioning.py tests/test_orthopedic_boundary.py tests/test_stereo_geometry.py --junitxml=windows-regression.xml
+      - name: Render native modular robot
+        if: always() && steps.tests.outcome != 'skipped' && !cancelled()
+        env:
+          MUJOCO_GL: glfw
+        run: python -m surgiguard.modular_twin
+      - name: Upload evidence
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-native-${{ github.sha }}
+          path: |
+            windows-regression.xml
+            results/modular_twin/
+            media/modular_twin/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Remove isolated environment
+        if: always()
+        run: |
+          if ($env:SG_VENV -and (Test-Path -LiteralPath $env:SG_VENV)) {
+            Remove-Item -LiteralPath $env:SG_VENV -Recurse -Force
+          }
