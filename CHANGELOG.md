@@ -1,3 +1,6 @@
+## v0.94.0 native modular twin evidence manifest
+Add opt-in `python -m surgiguard.modular_twin --source-sha SHA` to label the native summary and produce a deterministic manifest with exact byte counts and SHA-256 digests for summary JSON, motion CSV and URDF. Reject missing/empty artifacts and mismatched revision, and remove stale manifests before execution. Caller-asserted revision, not authentication or validation; video is not covered by this manifest. Five regression cases added; execution pending. No new native measurements or clinical claims. Preserve existing gates and storage mitigation. Next: link native manifests into the consolidated evidence report.
+
 ## v0.93.0 summary artifact integrity
 Add optional `--artifact-manifest` JSON mapping registered experiment names to caller-asserted `source_sha` and `summary_sha256`; compare exact bytes of explicitly supplied summary files, report missing/invalid/mismatched/current/other-revision states. No manifest-selected paths, authentication, native validation, or clinical claim. Eight targeted tests passed locally, including the CLI regression, with tested Git blob identities verified; full suite and native validation pending. Preserve all validation backlog and storage mitigation. Next: native evidence generation and report linkage.
 

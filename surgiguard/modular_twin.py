@@ -161,9 +161,17 @@ def experiment(mj,m,frame=None):
     return np.asarray(rows)
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--no-video",action="store_true");args=p.parse_args()
+    from .evidence_inventory import _valid_sha
+    from .native_evidence import native_manifest
+    p=argparse.ArgumentParser();p.add_argument("--no-video",action="store_true")
+    p.add_argument("--source-sha", help="caller-asserted full source revision")
+    args=p.parse_args()
+    if args.source_sha is not None and not _valid_sha(args.source_sha):
+        p.error("full lowercase source SHA required")
     out=Path("results/modular_twin");media=Path("media/modular_twin")
     out.mkdir(parents=True,exist_ok=True);media.mkdir(parents=True,exist_ok=True)
+    # Avoid leaving a previous run manifest beside newly generated outputs.
+    (out/"native_manifest.json").unlink(missing_ok=True)
     mj,m=setup();urdf=out/"surgiguard_modular.urdf"
     export_urdf(mj,m,urdf);result=parity(mj,m,urdf)
     if args.no_video:rows=experiment(mj,m)
@@ -193,6 +201,12 @@ def main():
         "contact_samples":int(np.count_nonzero(rows[:,-1])),
         "peak_actuator_force":np.max(np.abs(rows[:,49:65]),axis=0).tolist()})
     np.savetxt(out/"motion.csv",rows,delimiter=",",header="time_s,"+",".join(f"{p}_{n}" for p in ("target","position","velocity","effort") for n in NAMES)+",contact_count",comments="")
-    (out/"summary.json").write_text(json.dumps(result,indent=2)+"\n");print(json.dumps(result))
+    if args.source_sha is not None:
+        result["source_sha"] = args.source_sha
+    (out/"summary.json").write_text(json.dumps(result,indent=2)+"\n", encoding="utf-8")
+    if args.source_sha is not None:
+        manifest = native_manifest(out, source_sha=args.source_sha)
+        (out/"native_manifest.json").write_text(json.dumps(manifest,indent=2,sort_keys=True)+"\n", encoding="utf-8")
+    print(json.dumps(result))
 
 if __name__=="__main__":main()
