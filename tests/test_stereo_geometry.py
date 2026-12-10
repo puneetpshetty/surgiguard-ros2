@@ -105,3 +105,36 @@ def test_servo_invalid(gain,speed,dt):
 def test_servo_invalid_target():
     with pytest.raises(ValueError):
         servo_velocity((0,0,0),(float("nan"),0,0),gain_per_s=1,max_speed_m_s=1,dt_s=1)
+
+
+from surgiguard.stereo_geometry import servo_trajectory_benchmark
+
+SERVO = dict(gain_per_s=10., max_speed_m_s=.2, dt_s=.1)
+
+
+def test_servo_trajectory_matched_perfect():
+    r = servo_trajectory_benchmark([(0,0,.5)]*30, (0,0,.2),
+                                   disparity_sigma_px=0, **K, **SERVO)
+    assert r["missing_samples"] == 0
+    assert r["stereo_rmse_m"] == pytest.approx(r["truth_rmse_m"])
+    assert r["stereo_final_error_m"] == pytest.approx(0, abs=1e-12)
+
+
+def test_servo_trajectory_dropout_and_resume():
+    r = servo_trajectory_benchmark([(0,0,.5)]*30, (0,0,.2),
+                                   dropout_indices=[1,2], disparity_sigma_px=0,
+                                   **K, **SERVO)
+    assert r["forced_dropouts"] == r["missing_samples"] == 2
+    for i in (1,2):
+        assert r["rows"][i]["stereo_velocity_m_s"] == (0,0,0)
+        assert r["rows"][i]["stereo_position_m"] == r["rows"][i-1]["stereo_position_m"]
+    assert r["rows"][3]["stereo_velocity_m_s"][2] > 0
+    assert r["stereo_final_error_m"] == pytest.approx(0, abs=1e-12)
+    assert r["stereo_rmse_m"] > r["truth_rmse_m"]
+
+
+@pytest.mark.parametrize("drops", [[-1], [3], [1,1], [True]])
+def test_servo_trajectory_invalid_dropout(drops):
+    with pytest.raises(ValueError):
+        servo_trajectory_benchmark([(0,0,.5)]*3, (0,0,.2),
+                                   dropout_indices=drops, **K, **SERVO)

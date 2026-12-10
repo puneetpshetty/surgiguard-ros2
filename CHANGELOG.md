@@ -358,3 +358,7 @@ Add independent ideal rectified pinhole projection and disparity reconstruction,
 
 ## v0.87.0 — bounded Cartesian servo
 Add same-frame Cartesian proportional velocity command with Euclidean speed cap, sampled no-overshoot bound and zero command for missing target. Nine regression cases added; execution pending. Ideal kinematics only, no native coupling or clinical claim; downstream gates unchanged. Next: matched sampled stereo servo trajectory and dropout metrics.
+
+
+## v0.88.0 matched stereo servo trajectory
+Add matched ideal truth-guided and stereo-guided sampled paths with shared initial state, seeded disparity noise, explicit forced dropout indices, missing-sample counts, post-step tracking RMSE and final error. Six regression cases added; execution pending. No native dynamics, clinical claims or safety gate changes. Retain prior validation and video backlog. Next: deterministic servo evidence export.

@@ -123,3 +123,50 @@ def servo_velocity(current_m, target_m, *, gain_per_s, max_speed_m_s, dt_s):
         return (0., 0., 0.)
     magnitude = min(speed, gain*distance, distance/dt)
     return _finite((magnitude*(e/distance) for e in error), 3)
+
+
+def servo_trajectory_benchmark(points_m, initial_m, *, fx, fy, cx, cy,
+                               baseline_m, gain_per_s, max_speed_m_s, dt_s,
+                               disparity_sigma_px=0.5, seed=8800,
+                               dropout_indices=()):
+    """Matched truth-guided and stereo-guided ideal sampled trajectories.
+
+    Both paths start at the same position. Errors use post-step positions
+    against the current sample's truth; missing observations hold only the
+    stereo path. No native dynamics or downstream safety validation.
+    """
+    points = [_finite(p, 3) for p in points_m]
+    initial = _finite(initial_m, 3)
+    protocol = dict(gain_per_s=gain_per_s, max_speed_m_s=max_speed_m_s, dt_s=dt_s)
+    servo_velocity(initial, None, **protocol)
+    dt = float(dt_s)
+    drops = tuple(dropout_indices)
+    if any(type(i) is not int or not 0 <= i < len(points) for i in drops):
+        raise ValueError("invalid dropout index")
+    if len(set(drops)) != len(drops):
+        raise ValueError("duplicate dropout index")
+    drops = set(drops)
+    tracking = tracking_benchmark(points, fx=fx, fy=fy, cx=cx, cy=cy,
+                                  baseline_m=baseline_m,
+                                  disparity_sigma_px=disparity_sigma_px, seed=seed)
+    truth_pos = stereo_pos = initial
+    rows = []
+    for i, sample in enumerate(tracking["rows"]):
+        target = sample["truth_m"]
+        estimate = None if i in drops else sample["estimate_m"]
+        truth_v = servo_velocity(truth_pos, target, **protocol)
+        stereo_v = servo_velocity(stereo_pos, estimate, **protocol)
+        truth_pos = _finite((p+dt*v for p,v in zip(truth_pos,truth_v)), 3)
+        stereo_pos = _finite((p+dt*v for p,v in zip(stereo_pos,stereo_v)), 3)
+        rows.append(dict(index=i, truth_m=target, estimate_m=estimate,
+                         forced_dropout=i in drops, truth_position_m=truth_pos,
+                         stereo_position_m=stereo_pos, stereo_velocity_m_s=stereo_v))
+    def errors(key):
+        values = [math.dist(r[key], r["truth_m"]) for r in rows]
+        return _finite((math.hypot(*values)/math.sqrt(len(values)), values[-1]), 2)
+    truth_rmse, truth_final = errors("truth_position_m")
+    stereo_rmse, stereo_final = errors("stereo_position_m")
+    return dict(rows=rows, samples=len(rows), forced_dropouts=len(drops),
+                missing_samples=sum(r["estimate_m"] is None for r in rows),
+                truth_rmse_m=truth_rmse, stereo_rmse_m=stereo_rmse,
+                truth_final_error_m=truth_final, stereo_final_error_m=stereo_final)
