@@ -23,6 +23,7 @@ jobs:
       - run: MUJOCO_GL=egl python -m surgiguard.needle_force_control --recovery
       - run: MUJOCO_GL=egl python -m surgiguard.needle_force_control --disturbance
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: surgiguard-needle-v0490
           path: |
@@ -41,3 +42,4 @@ jobs:
             results/needle_mount/
             media/needle_mount/
           if-no-files-found: error
+          retention-days: 1

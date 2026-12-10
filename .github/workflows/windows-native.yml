@@ -9,6 +9,11 @@ on:
       - 'tests/**'
       - 'pyproject.toml'
   workflow_dispatch:
+    inputs:
+      upload_video:
+        description: Upload private simulation media for this run only
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -57,17 +62,40 @@ jobs:
         env:
           MUJOCO_GL: glfw
         run: python -m surgiguard.modular_twin
-      - name: Upload evidence
+      - name: Archive evidence on the Windows runner
+        if: always() && !cancelled()
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:USERPROFILE 'SurgiGuardEvidence'
+          $dest = Join-Path $root "$env:GITHUB_SHA-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          New-Item -ItemType Directory -Path $dest -Force | Out-Null
+          foreach ($relative in @('windows-regression.xml', 'results/modular_twin', 'media/modular_twin')) {
+            if (Test-Path -LiteralPath $relative) {
+              $target = Join-Path $dest $relative
+              New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
+              Copy-Item -LiteralPath $relative -Destination $target -Recurse -Force
+            }
+          }
+          Write-Host "Evidence archive: $dest"
+      - name: Upload compact regression and metrics
         if: always() && !cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: windows-native-${{ github.sha }}
+          name: windows-native-metrics-${{ github.sha }}
           path: |
             windows-regression.xml
             results/modular_twin/
-            media/modular_twin/
+            !results/modular_twin/**/*.mp4
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 3
+      - name: Upload optional private video
+        if: always() && !cancelled() && github.event_name == 'workflow_dispatch' && inputs.upload_video == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-native-video-${{ github.sha }}
+          path: media/modular_twin/
+          if-no-files-found: warn
+          retention-days: 1
       - name: Remove isolated environment
         if: always()
         run: |

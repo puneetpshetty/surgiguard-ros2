@@ -25,6 +25,7 @@ jobs:
       - run: python -m surgiguard.dual_benchmark
       - run: python -m surgiguard.robot_benchmark
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: surgiguard-simulation-results
           path: |
@@ -32,7 +33,7 @@ jobs:
             media/
             dashboard/data.json
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
   physics:
     runs-on: ubuntu-latest
@@ -56,6 +57,7 @@ jobs:
       - run: MUJOCO_GL=egl python -m surgiguard.articulated_wrist
       - run: MUJOCO_GL=egl python -m surgiguard.dual_articulated
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: surgiguard-native-contact-results
           path: |
@@ -76,7 +78,7 @@ jobs:
             results/dual_articulated/
             media/dual_articulated/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
   predictive:
     runs-on: ubuntu-latest
@@ -91,13 +93,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1 libgl1-mesa-dri
       - run: MUJOCO_GL=egl python -m surgiguard.predictive_dual
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: surgiguard-predictive-dual-v018
           path: |
             results/predictive_dual/
             media/predictive_dual/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
   swept_articulated:
     runs-on: ubuntu-latest
@@ -112,13 +115,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri
       - run: MUJOCO_GL=egl python -m surgiguard.swept_dual
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: surgiguard-swept-dual-v019
           path: |
             results/swept_dual/
             media/swept_dual/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
   dynamic_articulated:
     runs-on: ubuntu-latest
@@ -133,13 +137,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1 libgl1-mesa-dri
       - run: MUJOCO_GL=egl python -m surgiguard.dynamic_dual
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: surgiguard-dynamic-dual-v020
           path: |
             results/dynamic_dual/
             media/dynamic_dual/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
   uncertain_articulated:
     runs-on: ubuntu-latest
@@ -154,13 +159,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1 libgl1-mesa-dri
       - run: MUJOCO_GL=egl python -m surgiguard.uncertain_dual
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: surgiguard-uncertain-dual-v021
           path: |
             results/uncertain_dual/
             media/uncertain_dual/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
   multiaxis_articulated:
     runs-on: ubuntu-latest
@@ -175,13 +181,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1 libgl1-mesa-dri
       - run: MUJOCO_GL=egl python -m surgiguard.multiaxis_dual
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: surgiguard-multiaxis-dual-v022
           path: |
             results/multiaxis_dual/
             media/multiaxis_dual/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
   optimized_articulated:
     runs-on: ubuntu-latest
@@ -196,13 +203,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri
       - run: MUJOCO_GL=egl python -m surgiguard.optimized_dual
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: surgiguard-optimized-dual-v023
           path: |
             results/optimized_dual/
             media/optimized_dual/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
   deadline_articulated:
     runs-on: ubuntu-latest
@@ -217,13 +225,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri
       - run: MUJOCO_GL=egl python -m surgiguard.deadline_dual
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: surgiguard-deadline-dual-v024
           path: |
             results/deadline_dual/
             media/deadline_dual/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
   continuous_mpc:
     runs-on: ubuntu-latest
@@ -238,13 +247,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri
       - run: MUJOCO_GL=egl python -m surgiguard.continuous_mpc
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: surgiguard-continuous-mpc-v025
           path: |
             results/continuous_mpc/
             media/continuous_mpc/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
   robust_mpc:
     runs-on: ubuntu-latest
@@ -259,13 +269,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri
       - run: MUJOCO_GL=egl python -m surgiguard.robust_mpc
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: surgiguard-robust-mpc-v026
           path: |
             results/robust_mpc/
             media/robust_mpc/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
   progress_mpc:
     runs-on: ubuntu-latest
@@ -280,13 +291,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1 libgl1-mesa-dri
       - run: MUJOCO_GL=egl python -m surgiguard.progress_mpc
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: surgiguard-progress-mpc-v027
           path: |
             results/progress_mpc/
             media/progress_mpc/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
   challenge_dual:
     runs-on: ubuntu-latest
@@ -301,13 +313,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1 libgl1-mesa-dri
       - run: MUJOCO_GL=egl python -m surgiguard.challenge_dual
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: surgiguard-challenge-dual-v028
           path: |
             results/challenge_dual/
             media/challenge_dual/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
   dropout_hold:
     runs-on: ubuntu-latest
@@ -322,13 +335,14 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri
       - run: MUJOCO_GL=egl python -m surgiguard.dropout_hold
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: surgiguard-dropout-hold-v0291
           path: |
             results/dropout_hold/
             media/dropout_hold/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
 
   risk_fallback:
     runs-on: ubuntu-latest
@@ -343,10 +357,11 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1-mesa-dri
       - run: MUJOCO_GL=egl python -m surgiguard.risk_fallback
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: surgiguard-risk-fallback-v0293
           path: |
             results/risk_fallback/
             media/risk_fallback/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 1
