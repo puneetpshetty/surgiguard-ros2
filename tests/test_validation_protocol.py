@@ -1,0 +1,79 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+
+from surgiguard import validation_protocol as protocol
+
+
+def test_execute_status(tmp_path):
+    result = protocol._execute([sys.executable, "-c", "print('ok')"],
+        cwd=tmp_path, env=None, log=tmp_path / "run.log", timeout=10)
+    assert result == {"status": "passed", "returncode": 0}
+    assert "ok" in (tmp_path / "run.log").read_text()
+
+
+def test_execute_failure(tmp_path):
+    result = protocol._execute([sys.executable, "-c", "raise SystemExit(3)"],
+        cwd=tmp_path, env=None, log=tmp_path / "run.log", timeout=10)
+    assert result == {"status": "failed", "returncode": 3}
+
+
+def test_execute_timeout(tmp_path):
+    result = protocol._execute([sys.executable, "-c", "import time; time.sleep(5)"],
+        cwd=tmp_path, env=None, log=tmp_path / "run.log", timeout=0.1)
+    assert result == {"status": "timeout", "returncode": None}
+
+
+def setup_root(tmp_path, monkeypatch):
+    root = tmp_path / "checkout"
+    (root / "models").mkdir(parents=True)
+    (root / "models/modular_dual.xml").write_text("<mujoco/>")
+    monkeypatch.setattr(protocol, "verify_checkout", lambda *args: None)
+    return root
+
+
+@pytest.mark.parametrize("regression,native,integrity,complete", [
+    ("passed", "passed", "matched_current_revision", True),
+    ("failed", "passed", "matched_current_revision", False),
+    ("passed", "failed", "matched_current_revision", False),
+    ("passed", "passed", "missing_manifest", False)])
+def test_independent_outcomes(tmp_path, monkeypatch, regression, native, integrity, complete):
+    root = setup_root(tmp_path, monkeypatch)
+    output = tmp_path / "evidence"
+    calls = []
+    def execute(argv, **kwargs):
+        calls.append(argv)
+        if "pytest" in argv:
+            (output / "regression.xml").write_text("<testsuites/>")
+            status = regression
+        else:
+            status = native
+        return {"status": status, "returncode": 0 if status == "passed" else 1}
+    monkeypatch.setattr(protocol, "_execute", execute)
+    monkeypatch.setattr(protocol, "inspect_native_evidence",
+                        lambda *a, **k: {"status": integrity})
+    result = protocol.run_protocol(root, output, source_sha="a"*40)
+    assert len(calls) == 2
+    assert result["protocol_complete"] is complete
+    assert result["clinical_validation"] == "not_assessed"
+    assert result == json.loads((output / "validation.json").read_text())
+
+
+def test_refuse_existing_output(tmp_path, monkeypatch):
+    root = setup_root(tmp_path, monkeypatch)
+    with pytest.raises(FileExistsError):
+        protocol.run_protocol(root, tmp_path, source_sha="a"*40)
+
+
+def test_refuse_checkout_output(tmp_path, monkeypatch):
+    root = setup_root(tmp_path, monkeypatch)
+    with pytest.raises(ValueError, match="outside"):
+        protocol.run_protocol(root, root / "results", source_sha="a"*40)
+
+
+def test_verify_invalid_revision(tmp_path):
+    with pytest.raises(ValueError, match="full lowercase"):
+        protocol.verify_checkout(tmp_path, "bad")

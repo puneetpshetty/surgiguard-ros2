@@ -1,0 +1,108 @@
+"""Local, revision-scoped synthetic validation; no hosted CI or media upload."""
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+from .evidence_inventory import _valid_sha
+from .native_evidence import inspect_native_evidence
+
+REGRESSION = (
+    "tests/test_modular_twin.py", "tests/test_needle_grasp_fixture.py",
+    "tests/test_tissue_surrogate.py", "tests/test_motion_conditioning.py",
+    "tests/test_orthopedic_boundary.py", "tests/test_stereo_geometry.py",
+    "tests/test_evidence_inventory.py", "tests/test_artifact_integrity.py",
+    "tests/test_native_evidence.py", "tests/test_validation_protocol.py",
+)
+
+
+def verify_checkout(root, source_sha):
+    if not _valid_sha(source_sha):
+        raise ValueError("full lowercase source SHA required")
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+    if Path(git("rev-parse", "--show-toplevel")).resolve() != root.resolve():
+        raise ValueError("repository root required")
+    if git("rev-parse", "HEAD") != source_sha:
+        raise ValueError("checkout revision mismatch")
+    if git("status", "--porcelain", "--untracked-files=all"):
+        raise ValueError("clean checkout required")
+
+
+def _execute(argv, *, cwd, env, log, timeout):
+    with log.open("wb") as stream:
+        try:
+            completed = subprocess.run(argv, cwd=cwd, env=env, stdout=stream,
+                                       stderr=subprocess.STDOUT, timeout=timeout,
+                                       check=False)
+        except subprocess.TimeoutExpired:
+            return dict(status="timeout", returncode=None)
+        except OSError:
+            return dict(status="execution_error", returncode=None)
+    return dict(status="passed" if completed.returncode == 0 else "failed",
+                returncode=completed.returncode)
+
+
+def run_protocol(root, output, *, source_sha, timeout=600):
+    """Run independent targeted regression and nominal native simulation."""
+    root, output = Path(root).resolve(), Path(output).resolve()
+    if type(timeout) is not int or timeout <= 0:
+        raise ValueError("positive integer timeout required")
+    verify_checkout(root, source_sha)
+    if output == root or root in output.parents:
+        raise ValueError("output must be outside the checkout")
+    output.mkdir(parents=True, exist_ok=False)
+    # The modular model has no external mesh assets; copy the exact model.
+    (output / "models").mkdir()
+    shutil.copyfile(root / "models/modular_dual.xml",
+                    output / "models/modular_dual.xml")
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(root)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    regression = _execute(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+         *REGRESSION, "--junitxml", str(output / "regression.xml")],
+        cwd=root, env=env, log=output / "regression.log", timeout=timeout)
+    native = _execute(
+        [sys.executable, "-m", "surgiguard.modular_twin", "--no-video",
+         "--source-sha", source_sha], cwd=output, env=env,
+        log=output / "native.log", timeout=timeout)
+    evidence = inspect_native_evidence(output / "results/modular_twin",
+                                       source_sha=source_sha)
+    # A successful subprocess alone cannot establish complete evidence.
+    complete = (regression["status"] == native["status"] == "passed"
+                and evidence["status"] == "matched_current_revision"
+                and (output / "regression.xml").is_file()
+                and (output / "regression.xml").stat().st_size > 0)
+    result = dict(source_sha=source_sha, scope="targeted_synthetic_validation",
+                  regression=regression, native_execution=native,
+                  native_evidence=evidence, protocol_complete=complete,
+                  clinical_validation="not_assessed",
+                  pending_checks=["full_regression", "experimental_native_integration",
+                                  "video_review"])
+    (output / "validation.json").write_text(
+        json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return result
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source-sha", required=True)
+    parser.add_argument("--repo-root", type=Path, default=Path.cwd())
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--timeout", type=int, default=600)
+    args = parser.parse_args(argv)
+    try:
+        result = run_protocol(args.repo_root, args.output,
+                              source_sha=args.source_sha, timeout=args.timeout)
+    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0 if result["protocol_complete"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
