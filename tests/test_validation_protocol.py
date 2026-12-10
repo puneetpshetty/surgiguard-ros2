@@ -35,19 +35,21 @@ def setup_root(tmp_path, monkeypatch):
     return root
 
 
-@pytest.mark.parametrize("regression,native,integrity,complete", [
-    ("passed", "passed", "matched_current_revision", True),
-    ("failed", "passed", "matched_current_revision", False),
-    ("passed", "failed", "matched_current_revision", False),
-    ("passed", "passed", "missing_manifest", False)])
-def test_independent_outcomes(tmp_path, monkeypatch, regression, native, integrity, complete):
+@pytest.mark.parametrize("regression,native,integrity,junit,complete", [
+    ("passed", "passed", "matched_current_revision", "<testsuite><testcase/></testsuite>", True),
+    ("failed", "passed", "matched_current_revision", "<testsuite><testcase/></testsuite>", False),
+    ("passed", "failed", "matched_current_revision", "<testsuite><testcase/></testsuite>", False),
+    ("passed", "passed", "missing_manifest", "<testsuite><testcase/></testsuite>", False),
+    ("passed", "passed", "matched_current_revision", "<testsuites/>", False),
+    ("passed", "passed", "matched_current_revision", "<testsuite><testcase><skipped/></testcase></testsuite>", False)])
+def test_independent_outcomes(tmp_path, monkeypatch, regression, native, integrity, junit, complete):
     root = setup_root(tmp_path, monkeypatch)
     output = tmp_path / "evidence"
     calls = []
     def execute(argv, **kwargs):
         calls.append(argv)
         if "pytest" in argv:
-            (output / "regression.xml").write_text("<testsuites/>")
+            (output / "regression.xml").write_text(junit)
             status = regression
         elif "surgiguard.modular_twin" in argv:
             status = native

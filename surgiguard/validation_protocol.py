@@ -9,6 +9,7 @@ import sys
 
 from .evidence_inventory import _valid_sha
 from .native_evidence import inspect_native_evidence
+from .junit_evidence import inspect_junit
 
 REGRESSION = (
     "tests/test_modular_twin.py", "tests/test_needle_grasp_fixture.py",
@@ -18,6 +19,7 @@ REGRESSION = (
     "tests/test_native_evidence.py", "tests/test_validation_protocol.py",
     "tests/test_experiment_evidence.py",
     "tests/test_benchmark_assessment.py",
+    "tests/test_junit_evidence.py",
 )
 
 
@@ -74,11 +76,11 @@ def run_protocol(root, output, *, source_sha, timeout=600):
         log=output / "native.log", timeout=timeout)
     evidence = inspect_native_evidence(output / "results/modular_twin",
                                        source_sha=source_sha)
+    junit = inspect_junit(output / "regression.xml")
     # A successful subprocess alone cannot establish complete evidence.
     complete = (regression["status"] == native["status"] == "passed"
                 and evidence["status"] == "matched_current_revision"
-                and (output / "regression.xml").is_file()
-                and (output / "regression.xml").stat().st_size > 0)
+                and junit["status"] == "passed")
     from .evidence_inventory import EXPERIMENTS
     from .experiment_evidence import collect_experiments
     experiments_root = output / "experiments"
@@ -99,7 +101,8 @@ def run_protocol(root, output, *, source_sha, timeout=600):
         and experimental["inventory"]["counts"]["current_revision"] == len(EXPERIMENTS))
     complete = complete and experimental_complete
     result = dict(source_sha=source_sha, scope="targeted_synthetic_validation",
-                  regression=regression, native_execution=native,
+                  regression=regression, regression_evidence=junit,
+                  native_execution=native,
                   native_evidence=evidence, experimental_evidence=experimental,
                   protocol_complete=complete,
                   clinical_validation="not_assessed",

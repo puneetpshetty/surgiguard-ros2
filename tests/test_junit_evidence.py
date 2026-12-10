@@ -1,0 +1,29 @@
+import pytest
+
+from surgiguard.junit_evidence import inspect_junit
+
+
+@pytest.mark.parametrize("xml,status", [
+    (None, "missing"), ("<broken", "invalid"),
+    ("<testsuites/>", "empty"),
+    ('<testsuite tests="1"><testcase/></testsuite>', "passed"),
+    ('<testsuite><testcase><skipped/></testcase></testsuite>', "incomplete"),
+    ('<testsuite><testcase><failure/></testcase></testsuite>', "failed"),
+    ('<testsuite><testcase><error/></testcase></testsuite>', "failed"),
+    ('<testsuite tests="2"><testcase/></testsuite>', "invalid"),
+    ('<testsuite><testcase><failure/><skipped/></testcase></testsuite>', "invalid"),
+])
+def test_junit_status(tmp_path, xml, status):
+    path = tmp_path / "report.xml"
+    if xml is not None:
+        path.write_text(xml, encoding="utf-8")
+    assert inspect_junit(path)["status"] == status
+
+
+def test_counts(tmp_path):
+    path = tmp_path / "report.xml"
+    path.write_text('<testsuites><testsuite tests="3" failures="1" errors="0" skipped="1">'
+                    '<testcase/><testcase><failure/></testcase><testcase><skipped/></testcase>'
+                    '</testsuite></testsuites>', encoding="utf-8")
+    assert inspect_junit(path) == dict(status="failed", tests=3, passed=1,
+                                      failures=1, errors=0, skipped=1)

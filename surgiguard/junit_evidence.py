@@ -1,0 +1,47 @@
+"""Inspect pytest JUnit evidence without inferring clinical validation."""
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+
+def inspect_junit(path):
+    """Require nonempty, unskipped, failure-free testcase evidence."""
+    result = dict(status="invalid", tests=0, passed=0, failures=0, errors=0, skipped=0)
+    try:
+        root = ET.parse(Path(path)).getroot()
+    except FileNotFoundError:
+        return dict(result, status="missing")
+    except (OSError, ET.ParseError):
+        return result
+    if root.tag not in ("testsuite", "testsuites"):
+        return result
+    cases = list(root.iter("testcase"))
+    result["tests"] = len(cases)
+    for case in cases:
+        outcomes = [child.tag for child in case if child.tag in ("failure", "error", "skipped")]
+        if len(outcomes) > 1:
+            return dict(result, status="invalid")
+        key = {"failure": "failures", "error": "errors", "skipped": "skipped"}.get(
+            outcomes[0] if outcomes else None, "passed")
+        result[key] += 1
+    for suite in root.iter("testsuite"):
+        suite_cases = list(suite.iter("testcase"))
+        expected = {"tests": len(suite_cases),
+                    "failures": sum(c.find("failure") is not None for c in suite_cases),
+                    "errors": sum(c.find("error") is not None for c in suite_cases),
+                    "skipped": sum(c.find("skipped") is not None for c in suite_cases)}
+        for key, value in expected.items():
+            if key in suite.attrib:
+                try:
+                    if int(suite.attrib[key]) != value:
+                        return result
+                except ValueError:
+                    return result
+    if not cases:
+        result["status"] = "empty"
+    elif result["failures"] or result["errors"]:
+        result["status"] = "failed"
+    elif result["skipped"]:
+        result["status"] = "incomplete"
+    else:
+        result["status"] = "passed"
+    return result
