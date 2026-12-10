@@ -87,3 +87,7 @@ Add matched ideal truth-guided and stereo-guided sampled paths with shared initi
 
 ## v0.89.0 deterministic stereo servo evidence
 Add CSV telemetry and JSON summary from one matched synthetic servo run, with explicit SI post-step time, missing estimate fields, dropout flags, complete protocol and caller-asserted full source SHA. Five regression cases added; execution pending. No native dynamics or clinical claims. Preserve existing gates and validation/video backlog. Next: digital twin integration planning and report evidence inventory.
+
+
+## v0.90.0 revision-aware evidence inventory
+Add a read-only inventory of registered synthetic experiment summaries, distinguishing missing, invalid, other-revision and current-revision evidence. A matching caller-asserted SHA is not authentication or a test pass. No native integration or clinical claim. Regression execution pending; retain native validation and video backlog. Next: connect inventory to consolidated report CLI.
