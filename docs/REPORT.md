@@ -91,3 +91,7 @@ Add CSV telemetry and JSON summary from one matched synthetic servo run, with ex
 
 ## v0.90.0 revision-aware evidence inventory
 Add a read-only inventory of registered synthetic experiment summaries, distinguishing missing, invalid, other-revision and current-revision evidence. A matching caller-asserted SHA is not authentication or a test pass. No native integration or clinical claim. Regression execution pending; retain native validation and video backlog. Next: connect inventory to consolidated report CLI.
+
+
+## v0.91.0 consolidated evidence report CLI
+Add read-only `python -m surgiguard.evidence_inventory --source-sha SHA` with optional explicit JSON paths `--grasp`, `--suture`, `--motion-conditioning`, `--boundary`, `--stereo-servo`. Deterministic JSON reports provenance and explicitly marks validation not assessed; unreadable or malformed files fail visibly. Four regression cases added; execution pending. No native integration, clinical claim or new measurements. Preserve all gates and validation/video backlog. Next: consolidated native validation backlog and artifact linkage.

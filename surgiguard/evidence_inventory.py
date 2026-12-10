@@ -32,3 +32,36 @@ def evidence_inventory(summaries, *, source_sha):
     return dict(source_sha=source_sha, rows=rows,
                 counts={status: sum(row["status"] == status for row in rows)
                         for status in ("missing", "invalid", "other_revision", "current_revision")})
+
+
+def main(argv=None):
+    """Read explicitly supplied JSON summaries and emit provenance-only JSON."""
+    import argparse
+    import json
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source-sha", required=True)
+    for name in EXPERIMENTS:
+        parser.add_argument("--" + name.replace("_", "-"), type=Path)
+    args = parser.parse_args(argv)
+    summaries = {}
+    for name in EXPERIMENTS:
+        path = getattr(args, name)
+        if path is not None:
+            try:
+                summaries[name] = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                parser.error(f"{name}: {exc}")
+    try:
+        result = evidence_inventory(summaries, source_sha=args.source_sha)
+    except ValueError as exc:
+        parser.error(str(exc))
+    result["scope"] = "synthetic_provenance_only"
+    result["validation"] = "not_assessed"
+    print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
