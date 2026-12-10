@@ -16,6 +16,7 @@ REGRESSION = (
     "tests/test_orthopedic_boundary.py", "tests/test_stereo_geometry.py",
     "tests/test_evidence_inventory.py", "tests/test_artifact_integrity.py",
     "tests/test_native_evidence.py", "tests/test_validation_protocol.py",
+    "tests/test_experiment_evidence.py",
 )
 
 
@@ -77,9 +78,29 @@ def run_protocol(root, output, *, source_sha, timeout=600):
                 and evidence["status"] == "matched_current_revision"
                 and (output / "regression.xml").is_file()
                 and (output / "regression.xml").stat().st_size > 0)
+    from .evidence_inventory import EXPERIMENTS
+    from .experiment_evidence import collect_experiments
+    experiments_root = output / "experiments"
+    experiments_root.mkdir()
+    outcomes = {}
+    for name in EXPERIMENTS:
+        module = "surgiguard.needle_grasp_runner" if name == "grasp" else "surgiguard.experiment_evidence"
+        command = [sys.executable, "-m", module]
+        if name != "grasp":
+            command.append(name)
+        command.extend([str(experiments_root / name), "--source-sha", source_sha])
+        outcomes[name] = _execute(command, cwd=output, env=env,
+                                  log=output / f"{name}.log", timeout=timeout)
+    experimental = collect_experiments(experiments_root, source_sha=source_sha)
+    experimental["execution"] = outcomes
+    experimental_complete = (
+        all(row["status"] == "passed" for row in outcomes.values())
+        and experimental["inventory"]["counts"]["current_revision"] == len(EXPERIMENTS))
+    complete = complete and experimental_complete
     result = dict(source_sha=source_sha, scope="targeted_synthetic_validation",
                   regression=regression, native_execution=native,
-                  native_evidence=evidence, protocol_complete=complete,
+                  native_evidence=evidence, experimental_evidence=experimental,
+                  protocol_complete=complete,
                   clinical_validation="not_assessed",
                   pending_checks=["full_regression", "experimental_native_integration",
                                   "video_review"])

@@ -49,14 +49,20 @@ def test_independent_outcomes(tmp_path, monkeypatch, regression, native, integri
         if "pytest" in argv:
             (output / "regression.xml").write_text("<testsuites/>")
             status = regression
-        else:
+        elif "surgiguard.modular_twin" in argv:
             status = native
+        else:
+            folder = Path(argv[-3])
+            folder.mkdir()
+            (folder / "summary.json").write_text(json.dumps({"source_sha": "a"*40}))
+            (folder / "telemetry.csv").write_text("header\n1\n")
+            status = "passed"
         return {"status": status, "returncode": 0 if status == "passed" else 1}
     monkeypatch.setattr(protocol, "_execute", execute)
     monkeypatch.setattr(protocol, "inspect_native_evidence",
                         lambda *a, **k: {"status": integrity})
     result = protocol.run_protocol(root, output, source_sha="a"*40)
-    assert len(calls) == 2
+    assert len(calls) == 7
     assert result["protocol_complete"] is complete
     assert result["clinical_validation"] == "not_assessed"
     assert result == json.loads((output / "validation.json").read_text())
