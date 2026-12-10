@@ -170,3 +170,42 @@ def servo_trajectory_benchmark(points_m, initial_m, *, fx, fy, cx, cy,
                 missing_samples=sum(r["estimate_m"] is None for r in rows),
                 truth_rmse_m=truth_rmse, stereo_rmse_m=stereo_rmse,
                 truth_final_error_m=truth_final, stereo_final_error_m=stereo_final)
+
+
+def servo_evidence(points_m, initial_m, *, source_sha, fx, fy, cx, cy,
+                   baseline_m, gain_per_s, max_speed_m_s, dt_s,
+                   disparity_sigma_px=0.5, seed=8800, dropout_indices=()):
+    """Return deterministic CSV telemetry and JSON summary from one synthetic run."""
+    import csv
+    import io
+    import json
+    import re
+    if not isinstance(source_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", source_sha):
+        raise ValueError("full lowercase source SHA required")
+    points = [_finite(p, 3) for p in points_m]
+    initial = _finite(initial_m, 3)
+    drops = tuple(dropout_indices)
+    protocol = dict(fx=float(fx), fy=float(fy), cx=float(cx), cy=float(cy),
+                    baseline_m=float(baseline_m), gain_per_s=float(gain_per_s),
+                    max_speed_m_s=float(max_speed_m_s), dt_s=float(dt_s),
+                    disparity_sigma_px=float(disparity_sigma_px), seed=seed,
+                    dropout_indices=drops)
+    result = servo_trajectory_benchmark(points, initial, **protocol)
+    protocol["dropout_indices"] = sorted(drops)
+    stream = io.StringIO(newline="")
+    writer = csv.writer(stream, lineterminator="\n")
+    vectors = ("truth_m", "estimate_m", "truth_position_m",
+               "stereo_position_m", "stereo_velocity_m_s")
+    writer.writerow(["index", "post_step_time_s", "forced_dropout", "missing"] +
+                    [f"{key}_{axis}" for key in vectors for axis in "xyz"])
+    for row in result["rows"]:
+        time_s, = _finite(((row["index"] + 1) * protocol["dt_s"],), 1)
+        values = [row["index"], time_s, int(row["forced_dropout"]),
+                  int(row["estimate_m"] is None)]
+        for key in vectors:
+            values.extend(row[key] if row[key] is not None else ("", "", ""))
+        writer.writerow(values)
+    summary = {k: v for k, v in result.items() if k != "rows"}
+    summary.update(source_sha=source_sha, evidence_type="synthetic_ideal_kinematics",
+                   protocol=protocol, initial_m=initial)
+    return stream.getvalue(), json.dumps(summary, sort_keys=True, allow_nan=False, indent=2) + "\n"

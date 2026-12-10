@@ -138,3 +138,35 @@ def test_servo_trajectory_invalid_dropout(drops):
     with pytest.raises(ValueError):
         servo_trajectory_benchmark([(0,0,.5)]*3, (0,0,.2),
                                    dropout_indices=drops, **K, **SERVO)
+
+
+from surgiguard.stereo_geometry import servo_evidence
+
+
+def test_servo_evidence_repeatable_and_missing():
+    import csv
+    import io
+    import json
+    args = dict(source_sha="a"*40, dropout_indices=[2, 0],
+                disparity_sigma_px=0, **K, **SERVO)
+    points = [(0,0,.5)]*4
+    csv_text, summary_text = servo_evidence(points, (0,0,.2), **args)
+    assert (csv_text, summary_text) == servo_evidence(points, (0,0,.2), **args)
+    rows = list(csv.DictReader(io.StringIO(csv_text)))
+    summary = json.loads(summary_text)
+    assert summary["source_sha"] == "a"*40
+    assert summary["protocol"]["dropout_indices"] == [0,2]
+    assert summary["missing_samples"] == 2
+    assert rows[0]["estimate_m_z"] == ""
+    assert rows[0]["stereo_velocity_m_s_z"] == "0.0"
+    assert float(rows[1]["post_step_time_s"]) == pytest.approx(.2)
+    expected = servo_trajectory_benchmark(points, (0,0,.2),
+                                         dropout_indices=[2,0],
+                                         disparity_sigma_px=0, **K, **SERVO)
+    assert summary["stereo_rmse_m"] == expected["stereo_rmse_m"]
+
+
+@pytest.mark.parametrize("sha", ["", "a"*39, "g"*40, None])
+def test_servo_evidence_invalid_sha(sha):
+    with pytest.raises(ValueError):
+        servo_evidence([(0,0,.5)], (0,0,.2), source_sha=sha, **K, **SERVO)
