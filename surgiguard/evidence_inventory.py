@@ -53,6 +53,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-sha", required=True)
     parser.add_argument("--artifact-manifest", type=Path)
+    parser.add_argument("--native-directory", type=Path)
     for name in EXPERIMENTS:
         parser.add_argument("--" + name.replace("_", "-"), type=Path)
     args = parser.parse_args(argv)
@@ -82,6 +83,10 @@ def main(argv=None):
                 manifest, summary_bytes, source_sha=args.source_sha)
         except (OSError, ValueError) as exc:
             parser.error(f"artifact manifest: {exc}")
+    if args.native_directory is not None:
+        from .native_evidence import inspect_native_evidence
+        result["native_evidence"] = inspect_native_evidence(
+            args.native_directory, source_sha=args.source_sha)
     print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     return 0
 
