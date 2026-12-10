@@ -39,3 +39,38 @@ def test_zero_uncertainty():
 def test_invalid_uncertainty(d,s):
     with pytest.raises(ValueError):
         depth_uncertainty(d,s,fx=600,baseline_m=.05)
+
+
+from surgiguard.stereo_geometry import tracking_benchmark
+
+
+def test_tracking_zero_noise():
+    points = [(0., 0., .5), (.03, -.02, .2)]
+    r = tracking_benchmark(points, disparity_sigma_px=0, **K)
+    assert r["accepted"] == 2 and r["rejected"] == 0
+    assert r["position_rmse_m"] == pytest.approx(0., abs=1e-12)
+    assert r["predicted_depth_rms_sigma_m"] == 0
+
+
+def test_tracking_repeatability_and_small_noise():
+    points = [(0., 0., .5)] * 2000
+    r = tracking_benchmark(points, seed=42, **K)
+    assert r == tracking_benchmark(points, seed=42, **K)
+    assert r["accepted"] == len(points)
+    assert r["depth_rmse_m"] == pytest.approx(r["predicted_depth_rms_sigma_m"], rel=.1)
+
+
+def test_tracking_rejection(monkeypatch):
+    import random
+    monkeypatch.setattr(random.Random, "gauss", lambda *args: 1000.)
+    r = tracking_benchmark([(0., 0., .5)], **K)
+    assert r["rejected"] == 1 and r["accepted"] == 0
+    assert r["depth_rmse_m"] is None
+    assert r["rows"][0]["estimate_m"] is None
+
+
+@pytest.mark.parametrize("points,sigma", [([], .5), ([(0,0,-1)], .5),
+                                         ([(0,0,1)], -1), ([(0,0,1)], float("nan"))])
+def test_tracking_invalid(points, sigma):
+    with pytest.raises(ValueError):
+        tracking_benchmark(points, disparity_sigma_px=sigma, **K)
