@@ -52,15 +52,19 @@ def main(argv=None):
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-sha", required=True)
+    parser.add_argument("--artifact-manifest", type=Path)
     for name in EXPERIMENTS:
         parser.add_argument("--" + name.replace("_", "-"), type=Path)
     args = parser.parse_args(argv)
     summaries = {}
+    summary_bytes = {}
     for name in EXPERIMENTS:
         path = getattr(args, name)
         if path is not None:
             try:
-                summaries[name] = json.loads(path.read_text(encoding="utf-8"))
+                raw = path.read_bytes()
+                summaries[name] = json.loads(raw.decode("utf-8"))
+                summary_bytes[name] = (summaries[name], raw)
             except (OSError, ValueError) as exc:
                 parser.error(f"{name}: {exc}")
     try:
@@ -70,6 +74,14 @@ def main(argv=None):
     result["scope"] = "synthetic_provenance_only"
     result["validation"] = "not_assessed"
     result["validation_backlog"] = validation_backlog(result)
+    if args.artifact_manifest is not None:
+        from .artifact_integrity import check_summary_manifest
+        try:
+            manifest = json.loads(args.artifact_manifest.read_text(encoding="utf-8"))
+            result["artifact_integrity"] = check_summary_manifest(
+                manifest, summary_bytes, source_sha=args.source_sha)
+        except (OSError, ValueError) as exc:
+            parser.error(f"artifact manifest: {exc}")
     print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     return 0
 

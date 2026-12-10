@@ -99,3 +99,6 @@ Add read-only `python -m surgiguard.evidence_inventory --source-sha SHA` with op
 
 ## v0.92.0 revision-linked validation backlog
 Extend consolidated JSON report with per-experiment pending regression, native integration and artifact review checks, retaining evidence status and source SHA even for other-revision summaries. Current provenance never clears validation requirements. Two regression cases added; execution pending. No new native measurements or clinical claims. Existing gates and video backlog unchanged. Next: explicit artifact manifest linkage with revision and integrity checks.
+
+## v0.93.0 summary artifact integrity
+Add optional `--artifact-manifest` JSON mapping registered experiment names to caller-asserted `source_sha` and `summary_sha256`; compare exact bytes of explicitly supplied summary files, report missing/invalid/mismatched/current/other-revision states. No manifest-selected paths, authentication, native validation, or clinical claim. Eight targeted tests passed locally, including the CLI regression, with tested Git blob identities verified; full suite and native validation pending. Preserve all validation backlog and storage mitigation. Next: native evidence generation and report linkage.
