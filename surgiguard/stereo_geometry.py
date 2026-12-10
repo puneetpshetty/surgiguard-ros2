@@ -42,3 +42,16 @@ def reconstruct_stereo(left_uv, right_uv, *, fx, fy, cx, cy, baseline_m,
     if not math.isfinite(z) or z <= 0:
         raise ValueError("invalid depth")
     return _finite(((ul-cx)/fx*z, (vl-cy)/fy*z, z), 3)
+
+def depth_uncertainty(disparity_px, disparity_sigma_px, *, fx, baseline_m):
+    """Return depth and first-order standard deviation in metres.
+
+    Assumes fixed calibration and small disparity noise; not a confidence bound.
+    """
+    d, sigma, fx, b = _finite((disparity_px, disparity_sigma_px, fx, baseline_m), 4)
+    if min(d, fx, b) <= 0 or sigma < 0:
+        raise ValueError("invalid disparity uncertainty protocol")
+    z = (fx / d) * b
+    if z <= 0:
+        raise ValueError("invalid depth")
+    return _finite((z, z * (sigma / d)), 2)

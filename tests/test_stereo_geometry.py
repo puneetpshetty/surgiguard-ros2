@@ -21,3 +21,21 @@ def test_invalid_point(point):
 def test_invalid_match(right):
     with pytest.raises(ValueError):
         reconstruct_stereo((320,240), right, **K)
+
+from surgiguard.stereo_geometry import depth_uncertainty
+
+
+def test_depth_uncertainty_scaling():
+    assert depth_uncertainty(60, .5, fx=600, baseline_m=.05) == pytest.approx((.5, .5*.5/60))
+    z, sigma = depth_uncertainty(30, .5, fx=600, baseline_m=.05)
+    assert (z, sigma) == pytest.approx((1., 1./60))
+
+
+def test_zero_uncertainty():
+    assert depth_uncertainty(60, 0, fx=600, baseline_m=.05) == pytest.approx((.5, 0))
+
+
+@pytest.mark.parametrize("d,s", [(0,1), (-1,1), (1,-1), (1,float("nan"))])
+def test_invalid_uncertainty(d,s):
+    with pytest.raises(ValueError):
+        depth_uncertainty(d,s,fx=600,baseline_m=.05)

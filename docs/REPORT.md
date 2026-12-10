@@ -67,3 +67,7 @@ Add deterministic SI CSV and JSON from the same matched corner trajectory, with 
 
 ## v0.84.0 rectified synthetic stereo geometry
 Add independent ideal rectified pinhole projection and disparity reconstruction, explicit pixel intrinsics and SI baseline/depth, positive-depth and finite-input checks. Nine parameterized regression cases added; execution pending. No image matching, calibration, native coupling or clinical claims. Preserve prior gates and native validation/video backlog. Next: disparity uncertainty and tracking benchmark.
+
+
+## v0.85.0 stereo depth uncertainty
+Add first-order disparity-to-depth standard deviation with fixed calibration, explicit pixel/SI units and finite input/output checks. Six regression cases added; execution pending. Small-noise approximation only, not a confidence bound, native measurement or clinical claim. Existing gates and validation/video backlog retained. Next: synthetic tracking benchmark.
