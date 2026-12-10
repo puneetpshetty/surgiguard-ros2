@@ -34,6 +34,16 @@ def evidence_inventory(summaries, *, source_sha):
                         for status in ("missing", "invalid", "other_revision", "current_revision")})
 
 
+def validation_backlog(inventory):
+    """List required checks without treating provenance as validation."""
+    return [
+        dict(experiment=row["experiment"], evidence_status=row["status"],
+             evidence_source_sha=row["source_sha"],
+             pending_checks=["regression", "native_integration", "artifact_review"])
+        for row in inventory["rows"]
+    ]
+
+
 def main(argv=None):
     """Read explicitly supplied JSON summaries and emit provenance-only JSON."""
     import argparse
@@ -59,6 +69,7 @@ def main(argv=None):
         parser.error(str(exc))
     result["scope"] = "synthetic_provenance_only"
     result["validation"] = "not_assessed"
+    result["validation_backlog"] = validation_backlog(result)
     print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     return 0
 

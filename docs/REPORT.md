@@ -95,3 +95,7 @@ Add a read-only inventory of registered synthetic experiment summaries, distingu
 
 ## v0.91.0 consolidated evidence report CLI
 Add read-only `python -m surgiguard.evidence_inventory --source-sha SHA` with optional explicit JSON paths `--grasp`, `--suture`, `--motion-conditioning`, `--boundary`, `--stereo-servo`. Deterministic JSON reports provenance and explicitly marks validation not assessed; unreadable or malformed files fail visibly. Four regression cases added; execution pending. No native integration, clinical claim or new measurements. Preserve all gates and validation/video backlog. Next: consolidated native validation backlog and artifact linkage.
+
+
+## v0.92.0 revision-linked validation backlog
+Extend consolidated JSON report with per-experiment pending regression, native integration and artifact review checks, retaining evidence status and source SHA even for other-revision summaries. Current provenance never clears validation requirements. Two regression cases added; execution pending. No new native measurements or clinical claims. Existing gates and video backlog unchanged. Next: explicit artifact manifest linkage with revision and integrity checks.

@@ -63,3 +63,28 @@ def test_report_cli_invalid_summary(tmp_path, capsys):
     path.write_text("null", encoding="utf-8")
     assert main(["--source-sha", "a"*40, "--boundary", str(path)]) == 0
     assert json.loads(capsys.readouterr().out)["counts"]["invalid"] == 1
+
+
+def test_backlog_preserves_revision_without_claiming_pass():
+    from surgiguard.evidence_inventory import validation_backlog
+    inventory = evidence_inventory({"grasp": {"source_sha": "a"*40},
+                                    "suture": {"source_sha": "b"*40}},
+                                   source_sha="a"*40)
+    rows = validation_backlog(inventory)
+    assert len(rows) == len(EXPERIMENTS)
+    assert rows[0]["evidence_status"] == "current_revision"
+    assert rows[1]["evidence_source_sha"] == "b"*40
+    assert rows[2]["evidence_source_sha"] is None
+    assert all(row["pending_checks"] == [
+        "regression", "native_integration", "artifact_review"] for row in rows)
+    assert "pending_checks" not in inventory["rows"][0]
+
+
+def test_cli_backlog(tmp_path, capsys):
+    import json
+    from surgiguard.evidence_inventory import main
+    assert main(["--source-sha", "a"*40]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert len(report["validation_backlog"]) == len(EXPERIMENTS)
+    assert all(row["evidence_status"] == "missing"
+               for row in report["validation_backlog"])
