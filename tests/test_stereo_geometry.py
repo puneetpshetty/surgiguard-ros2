@@ -74,3 +74,34 @@ def test_tracking_rejection(monkeypatch):
 def test_tracking_invalid(points, sigma):
     with pytest.raises(ValueError):
         tracking_benchmark(points, disparity_sigma_px=sigma, **K)
+
+
+from surgiguard.stereo_geometry import servo_velocity
+
+
+def test_servo_norm_limit():
+    v = servo_velocity((0,0,0), (3,4,0), gain_per_s=2,
+                       max_speed_m_s=.1, dt_s=.01)
+    assert v == pytest.approx((.06,.08,0))
+
+
+def test_servo_no_overshoot():
+    assert servo_velocity((0,0,0), (.01,0,0), gain_per_s=100,
+                          max_speed_m_s=1, dt_s=.1) == pytest.approx((.1,0,0))
+
+
+@pytest.mark.parametrize("target", [None, (0,0,0)])
+def test_servo_hold(target):
+    assert servo_velocity((0,0,0), target, gain_per_s=2,
+                          max_speed_m_s=.1, dt_s=.01) == (0,0,0)
+
+
+@pytest.mark.parametrize("gain,speed,dt", [(-1,1,1),(1,-1,1),(1,1,0),(1,1,float("nan"))])
+def test_servo_invalid(gain,speed,dt):
+    with pytest.raises(ValueError):
+        servo_velocity((0,0,0),(1,0,0),gain_per_s=gain,max_speed_m_s=speed,dt_s=dt)
+
+
+def test_servo_invalid_target():
+    with pytest.raises(ValueError):
+        servo_velocity((0,0,0),(float("nan"),0,0),gain_per_s=1,max_speed_m_s=1,dt_s=1)

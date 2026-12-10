@@ -101,3 +101,25 @@ def tracking_benchmark(points_m, *, fx, fy, cx, cy, baseline_m,
                 rejected=len(rows)-len(accepted), position_rmse_m=metrics[0],
                 depth_rmse_m=metrics[1], predicted_depth_rms_sigma_m=metrics[2],
                 rows=rows)
+
+
+def servo_velocity(current_m, target_m, *, gain_per_s, max_speed_m_s, dt_s):
+    """Bounded Cartesian command in the same frame; None target holds position.
+
+    Ideal sampled kinematics only; downstream safety gates remain required.
+    """
+    current = _finite(current_m, 3)
+    gain, speed, dt = _finite((gain_per_s, max_speed_m_s, dt_s), 3)
+    if gain < 0 or speed < 0 or dt <= 0:
+        raise ValueError("invalid servo protocol")
+    if target_m is None:
+        return (0., 0., 0.)
+    target = _finite(target_m, 3)
+    error = _finite((t-c for t,c in zip(target,current)), 3)
+    distance = math.hypot(*error)
+    if not math.isfinite(distance):
+        raise ValueError("nonfinite error norm")
+    if distance == 0 or gain == 0 or speed == 0:
+        return (0., 0., 0.)
+    magnitude = min(speed, gain*distance, distance/dt)
+    return _finite((magnitude*(e/distance) for e in error), 3)

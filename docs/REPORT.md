@@ -75,3 +75,7 @@ Add first-order disparity-to-depth standard deviation with fixed calibration, ex
 
 ## v0.86.0 synthetic stereo tracking benchmark
 Add seeded matched 3D point tracking with right horizontal pixel noise, explicit rejection counts, position/depth RMSE and first-order predicted depth RMS sigma conditional on accepted samples. Seven regression cases added; execution pending. No image matching, native coupling or clinical claims. Prior Windows runner evidence at d46fca97: 191 tests passed, one SciPy DLL application-control failure; native modular twin rendered successfully (2000 steps, 128 parity configurations, zero nominal contact samples). Preserve all gates and remaining validation backlog. Next: bounded Cartesian visual servoing.
+
+
+## v0.87.0 bounded Cartesian servo
+Add same-frame Cartesian proportional velocity command with Euclidean speed cap, sampled no-overshoot bound and zero command for missing target. Nine regression cases added; execution pending. Ideal kinematics only, no native coupling or clinical claim; downstream gates unchanged. Next: matched sampled stereo servo trajectory and dropout metrics.

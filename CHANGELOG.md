@@ -355,3 +355,6 @@ Add deterministic SI CSV and JSON from the same matched corner trajectory, with 
 
 ## v0.84.0 rectified synthetic stereo geometry
 Add independent ideal rectified pinhole projection and disparity reconstruction, explicit pixel intrinsics and SI baseline/depth, positive-depth and finite-input checks. Nine parameterized regression cases added; execution pending. No image matching, calibration, native coupling or clinical claims. Preserve prior gates and native validation/video backlog. Next: disparity uncertainty and tracking benchmark.
+
+## v0.87.0 — bounded Cartesian servo
+Add same-frame Cartesian proportional velocity command with Euclidean speed cap, sampled no-overshoot bound and zero command for missing target. Nine regression cases added; execution pending. Ideal kinematics only, no native coupling or clinical claim; downstream gates unchanged. Next: matched sampled stereo servo trajectory and dropout metrics.
