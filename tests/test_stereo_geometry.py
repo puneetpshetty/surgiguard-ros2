@@ -74,3 +74,22 @@ def test_tracking_rejection(monkeypatch):
 def test_tracking_invalid(points, sigma):
     with pytest.raises(ValueError):
         tracking_benchmark(points, disparity_sigma_px=sigma, **K)
+
+
+def test_tracking_seeded_mixed_acceptance_metrics():
+    import math
+    points = [(0., 0., .5), (.1, -.1, 30.), (-.1, .1, 30.), (0., 0., 30.)]
+    r = tracking_benchmark(points, disparity_sigma_px=2., seed=42, **K)
+    assert (r["samples"], r["accepted"], r["rejected"]) == (4, 3, 1)
+    assert [row["truth_m"] for row in r["rows"]] == points
+    accepted = [row for row in r["rows"] if row["estimate_m"] is not None]
+    rejected = [row for row in r["rows"] if row["estimate_m"] is None]
+    assert all(row["disparity_px"] > 0 for row in accepted)
+    assert all(row["disparity_px"] <= 0 for row in rejected)
+    n = len(accepted)
+    assert r["position_rmse_m"] == pytest.approx(math.sqrt(sum(
+        math.dist(row["truth_m"], row["estimate_m"])**2 for row in accepted) / n))
+    assert r["depth_rmse_m"] == pytest.approx(math.sqrt(sum(
+        (row["truth_m"][2] - row["estimate_m"][2])**2 for row in accepted) / n))
+    assert r["predicted_depth_rms_sigma_m"] == pytest.approx(math.sqrt(sum(
+        row["predicted_depth_sigma_m"]**2 for row in accepted) / n))
