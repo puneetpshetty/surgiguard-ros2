@@ -63,3 +63,17 @@ def test_nested_metric_container(closed, expected):
     assert row["metrics"][0]["status"] == "available"
     assert all(m["status"] == expected for m in row["metrics"][1:])
     assert not row["metrics_complete"]
+
+
+@pytest.mark.parametrize("summary, status, declared", [
+    ({"source_sha": "a"*40}, "current_revision", "a"*40),
+    ({"source_sha": "b"*40}, "other_revision", "b"*40),
+    ({"source_sha": "bad"}, "invalid", None),
+    (None, "missing", None),
+])
+def test_declared_benchmark_revision(summary, status, declared):
+    summaries = {} if summary is None else {"suture": summary}
+    row = benchmark_assessment(summaries, source_sha="a"*40)["rows"][1]
+    assert row["provenance"] == status
+    assert row["declared_source_sha"] == declared
+    assert not row["metrics_complete"]

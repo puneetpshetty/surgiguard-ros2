@@ -288,3 +288,7 @@ Require all seven execution, provenance, integrity and benchmark-metric complete
 
 ## v0.99.2 malformed benchmark structure diagnostics
 Distinguish malformed nested metric containers from absent keys, without weakening completeness gates or discarding valid sibling metrics. Three regression cases added; execution pending. No new native measurements or clinical claims. Integrated validation, full regression and media review remain pending.
+
+
+## v0.99.3 benchmark provenance diagnostics
+Expose the valid declared source SHA for each benchmark row, including stale evidence, without exposing metrics from other revisions. Invalid or missing revisions remain null. Four regression cases added; execution pending. No new native measurements or clinical claims; integrated validation and media backlog remain open.

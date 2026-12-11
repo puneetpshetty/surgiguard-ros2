@@ -77,7 +77,9 @@ def benchmark_assessment(summaries, *, source_sha):
             status, value = (_metric(summary, path, domain)
                              if provenance == "current_revision" else ("unavailable", None))
             metrics.append(dict(metric=label, unit=unit, status=status, value=value))
-        rows.append(dict(experiment=name, provenance=provenance, metrics=metrics,
+        rows.append(dict(experiment=name, provenance=provenance,
+                         declared_source_sha=revision if _valid_sha(revision) else None,
+                         metrics=metrics,
                          metrics_complete=all(m["status"] == "available" for m in metrics)))
     return dict(source_sha=source_sha, scope="independent_synthetic_benchmarks",
                 validation="not_assessed", rows=rows,
