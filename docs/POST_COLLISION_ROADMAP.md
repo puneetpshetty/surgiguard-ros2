@@ -292,3 +292,6 @@ Distinguish malformed nested metric containers from absent keys, without weakeni
 
 ## v0.99.3 benchmark provenance diagnostics
 Expose the valid declared source SHA for each benchmark row, including stale evidence, without exposing metrics from other revisions. Invalid or missing revisions remain null. Four regression cases added; execution pending. No new native measurements or clinical claims; integrated validation and media backlog remain open.
+
+## v0.99.4 benchmark metric status counts
+Expose per-experiment counts of available, missing, invalid and unavailable metrics for validation triage without changing completeness gates. One regression case added; execution pending. No new native measurements or clinical claims; integrated validation and media backlog remain open.

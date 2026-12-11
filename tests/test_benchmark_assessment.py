@@ -77,3 +77,13 @@ def test_declared_benchmark_revision(summary, status, declared):
     assert row["provenance"] == status
     assert row["declared_source_sha"] == declared
     assert not row["metrics_complete"]
+
+
+def test_metric_status_counts():
+    report = benchmark_assessment({"suture": {"source_sha": "a"*40,
+        "peak_tension_N": -1}}, source_sha="a"*40)
+    rows = {row["experiment"]: row for row in report["rows"]}
+    assert rows["suture"]["metric_status_counts"] == dict(available=0, missing=1, invalid=1, unavailable=0)
+    assert rows["grasp"]["metric_status_counts"] == dict(available=0, missing=0, invalid=0, unavailable=4)
+    for row in rows.values():
+        assert sum(row["metric_status_counts"].values()) == len(row["metrics"])
