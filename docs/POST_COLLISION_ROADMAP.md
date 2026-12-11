@@ -284,3 +284,7 @@ Inspect JUnit testcase outcomes and declared suite counters; empty, skipped, mal
 
 ## v0.99.1 explicit protocol completeness gate
 Require all seven execution, provenance, integrity and benchmark-metric completeness checks before reporting targeted protocol completion; expose named blockers and retain full-regression, coupled-dynamics and media backlog. Twelve isolated gate tests passed locally; tested source and test Git blobs verified. Updated protocol integration cases remain unexecuted; MuJoCo unavailable in local test environment. No new native measurements or clinical claims. Do not label v1.0 ready until integrated validation is executed. Next: run the integrated protocol in a verified native environment, resolve failures and audit evidence.
+
+
+## v0.99.2 malformed benchmark structure diagnostics
+Distinguish malformed nested metric containers from absent keys, without weakening completeness gates or discarding valid sibling metrics. Three regression cases added; execution pending. No new native measurements or clinical claims. Integrated validation, full regression and media review remain pending.

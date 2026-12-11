@@ -41,7 +41,9 @@ SCHEMA = {
 def _metric(summary, path, domain):
     value = summary
     for key in path:
-        if not isinstance(value, Mapping) or key not in value:
+        if not isinstance(value, Mapping):
+            return "invalid", None
+        if key not in value:
             return "missing", None
         value = value[key]
     if type(value) not in (int, float):

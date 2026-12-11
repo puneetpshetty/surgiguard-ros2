@@ -52,3 +52,14 @@ def test_grasp_schema():
     row = result["rows"][0]
     assert row["metrics"][2]["value"] == -.001
     assert row["metrics"][3]["status"] == "invalid"
+
+
+@pytest.mark.parametrize("closed, expected", [(None, "invalid"), ([], "invalid"), ({}, "missing")])
+def test_nested_metric_container(closed, expected):
+    result = benchmark_assessment({"grasp": {"source_sha": "a"*40,
+        "metrics": {"open": {"peak_abs_slip_m": 0}, "closed": closed}}},
+        source_sha="a"*40)
+    row = result["rows"][0]
+    assert row["metrics"][0]["status"] == "available"
+    assert all(m["status"] == expected for m in row["metrics"][1:])
+    assert not row["metrics_complete"]
