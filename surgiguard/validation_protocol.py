@@ -66,6 +66,8 @@ def run_protocol(root, output, *, source_sha, timeout=600):
     shutil.copyfile(root / "models/modular_dual.xml",
                     output / "models/modular_dual.xml")
     env = os.environ.copy()
+    # An inherited PYTHONHOME can redirect the interpreter away from its environment.
+    env.pop("PYTHONHOME", None)
     env["PYTHONPATH"] = str(root)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     # Disable user-site packages and sitecustomize from the user site.

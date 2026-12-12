@@ -1,3 +1,6 @@
+## v0.99.13 interpreter home isolation
+Remove inherited PYTHONHOME from validation subprocesses to avoid redirecting interpreter library resolution away from the selected Python executable. One regression added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
+
 ## v0.99.12 user-site isolation
 Disable Python user-site package loading in validation subprocesses to reduce environment-dependent imports. One regression added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
 
