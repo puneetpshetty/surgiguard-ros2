@@ -46,7 +46,8 @@ def _execute(argv, *, cwd, env, log, timeout):
                                        check=False)
         except subprocess.TimeoutExpired:
             return dict(status="timeout", returncode=None)
-        except OSError:
+        except OSError as exc:
+            stream.write(f"Execution error: {exc}\n".encode("utf-8", errors="replace"))
             return dict(status="execution_error", returncode=None)
     return dict(status="passed" if completed.returncode == 0 else "failed",
                 returncode=completed.returncode)

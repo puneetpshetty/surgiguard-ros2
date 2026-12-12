@@ -235,3 +235,12 @@ def test_protocol_preserves_python_assertions(tmp_path, monkeypatch):
     monkeypatch.setattr(protocol, "_execute", execute)
     with pytest.raises(ValueError, match="assertion environment checked"):
         protocol.run_protocol(root, tmp_path / "evidence", source_sha="a" * 40)
+
+
+def test_execute_missing_executable_logs_error(tmp_path):
+    log = tmp_path / "run.log"
+    result = protocol._execute([str(tmp_path / "missing-executable")],
+        cwd=tmp_path, env=None, log=log, timeout=10)
+    assert result == {"status": "execution_error", "returncode": None}
+    assert "Execution error:" in log.read_text(encoding="utf-8")
+    assert "missing-executable" in log.read_text(encoding="utf-8")
