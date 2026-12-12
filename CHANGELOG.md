@@ -1,3 +1,6 @@
+## v0.99.12 user-site isolation
+Disable Python user-site package loading in validation subprocesses to reduce environment-dependent imports. One regression added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
+
 ## v0.99.11 pytest entry-point isolation
 Disable automatic third-party pytest plugin loading in the local validation environment. One regression added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
 

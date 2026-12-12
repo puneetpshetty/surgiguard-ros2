@@ -196,3 +196,16 @@ def test_protocol_disables_pytest_plugin_autoload(tmp_path, monkeypatch):
     monkeypatch.setattr(protocol, "_execute", execute)
     with pytest.raises(ValueError, match="autoload isolation checked"):
         protocol.run_protocol(root, tmp_path / "evidence", source_sha="a" * 40)
+
+
+def test_protocol_disables_user_site(tmp_path, monkeypatch):
+    root = setup_root(tmp_path, monkeypatch)
+    monkeypatch.setenv("PYTHONNOUSERSITE", "")
+    def execute(argv, **kwargs):
+        assert "pytest" in argv
+        assert kwargs["env"]["PYTHONNOUSERSITE"] == "1"
+        assert kwargs["env"]["PYTHONPATH"] == str(root.resolve())
+        raise ValueError("user site isolation checked")
+    monkeypatch.setattr(protocol, "_execute", execute)
+    with pytest.raises(ValueError, match="user site isolation checked"):
+        protocol.run_protocol(root, tmp_path / "evidence", source_sha="a" * 40)

@@ -68,6 +68,8 @@ def run_protocol(root, output, *, source_sha, timeout=600):
     env = os.environ.copy()
     env["PYTHONPATH"] = str(root)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    # Disable user-site packages and sitecustomize from the user site.
+    env["PYTHONNOUSERSITE"] = "1"
     # Inherited pytest options can silently deselect targeted regression cases.
     env.pop("PYTEST_ADDOPTS", None)
     # Explicit plugin injection can also alter collection and outcomes.
