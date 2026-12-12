@@ -71,7 +71,7 @@ def run_protocol(root, output, *, source_sha, timeout=600):
     # Inherited pytest options can silently deselect targeted regression cases.
     env.pop("PYTEST_ADDOPTS", None)
     regression = _execute(
-        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+        [sys.executable, "-m", "pytest", "-q", "-o", "addopts=", "-p", "no:cacheprovider",
          *REGRESSION, "--junitxml", str(output / "regression.xml")],
         cwd=root, env=env, log=output / "regression.log", timeout=timeout)
     native = _execute(

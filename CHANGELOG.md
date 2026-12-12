@@ -1,3 +1,6 @@
+## v0.99.9 isolated pytest configuration
+Override pytest configuration addopts explicitly so repository or external configuration cannot silently deselect targeted regression cases. One regression added; execution pending. Existing gates unchanged; integrated validation, full regression and video review remain pending. No new native measurements or clinical claims.
+
 ## v0.99.8 targeted regression environment isolation
 Remove inherited PYTEST_ADDOPTS from validation subprocess environments so caller options cannot silently deselect targeted regression cases. One regression added; execution pending. Existing gates unchanged; integrated validation, full regression and video review remain pending. No new native measurements or clinical claims.
 
