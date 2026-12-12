@@ -183,3 +183,16 @@ def test_protocol_ignores_inherited_pytest_plugins(tmp_path, monkeypatch):
     monkeypatch.setattr(protocol, "_execute", execute)
     with pytest.raises(ValueError, match="plugin environment checked"):
         protocol.run_protocol(root, tmp_path / "evidence", source_sha="a" * 40)
+
+
+def test_protocol_disables_pytest_plugin_autoload(tmp_path, monkeypatch):
+    root = setup_root(tmp_path, monkeypatch)
+    monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "")
+    def execute(argv, **kwargs):
+        assert "pytest" in argv
+        assert kwargs["env"]["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] == "1"
+        assert kwargs["env"]["PYTHONPATH"] == str(root.resolve())
+        raise ValueError("autoload isolation checked")
+    monkeypatch.setattr(protocol, "_execute", execute)
+    with pytest.raises(ValueError, match="autoload isolation checked"):
+        protocol.run_protocol(root, tmp_path / "evidence", source_sha="a" * 40)

@@ -1,3 +1,6 @@
+## v0.99.11 pytest entry-point isolation
+Disable automatic third-party pytest plugin loading in the local validation environment. One regression added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
+
 ## v0.99.10 explicit pytest plugin environment isolation
 Remove inherited PYTEST_PLUGINS from validation subprocess environments to prevent caller-injected plugins from altering targeted regression collection or outcomes. One regression added; execution pending. Existing gates unchanged; integrated validation, full regression and video review remain pending. No new native measurements or clinical claims.
 

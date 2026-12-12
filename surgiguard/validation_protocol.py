@@ -72,6 +72,8 @@ def run_protocol(root, output, *, source_sha, timeout=600):
     env.pop("PYTEST_ADDOPTS", None)
     # Explicit plugin injection can also alter collection and outcomes.
     env.pop("PYTEST_PLUGINS", None)
+    # Prevent installed third-party entry points from changing regression execution.
+    env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
     regression = _execute(
         [sys.executable, "-m", "pytest", "-q", "-o", "addopts=", "-p", "no:cacheprovider",
          *REGRESSION, "--junitxml", str(output / "regression.xml")],
