@@ -170,3 +170,16 @@ def test_protocol_overrides_configured_pytest_addopts(tmp_path, monkeypatch):
     monkeypatch.setattr(protocol, "_execute", execute)
     with pytest.raises(ValueError, match="regression configuration checked"):
         protocol.run_protocol(root, tmp_path / "evidence", source_sha="a" * 40)
+
+
+def test_protocol_ignores_inherited_pytest_plugins(tmp_path, monkeypatch):
+    root = setup_root(tmp_path, monkeypatch)
+    monkeypatch.setenv("PYTEST_PLUGINS", "nonexistent_validation_plugin")
+    def execute(argv, **kwargs):
+        assert "pytest" in argv
+        assert "PYTEST_PLUGINS" not in kwargs["env"]
+        assert kwargs["env"]["PYTHONPATH"] == str(root.resolve())
+        raise ValueError("plugin environment checked")
+    monkeypatch.setattr(protocol, "_execute", execute)
+    with pytest.raises(ValueError, match="plugin environment checked"):
+        protocol.run_protocol(root, tmp_path / "evidence", source_sha="a" * 40)
