@@ -70,6 +70,8 @@ def run_protocol(root, output, *, source_sha, timeout=600):
     env.pop("PYTHONHOME", None)
     env["PYTHONPATH"] = str(root)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    # Do not inherit optimized mode: it can remove Python assertions.
+    env.pop("PYTHONOPTIMIZE", None)
     # Disable user-site packages and sitecustomize from the user site.
     env["PYTHONNOUSERSITE"] = "1"
     # Inherited pytest options can silently deselect targeted regression cases.

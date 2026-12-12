@@ -1,3 +1,6 @@
+## v0.99.14 preserve validation assertions
+Remove inherited PYTHONOPTIMIZE from validation subprocesses to prevent optimized mode from stripping ordinary Python assertions. One regression added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
+
 ## v0.99.13 interpreter home isolation
 Remove inherited PYTHONHOME from validation subprocesses to avoid redirecting interpreter library resolution away from the selected Python executable. One regression added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
 

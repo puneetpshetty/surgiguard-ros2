@@ -222,3 +222,16 @@ def test_protocol_ignores_inherited_pythonhome(tmp_path, monkeypatch):
     monkeypatch.setattr(protocol, "_execute", execute)
     with pytest.raises(ValueError, match="python home isolation checked"):
         protocol.run_protocol(root, tmp_path / "evidence", source_sha="a" * 40)
+
+
+def test_protocol_preserves_python_assertions(tmp_path, monkeypatch):
+    root = setup_root(tmp_path, monkeypatch)
+    monkeypatch.setenv("PYTHONOPTIMIZE", "2")
+    def execute(argv, **kwargs):
+        assert "pytest" in argv
+        assert "PYTHONOPTIMIZE" not in kwargs["env"]
+        assert kwargs["env"]["PYTHONPATH"] == str(root.resolve())
+        raise ValueError("assertion environment checked")
+    monkeypatch.setattr(protocol, "_execute", execute)
+    with pytest.raises(ValueError, match="assertion environment checked"):
+        protocol.run_protocol(root, tmp_path / "evidence", source_sha="a" * 40)
