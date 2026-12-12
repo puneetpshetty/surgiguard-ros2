@@ -92,6 +92,8 @@ def run_protocol(root, output, *, source_sha, timeout=600):
         command.extend([str(experiments_root / name), "--source-sha", source_sha])
         outcomes[name] = _execute(command, cwd=output, env=env,
                                   log=output / f"{name}.log", timeout=timeout)
+    # Reject evidence if execution changed the revision or dirtied the checkout.
+    verify_checkout(root, source_sha)
     experimental = collect_experiments(experiments_root, source_sha=source_sha)
     experimental["execution"] = outcomes
     gate = assess_completion(regression=regression, junit=junit, native=native,

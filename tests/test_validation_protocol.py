@@ -94,3 +94,21 @@ def test_refuse_checkout_output(tmp_path, monkeypatch):
 def test_verify_invalid_revision(tmp_path):
     with pytest.raises(ValueError, match="full lowercase"):
         protocol.verify_checkout(tmp_path, "bad")
+
+
+def test_recheck_checkout_after_execution(tmp_path, monkeypatch):
+    root = setup_root(tmp_path, monkeypatch)
+    checks = []
+    def verify(path, sha):
+        checks.append((path, sha))
+        if len(checks) == 2:
+            raise ValueError("clean checkout required")
+    monkeypatch.setattr(protocol, "verify_checkout", verify)
+    monkeypatch.setattr(protocol, "_execute", lambda *a, **k: {"status": "passed", "returncode": 0})
+    monkeypatch.setattr(protocol, "inspect_native_evidence", lambda *a, **k: {})
+    monkeypatch.setattr(protocol, "inspect_junit", lambda *a, **k: {})
+    output = tmp_path / "evidence"
+    with pytest.raises(ValueError, match="clean checkout"):
+        protocol.run_protocol(root, output, source_sha="a"*40)
+    assert checks == [(root.resolve(), "a"*40)] * 2
+    assert not (output / "validation.json").exists()
