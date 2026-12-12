@@ -130,3 +130,17 @@ def test_evidence_inspected_after_all_execution(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="final evidence inspection"):
         protocol.run_protocol(root, output, source_sha="a"*40)
     assert not (output / "validation.json").exists()
+
+
+def test_checkout_checks_submodule_dirtiness(tmp_path, monkeypatch):
+    def git(argv, **kwargs):
+        if argv[1:] == ["rev-parse", "--show-toplevel"]:
+            return str(tmp_path)
+        if argv[1:] == ["rev-parse", "HEAD"]:
+            return "a" * 40
+        assert argv[1:] == ["status", "--porcelain", "--untracked-files=all",
+                            "--ignore-submodules=none"]
+        return " M models/submodule"
+    monkeypatch.setattr(protocol.subprocess, "check_output", git)
+    with pytest.raises(ValueError, match="clean checkout required"):
+        protocol.verify_checkout(tmp_path, "a" * 40)

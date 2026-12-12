@@ -34,7 +34,7 @@ def verify_checkout(root, source_sha):
         raise ValueError("repository root required")
     if git("rev-parse", "HEAD") != source_sha:
         raise ValueError("checkout revision mismatch")
-    if git("status", "--porcelain", "--untracked-files=all"):
+    if git("status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none"):
         raise ValueError("clean checkout required")
 
 
