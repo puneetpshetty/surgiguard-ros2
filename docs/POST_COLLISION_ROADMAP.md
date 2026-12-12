@@ -304,3 +304,6 @@ Inspect native artifact integrity and regression JUnit only after all experiment
 
 ## v0.99.7 explicit submodule cleanliness
 Force Git status to inspect submodule changes regardless of repository ignore configuration during both checkout checks. One regression added; execution pending. Existing gates unchanged; integrated validation, full regression and video review remain pending. No new native measurements or clinical claims.
+
+## v0.99.8 targeted regression environment isolation
+Remove inherited PYTEST_ADDOPTS from validation subprocess environments so caller options cannot silently deselect targeted regression cases. One regression added; execution pending. Existing gates unchanged; integrated validation, full regression and video review remain pending. No new native measurements or clinical claims.

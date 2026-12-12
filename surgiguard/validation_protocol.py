@@ -68,6 +68,8 @@ def run_protocol(root, output, *, source_sha, timeout=600):
     env = os.environ.copy()
     env["PYTHONPATH"] = str(root)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    # Inherited pytest options can silently deselect targeted regression cases.
+    env.pop("PYTEST_ADDOPTS", None)
     regression = _execute(
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
          *REGRESSION, "--junitxml", str(output / "regression.xml")],
