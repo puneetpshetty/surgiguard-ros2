@@ -76,9 +76,6 @@ def run_protocol(root, output, *, source_sha, timeout=600):
         [sys.executable, "-m", "surgiguard.modular_twin", "--no-video",
          "--source-sha", source_sha], cwd=output, env=env,
         log=output / "native.log", timeout=timeout)
-    evidence = inspect_native_evidence(output / "results/modular_twin",
-                                       source_sha=source_sha)
-    junit = inspect_junit(output / "regression.xml")
     from .evidence_inventory import EXPERIMENTS
     from .experiment_evidence import collect_experiments
     experiments_root = output / "experiments"
@@ -94,6 +91,9 @@ def run_protocol(root, output, *, source_sha, timeout=600):
                                   log=output / f"{name}.log", timeout=timeout)
     # Reject evidence if execution changed the revision or dirtied the checkout.
     verify_checkout(root, source_sha)
+    evidence = inspect_native_evidence(output / "results/modular_twin",
+                                       source_sha=source_sha)
+    junit = inspect_junit(output / "regression.xml")
     experimental = collect_experiments(experiments_root, source_sha=source_sha)
     experimental["execution"] = outcomes
     gate = assess_completion(regression=regression, junit=junit, native=native,

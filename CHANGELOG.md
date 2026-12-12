@@ -1,3 +1,6 @@
+## v0.99.6 final evidence inspection ordering
+Inspect native artifact integrity and regression JUnit only after all experiment subprocesses and the final checkout verification, avoiding stale pre-experiment evidence snapshots. One regression added; execution pending. Existing gates unchanged; integrated validation, full regression and video review remain pending. No new native measurements or clinical claims.
+
 ## v0.99.5 post-execution checkout verification
 Recheck the clean source checkout and exact revision after all subprocesses before collecting final experimental evidence or writing a completion report. Reject changed checkouts without relaxing existing gates. One regression added; execution pending. No new native measurements or clinical claims. Integrated validation, full regression and video review remain pending.
 

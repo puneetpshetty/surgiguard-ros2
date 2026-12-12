@@ -112,3 +112,21 @@ def test_recheck_checkout_after_execution(tmp_path, monkeypatch):
         protocol.run_protocol(root, output, source_sha="a"*40)
     assert checks == [(root.resolve(), "a"*40)] * 2
     assert not (output / "validation.json").exists()
+
+
+def test_evidence_inspected_after_all_execution(tmp_path, monkeypatch):
+    root = setup_root(tmp_path, monkeypatch)
+    from surgiguard.evidence_inventory import EXPERIMENTS
+    calls = []
+    def execute(*args, **kwargs):
+        calls.append("execute")
+        return {"status": "passed", "returncode": 0}
+    def inspect(*args, **kwargs):
+        assert len(calls) == 2 + len(EXPERIMENTS)
+        raise ValueError("final evidence inspection")
+    monkeypatch.setattr(protocol, "_execute", execute)
+    monkeypatch.setattr(protocol, "inspect_native_evidence", inspect)
+    output = tmp_path / "evidence"
+    with pytest.raises(ValueError, match="final evidence inspection"):
+        protocol.run_protocol(root, output, source_sha="a"*40)
+    assert not (output / "validation.json").exists()
