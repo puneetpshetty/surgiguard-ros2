@@ -70,6 +70,8 @@ def run_protocol(root, output, *, source_sha, timeout=600):
     shutil.copyfile(root / "models/modular_dual.xml",
                     output / "models/modular_dual.xml")
     env = os.environ.copy()
+    # Ignore inherited pytest debug tracing, which can create files in the checkout.
+    env.pop("PYTEST_DEBUG", None)
     # An inherited PYTHONHOME can redirect the interpreter away from its environment.
     env.pop("PYTHONHOME", None)
     env["PYTHONPATH"] = str(root)

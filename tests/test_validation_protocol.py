@@ -277,3 +277,15 @@ def test_protocol_enables_unbuffered_diagnostics(tmp_path, monkeypatch):
     monkeypatch.setattr(protocol, "_execute", execute)
     with pytest.raises(ValueError, match="unbuffered environment checked"):
         protocol.run_protocol(root, tmp_path / "evidence", source_sha="a" * 40)
+
+
+def test_protocol_ignores_inherited_pytest_debug(tmp_path, monkeypatch):
+    root = setup_root(tmp_path, monkeypatch)
+    monkeypatch.setenv("PYTEST_DEBUG", "1")
+    def execute(argv, **kwargs):
+        assert "pytest" in argv
+        assert "PYTEST_DEBUG" not in kwargs["env"]
+        raise ValueError("debug environment checked")
+    monkeypatch.setattr(protocol, "_execute", execute)
+    with pytest.raises(ValueError, match="debug environment checked"):
+        protocol.run_protocol(root, tmp_path / "evidence", source_sha="a" * 40)
