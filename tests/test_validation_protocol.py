@@ -256,3 +256,12 @@ def test_execute_timeout_logs_diagnostic(tmp_path, monkeypatch):
                                log=log, timeout=3)
     assert result == {"status": "timeout", "returncode": None}
     assert log.read_bytes() == b"partial output\nExecution timed out after 3 seconds\n"
+
+
+def test_execute_nonzero_exit_logs_diagnostic(tmp_path):
+    log = tmp_path / "failure.log"
+    result = protocol._execute([sys.executable, "-c", "print('partial'); raise SystemExit(3)"],
+                               cwd=tmp_path, env=None, log=log, timeout=10)
+    assert result == {"status": "failed", "returncode": 3}
+    assert "partial" in log.read_text(encoding="utf-8")
+    assert "Execution exited with return code 3" in log.read_text(encoding="utf-8")

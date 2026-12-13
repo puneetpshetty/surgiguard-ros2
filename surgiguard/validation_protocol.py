@@ -50,6 +50,8 @@ def _execute(argv, *, cwd, env, log, timeout):
         except OSError as exc:
             stream.write(f"Execution error: {exc}\n".encode("utf-8", errors="replace"))
             return dict(status="execution_error", returncode=None)
+        if completed.returncode != 0:
+            stream.write(f"\nExecution exited with return code {completed.returncode}\n".encode("utf-8"))
     return dict(status="passed" if completed.returncode == 0 else "failed",
                 returncode=completed.returncode)
 

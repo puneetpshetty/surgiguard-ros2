@@ -1,3 +1,6 @@
+## v0.99.17 nonzero exit diagnostics
+Record nonzero subprocess return codes in validation logs while preserving output and failure gates. One regression added; execution pending. Integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
+
 ## v0.99.16 timeout diagnostics
 Record the configured timeout in the validation subprocess log, preserving partial output and the existing timeout failure status. One regression added; execution pending. Integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
 
