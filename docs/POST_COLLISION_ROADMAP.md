@@ -343,3 +343,6 @@ Remove inherited PYTEST_DEBUG to prevent pytest debug tracing from creating chec
 
 ## v0.99.20 explicit regression temporary directory
 Place pytest temporary artifacts in the fresh external evidence directory via --basetemp, avoiding inherited system temporary directory placement and retaining test artifacts for diagnosis. One regression added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
+
+## v0.99.21 reject ancestor evidence directories
+Reject output directories that contain the source checkout explicitly, before any evidence setup. One regression added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.

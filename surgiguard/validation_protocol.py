@@ -62,7 +62,7 @@ def run_protocol(root, output, *, source_sha, timeout=600):
     if type(timeout) is not int or timeout <= 0:
         raise ValueError("positive integer timeout required")
     verify_checkout(root, source_sha)
-    if output == root or root in output.parents:
+    if output == root or root in output.parents or output in root.parents:
         raise ValueError("output must be outside the checkout")
     output.mkdir(parents=True, exist_ok=False)
     # The modular model has no external mesh assets; copy the exact model.

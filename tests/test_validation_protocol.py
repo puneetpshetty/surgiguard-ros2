@@ -302,3 +302,9 @@ def test_protocol_uses_external_pytest_temp(tmp_path, monkeypatch):
     monkeypatch.setattr(protocol, "_execute", execute)
     with pytest.raises(ValueError, match="temporary directory checked"):
         protocol.run_protocol(root, output, source_sha="a" * 40)
+
+
+def test_refuse_ancestor_output(tmp_path, monkeypatch):
+    root = setup_root(tmp_path, monkeypatch)
+    with pytest.raises(ValueError, match="outside"):
+        protocol.run_protocol(root, root.parent, source_sha="a" * 40)
