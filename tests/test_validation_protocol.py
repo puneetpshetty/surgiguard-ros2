@@ -265,3 +265,15 @@ def test_execute_nonzero_exit_logs_diagnostic(tmp_path):
     assert result == {"status": "failed", "returncode": 3}
     assert "partial" in log.read_text(encoding="utf-8")
     assert "Execution exited with return code 3" in log.read_text(encoding="utf-8")
+
+
+def test_protocol_enables_unbuffered_diagnostics(tmp_path, monkeypatch):
+    root = setup_root(tmp_path, monkeypatch)
+    monkeypatch.setenv("PYTHONUNBUFFERED", "")
+    def execute(argv, **kwargs):
+        assert "pytest" in argv
+        assert kwargs["env"]["PYTHONUNBUFFERED"] == "1"
+        raise ValueError("unbuffered environment checked")
+    monkeypatch.setattr(protocol, "_execute", execute)
+    with pytest.raises(ValueError, match="unbuffered environment checked"):
+        protocol.run_protocol(root, tmp_path / "evidence", source_sha="a" * 40)

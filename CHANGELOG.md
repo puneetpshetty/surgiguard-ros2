@@ -1,3 +1,6 @@
+## v0.99.18 unbuffered validation diagnostics
+Enable unbuffered Python subprocess output to reduce loss of diagnostics on timeout. One regression added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
+
 ## v0.99.17 nonzero exit diagnostics
 Record nonzero subprocess return codes in validation logs while preserving output and failure gates. One regression added; execution pending. Integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
 
