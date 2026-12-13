@@ -90,7 +90,8 @@ def run_protocol(root, output, *, source_sha, timeout=600):
     env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
     regression = _execute(
         [sys.executable, "-m", "pytest", "-q", "-o", "addopts=", "-p", "no:cacheprovider",
-         *REGRESSION, "--junitxml", str(output / "regression.xml")],
+         *REGRESSION, "--basetemp", str(output / "pytest-temp"),
+         "--junitxml", str(output / "regression.xml")],
         cwd=root, env=env, log=output / "regression.log", timeout=timeout)
     native = _execute(
         [sys.executable, "-m", "surgiguard.modular_twin", "--no-video",
