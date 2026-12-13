@@ -28,8 +28,11 @@ REGRESSION = (
 def verify_checkout(root, source_sha):
     if not _valid_sha(source_sha):
         raise ValueError("full lowercase source SHA required")
+    env = os.environ.copy()
+    for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"):
+        env.pop(name, None)
     def git(*args):
-        return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+        return subprocess.check_output(["git", *args], cwd=root, text=True, env=env).strip()
     if Path(git("rev-parse", "--show-toplevel")).resolve() != root.resolve():
         raise ValueError("repository root required")
     if git("rev-parse", "HEAD") != source_sha:

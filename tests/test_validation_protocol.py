@@ -334,3 +334,21 @@ def test_protocol_ignores_inherited_pythonwarnings(tmp_path, monkeypatch):
     monkeypatch.setattr(protocol, "_execute", execute)
     with pytest.raises(ValueError, match="warning isolation checked"):
         protocol.run_protocol(root, tmp_path / "evidence", source_sha="a" * 40)
+
+
+def test_checkout_ignores_git_overrides(tmp_path, monkeypatch):
+    names = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR")
+    for name in names:
+        monkeypatch.setenv(name, str(tmp_path / "unrelated"))
+    calls = []
+    def git(argv, **kwargs):
+        assert all(name not in kwargs["env"] for name in names)
+        calls.append(argv[1:])
+        if argv[1:] == ["rev-parse", "--show-toplevel"]:
+            return str(tmp_path)
+        if argv[1:] == ["rev-parse", "HEAD"]:
+            return "a" * 40
+        return ""
+    monkeypatch.setattr(protocol.subprocess, "check_output", git)
+    protocol.verify_checkout(tmp_path, "a" * 40)
+    assert len(calls) == 3
