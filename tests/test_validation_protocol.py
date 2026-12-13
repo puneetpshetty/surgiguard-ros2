@@ -244,3 +244,15 @@ def test_execute_missing_executable_logs_error(tmp_path):
     assert result == {"status": "execution_error", "returncode": None}
     assert "Execution error:" in log.read_text(encoding="utf-8")
     assert "missing-executable" in log.read_text(encoding="utf-8")
+
+
+def test_execute_timeout_logs_diagnostic(tmp_path, monkeypatch):
+    log = tmp_path / "timeout.log"
+    def expire(argv, **kwargs):
+        kwargs["stdout"].write(b"partial output")
+        raise subprocess.TimeoutExpired(argv, kwargs["timeout"])
+    monkeypatch.setattr(protocol.subprocess, "run", expire)
+    result = protocol._execute(["example"], cwd=tmp_path, env=None,
+                               log=log, timeout=3)
+    assert result == {"status": "timeout", "returncode": None}
+    assert log.read_bytes() == b"partial output\nExecution timed out after 3 seconds\n"

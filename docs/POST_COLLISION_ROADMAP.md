@@ -328,3 +328,6 @@ Remove inherited PYTHONOPTIMIZE from validation subprocesses to prevent optimize
 
 ## v0.99.15 subprocess launch diagnostics
 Record operating-system launch errors in the corresponding validation log while preserving the execution_error status and completion gates. One regression added; execution pending. Integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
+
+## v0.99.16 timeout diagnostics
+Record the configured timeout in the validation subprocess log, preserving partial output and the existing timeout failure status. One regression added; execution pending. Integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
