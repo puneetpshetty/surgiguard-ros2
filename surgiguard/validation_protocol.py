@@ -76,6 +76,8 @@ def run_protocol(root, output, *, source_sha, timeout=600):
     env.pop("PYTEST_VERSION_OVERRIDE", None)
     # An inherited PYTHONHOME can redirect the interpreter away from its environment.
     env.pop("PYTHONHOME", None)
+    # Prevent inherited warning policy from changing regression outcomes.
+    env.pop("PYTHONWARNINGS", None)
     env["PYTHONPATH"] = str(root)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     # Flush subprocess diagnostics even when a timeout terminates the interpreter.
