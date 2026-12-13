@@ -81,8 +81,10 @@ def test_independent_outcomes(tmp_path, monkeypatch, regression, native, integri
 
 def test_refuse_existing_output(tmp_path, monkeypatch):
     root = setup_root(tmp_path, monkeypatch)
+    output = tmp_path / "existing-evidence"
+    output.mkdir()
     with pytest.raises(FileExistsError):
-        protocol.run_protocol(root, tmp_path, source_sha="a"*40)
+        protocol.run_protocol(root, output, source_sha="a"*40)
 
 
 def test_refuse_checkout_output(tmp_path, monkeypatch):
@@ -308,3 +310,15 @@ def test_refuse_ancestor_output(tmp_path, monkeypatch):
     root = setup_root(tmp_path, monkeypatch)
     with pytest.raises(ValueError, match="outside"):
         protocol.run_protocol(root, root.parent, source_sha="a" * 40)
+
+
+def test_protocol_ignores_pytest_version_override(tmp_path, monkeypatch):
+    root = setup_root(tmp_path, monkeypatch)
+    monkeypatch.setenv("PYTEST_VERSION_OVERRIDE", "0.0")
+    def execute(argv, **kwargs):
+        assert "pytest" in argv
+        assert "PYTEST_VERSION_OVERRIDE" not in kwargs["env"]
+        raise ValueError("version isolation checked")
+    monkeypatch.setattr(protocol, "_execute", execute)
+    with pytest.raises(ValueError, match="version isolation checked"):
+        protocol.run_protocol(root, tmp_path / "evidence", source_sha="a" * 40)

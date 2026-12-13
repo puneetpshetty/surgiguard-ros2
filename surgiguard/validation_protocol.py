@@ -72,6 +72,8 @@ def run_protocol(root, output, *, source_sha, timeout=600):
     env = os.environ.copy()
     # Ignore inherited pytest debug tracing, which can create files in the checkout.
     env.pop("PYTEST_DEBUG", None)
+    # Prevent inherited pytest version overrides from altering test behavior.
+    env.pop("PYTEST_VERSION_OVERRIDE", None)
     # An inherited PYTHONHOME can redirect the interpreter away from its environment.
     env.pop("PYTHONHOME", None)
     env["PYTHONPATH"] = str(root)

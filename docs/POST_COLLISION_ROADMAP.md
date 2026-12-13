@@ -346,3 +346,6 @@ Place pytest temporary artifacts in the fresh external evidence directory via --
 
 ## v0.99.21 reject ancestor evidence directories
 Reject output directories that contain the source checkout explicitly, before any evidence setup. One regression added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
+
+## v0.99.22 validation regression repair and version isolation
+Correct the existing-output regression to use an existing sibling directory rather than an ancestor, which is now rejected earlier by design. Remove inherited PYTEST_VERSION_OVERRIDE and add regression coverage. Execution pending; existing gates unchanged. Integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
