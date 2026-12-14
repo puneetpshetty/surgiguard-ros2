@@ -60,3 +60,15 @@ def test_native_smoke(tmp_path,mode):
     assert rows[-1]['time_s'] == pytest.approx(.65)
     assert sum(r['missing'] for r in rows) == 2*substeps(m.opt.timestep)
     assert all(r['native_force_N'] >= 0 for r in rows)
+
+@pytest.mark.parametrize('phase,force,observed,in_phase',[
+    ('contact',0.,False,False),('approach',.05,True,False),
+    ('contact',.05,True,True)])
+def test_contact_evidence(phase,force,observed,in_phase):
+    row = dict(phase=phase,native_force_N=force,clearance_m=.001,
+        analytical_tension_N=0.,tracking_error_m=.003,
+        actual_speed_m_s=.01,missing=False,feedback_hold=False)
+    result = summarize([row])
+    assert result['contact_observed'] is observed
+    assert result['contact_phase_observed'] is in_phase
+    assert result['contact_phase_positive_samples'] == int(in_phase)

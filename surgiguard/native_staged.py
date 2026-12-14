@@ -43,10 +43,16 @@ def inhibit_advance(velocity, force, mode):
 def summarize(rows):
     if not rows:
         raise ValueError('empty native trace')
-    return dict(physics_samples=len(rows),
+    # A zero-force trace is not evidence of successful contact control.
+    contact_samples = sum(r['native_force_N'] > 0 for r in rows)
+    contact_phase_samples = sum(r.get('phase') == 'contact' and r['native_force_N'] > 0 for r in rows)
+    return dict(contact_observed=contact_samples > 0,
+        contact_phase_positive_samples=contact_phase_samples,
+        contact_phase_observed=contact_phase_samples > 0,
+        physics_samples=len(rows),
         peak_native_force_N=max(r['native_force_N'] for r in rows),
         native_force_exceedances=sum(r['native_force_N'] > LIMIT+1e-9 for r in rows),
-        positive_contact_samples=sum(r['native_force_N'] > 0 for r in rows),
+        positive_contact_samples=contact_samples,
         actual_boundary_violations=sum(r['clearance_m'] < -1e-9 for r in rows),
         peak_analytical_tension_N=max(r['analytical_tension_N'] for r in rows),
         tip_rmse_m=math.sqrt(math.fsum(r['tracking_error_m']**2 for r in rows)/len(rows)),
