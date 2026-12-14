@@ -22,6 +22,7 @@ REGRESSION = (
     "tests/test_benchmark_assessment.py",
     "tests/test_junit_evidence.py",
     "tests/test_protocol_gate.py",
+    "tests/test_coupled_benchmark.py",
 )
 
 
