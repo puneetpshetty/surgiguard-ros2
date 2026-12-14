@@ -56,6 +56,10 @@ def inspect_junit(path):
                     "failures": sum(c.find("failure") is not None for c in suite_cases),
                     "errors": sum(c.find("error") is not None for c in suite_cases),
                     "skipped": sum(c.find("skipped") is not None for c in suite_cases)}
+        # Namespaced count declarations are ambiguous, not absent counts.
+        if any(key.startswith("{") and key.rsplit("}", 1)[-1] in expected
+               for key in suite.attrib):
+            return result
         for key, value in expected.items():
             if key in suite.attrib:
                 try:

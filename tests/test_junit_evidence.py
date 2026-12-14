@@ -89,3 +89,16 @@ def test_namespaced_outcome_is_invalid(tmp_path, tag):
     path.write_text(f'<testsuite xmlns:x="urn:unexpected"><testcase>'
                     f'<x:{tag}/></testcase></testsuite>', encoding="utf-8")
     assert inspect_junit(path)["status"] == "invalid"
+
+
+@pytest.mark.parametrize("attribute", ["tests", "failures", "errors", "skipped"])
+@pytest.mark.parametrize("aggregate", [False, True])
+def test_namespaced_count_is_invalid(tmp_path, attribute, aggregate):
+    path = tmp_path / "report.xml"
+    suite = "<testsuite><testcase/></testsuite>"
+    if aggregate:
+        xml = f'<testsuites xmlns:x="urn:unexpected" x:{attribute}="99">{suite}</testsuites>'
+    else:
+        xml = f'<testsuite xmlns:x="urn:unexpected" x:{attribute}="99"><testcase/></testsuite>'
+    path.write_text(xml, encoding="utf-8")
+    assert inspect_junit(path)["status"] == "invalid"

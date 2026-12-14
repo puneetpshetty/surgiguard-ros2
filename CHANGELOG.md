@@ -1,3 +1,6 @@
+## v0.99.32 JUnit namespaced count declarations
+Reject namespaced suite and aggregate count attributes rather than silently ignoring contradictory declarations. Eight regression cases added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
+
 ## v0.99.31 JUnit namespace ambiguity
 Reject namespaced structural and outcome elements rather than silently counting a namespaced failure as a passing testcase. Three regression cases added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
 
