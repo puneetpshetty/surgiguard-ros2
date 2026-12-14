@@ -111,3 +111,11 @@ def test_noncanonical_count_is_invalid(tmp_path, count, attribute):
     path = tmp_path / "report.xml"
     path.write_text(f'<testsuite {attribute}="{count}"><testcase/></testsuite>', encoding="utf-8")
     assert inspect_junit(path)["status"] == "invalid"
+
+
+@pytest.mark.parametrize("count,status", [("0" * 5000 + "1", "passed"),
+                                          ("9" * 5000, "invalid")])
+def test_long_decimal_count(tmp_path, count, status):
+    path = tmp_path / "report.xml"
+    path.write_text(f'<testsuite tests="{count}"><testcase/></testsuite>', encoding="utf-8")
+    assert inspect_junit(path)["status"] == status

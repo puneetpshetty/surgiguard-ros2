@@ -62,12 +62,10 @@ def inspect_junit(path):
             return result
         for key, value in expected.items():
             if key in suite.attrib:
-                try:
-                    if (not suite.attrib[key].isascii() or
-                            not suite.attrib[key].isdecimal() or
-                            int(suite.attrib[key]) != value):
-                        return result
-                except ValueError:
+                declared = suite.attrib[key]
+                # Compare decimal text without interpreter integer digit limits.
+                if (not declared.isascii() or not declared.isdecimal() or
+                        (declared.lstrip("0") or "0") != str(value)):
                     return result
     if not cases:
         result["status"] = "empty"
