@@ -377,3 +377,7 @@ Reject suites hidden inside testcases or arbitrary wrappers and nested aggregate
 
 ## v0.99.30 JUnit encoding error handling
 Reject unsupported XML encoding declarations as invalid JUnit evidence instead of propagating parser exceptions. Two regression cases added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
+
+
+## v0.99.31 JUnit namespace ambiguity
+Reject namespaced structural and outcome elements rather than silently counting a namespaced failure as a passing testcase. Three regression cases added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.

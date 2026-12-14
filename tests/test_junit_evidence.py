@@ -81,3 +81,11 @@ def test_unsupported_xml_encoding_is_invalid(tmp_path, encoding):
     path = tmp_path / "report.xml"
     path.write_bytes(f'<?xml version="1.0" encoding="{encoding}"?><testsuite><testcase/></testsuite>'.encode("ascii"))
     assert inspect_junit(path)["status"] == "invalid"
+
+
+@pytest.mark.parametrize("tag", ["failure", "error", "skipped"])
+def test_namespaced_outcome_is_invalid(tmp_path, tag):
+    path = tmp_path / "report.xml"
+    path.write_text(f'<testsuite xmlns:x="urn:unexpected"><testcase>'
+                    f'<x:{tag}/></testcase></testsuite>', encoding="utf-8")
+    assert inspect_junit(path)["status"] == "invalid"

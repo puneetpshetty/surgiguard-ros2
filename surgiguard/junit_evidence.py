@@ -14,6 +14,12 @@ def inspect_junit(path):
         return result
     if root.tag not in ("testsuite", "testsuites"):
         return result
+    # Pytest emits unqualified JUnit tags. Reject ambiguous namespaced
+    # structural/outcome tags rather than silently ignoring them.
+    structural = {"testsuite", "testsuites", "testcase", "failure", "error", "skipped"}
+    for node in root.iter():
+        if node.tag.startswith("{") and node.tag.rsplit("}", 1)[-1] in structural:
+            return result
     # A testcase must belong directly to a suite; arbitrary wrappers can
     # otherwise turn malformed evidence into a passing report.
     parents = {child: parent for parent in root.iter() for child in parent}
