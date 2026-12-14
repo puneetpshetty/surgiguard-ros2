@@ -429,3 +429,6 @@ Add a standalone independent CSV audit for six grasp-contact paths: exact schema
 
 ## v0.99.46 matched wrist and needle transport qualification
 Strengthen the existing far closed/limited retention checks to require at least 4 mm measured wrist transport and at most 2 mm difference between wrist and needle axial transport. Reject stationary, reversed or mismatched wrist motion even if the claimed needle displacement and bilateral contact pass. Add four synthetic regression cases; execution pending in this run. Prior v0.99.45 evidence: 33 isolated synthetic audit tests passed; not native physics. Existing checks retained, frozen baseline and model interfaces unchanged. Native execution, full regression and video review remain pending.
+
+## v0.99.47 exercised open-grasp negative control
+Require at least 4 mm measured wrist transport and at most 10% bilateral carry/load contact in the far open-grasp negative control, in addition to existing closure and needle displacement criteria. Reject stationary or inadvertently gripping controls. Add five synthetic regression cases; execution pending. Prior v0.99.45 isolated audit evidence: 33 passed; v0.99.46 tests pending. No native evidence, model interface, frozen baseline or release gate changes. Native execution and full regression remain pending.

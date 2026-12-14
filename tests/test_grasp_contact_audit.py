@@ -104,3 +104,13 @@ def test_retention_requires_matched_wrist_motion(tmp_path,wrist):
     result=a.qualify(cases)
     assert not result['qualified']
     assert 'far_closed_retention' in result['blockers']
+
+
+@pytest.mark.parametrize('field,value',[('wrist_carry_m',0.),('wrist_carry_m',-.008),('wrist_carry_m',.003),('carry_bilateral_fraction',.2),('load_bilateral_fraction',.2)])
+def test_open_control_must_be_exercised(tmp_path,field,value):
+    root=tmp_path/'case'; r,_=make_case(root)
+    cases={name:case['metrics'] for name,case in r['cases'].items()}
+    cases['far']['open'][field]=value
+    result=a.qualify(cases)
+    assert not result['qualified']
+    assert 'far_open_negative_control' in result['blockers']

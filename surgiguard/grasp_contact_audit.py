@@ -92,7 +92,11 @@ def qualify(cases):
                 and abs(m['needle_carry_m']-m['wrist_carry_m'])<=.002
                 and m['carry_peak_slip_m']<=.002 and m['load_peak_slip_m']<=.002)
     checks=dict(far_no_contact=all(m['contact_samples']==0 for m in far.values()),
-        far_open_negative_control=not far['open']['closure_bilateral'] and abs(far['open']['needle_carry_m'])<=.001,
+        far_open_negative_control=(not far['open']['closure_bilateral']
+            and abs(far['open']['needle_carry_m'])<=.001
+            and far['open']['wrist_carry_m']>=.004
+            and far['open']['carry_bilateral_fraction']<=.1
+            and far['open']['load_bilateral_fraction']<=.1),
         far_closed_retention=retention(far['closed']), far_limited_retention=retention(far['limited']),
         near_open_no_bilateral_contact=near['open']['simultaneous_grasp_contact_samples']==0,
         near_closed_positive_contact=near['closed']['simultaneous_grasp_contact_samples']>0,
