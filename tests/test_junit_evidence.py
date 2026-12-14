@@ -74,3 +74,10 @@ def test_nested_suite_is_supported(tmp_path):
     path = tmp_path / "report.xml"
     path.write_text('<testsuites><testsuite><testsuite><testcase/></testsuite></testsuite></testsuites>', encoding="utf-8")
     assert inspect_junit(path)["status"] == "passed"
+
+
+@pytest.mark.parametrize("encoding", ["unknown-encoding", "UTF-32"])
+def test_unsupported_xml_encoding_is_invalid(tmp_path, encoding):
+    path = tmp_path / "report.xml"
+    path.write_bytes(f'<?xml version="1.0" encoding="{encoding}"?><testsuite><testcase/></testsuite>'.encode("ascii"))
+    assert inspect_junit(path)["status"] == "invalid"

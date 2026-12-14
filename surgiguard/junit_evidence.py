@@ -10,7 +10,7 @@ def inspect_junit(path):
         root = ET.parse(Path(path)).getroot()
     except FileNotFoundError:
         return dict(result, status="missing")
-    except (OSError, ET.ParseError):
+    except (OSError, ET.ParseError, LookupError, ValueError):
         return result
     if root.tag not in ("testsuite", "testsuites"):
         return result

@@ -373,3 +373,7 @@ Reject failure, error and skipped outcome elements outside a direct testcase par
 
 ## v0.99.29 JUnit suite hierarchy validation
 Reject suites hidden inside testcases or arbitrary wrappers and nested aggregate roots, while retaining nested testsuite support. Four regression cases added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
+
+
+## v0.99.30 JUnit encoding error handling
+Reject unsupported XML encoding declarations as invalid JUnit evidence instead of propagating parser exceptions. Two regression cases added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
