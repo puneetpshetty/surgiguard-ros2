@@ -1,0 +1,137 @@
+"""Revision-scoped release evidence orchestration; simulation only."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from .native_sweep import SCENARIOS, MODES, digest, run_sweep
+
+CHECKS = ('regression_execution', 'regression_evidence', 'native_execution',
+          'native_integrity', 'experiment_execution', 'experiment_provenance',
+          'benchmark_metrics')
+
+
+def integrated_pass(report, source_sha):
+    if not isinstance(report, dict) or report.get('source_sha') != source_sha:
+        return False
+    gate = report.get('completion_gate')
+    if not isinstance(gate, dict) or not isinstance(gate.get('checks'), dict):
+        return False
+    return (report.get('protocol_complete') is True and gate.get('complete') is True
+            and gate.get('blockers') == [] and set(gate['checks']) == set(CHECKS)
+            and all(gate['checks'][key] is True for key in CHECKS))
+
+
+def native_performance(report):
+    """Separate complete traces, positive-contact qualification and scoped limits."""
+    cases = report.get('cases', {})
+    result = {}
+    for name in SCENARIOS:
+        case = cases.get(name, {})
+        metrics = case.get('metrics', {})
+        raw, combined = (metrics.get(mode, {}) for mode in MODES)
+        audited = case.get('status') == 'audited'
+        contact = audited and all(m.get('contact_phase_observed') is True for m in (raw, combined))
+        challenged = audited and any(type(raw.get(k)) is int and raw[k] > 0 for k in
+                                     ('native_force_exceedances', 'actual_boundary_violations'))
+        bounded = audited and all(type(combined.get(k)) is int and combined[k] == 0 for k in
+                                  ('native_force_exceedances', 'actual_boundary_violations'))
+        result[name] = dict(audited=audited, intended_contact=contact,
+                            raw_challenge_observed=challenged, combined_sample_limits=bounded)
+    return dict(cases=result, qualified=all(all(c.values()) for c in result.values()))
+
+
+def _read_json(path):
+    try:
+        return json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+
+
+def isolated_env(root):
+    env = os.environ.copy()
+    for key in ('PYTEST_ADDOPTS', 'PYTEST_PLUGINS', 'PYTEST_DEBUG', 'PYTEST_VERSION_OVERRIDE',
+                'PYTHONHOME', 'PYTHONOPTIMIZE', 'PYTHONWARNINGS', 'GIT_DIR', 'GIT_WORK_TREE',
+                'GIT_INDEX_FILE', 'GIT_COMMON_DIR'):
+        env.pop(key, None)
+    env.update(PYTHONPATH=str(root), PYTHONDONTWRITEBYTECODE='1', PYTHONUNBUFFERED='1',
+               PYTHONNOUSERSITE='1', PYTEST_DISABLE_PLUGIN_AUTOLOAD='1', GIT_NO_REPLACE_OBJECTS='1')
+    return env
+
+
+def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=None, junit=None):
+    if not isinstance(source_sha, str) or not re.fullmatch(r'[0-9a-f]{40}', source_sha):
+        raise ValueError('full lowercase source SHA required')
+    if type(timeout) is not int or timeout <= 0:
+        raise ValueError('positive integer timeout required')
+    root, output = Path(root).resolve(), Path(output).resolve()
+    if root == output or root in output.parents or output in root.parents:
+        raise ValueError('output must be outside the checkout')
+    if verify is None or execute is None:
+        from .validation_protocol import verify_checkout, _execute
+        verify = verify if verify is not None else verify_checkout
+        execute = execute if execute is not None else _execute
+    if junit is None:
+        from .junit_evidence import inspect_junit
+        junit = inspect_junit
+    verify(root, source_sha)
+    output.mkdir(parents=True, exist_ok=False)
+    env = isolated_env(root)
+    jobs = {
+        'full_regression': ['pytest', '-q', '-o', 'addopts=', '-p', 'no:cacheprovider',
+                            'tests', '--basetemp', str(output/'pytest-temp'),
+                            '--junitxml', str(output/'full.xml')],
+        'integrated': ['surgiguard.validation_protocol', '--repo-root', str(root),
+                       '--output', str(output/'integrated'), '--source-sha', source_sha,
+                       '--timeout', str(timeout)],
+        'native_sweep': ['surgiguard.native_sweep', str(output/'native'), '--source-sha', source_sha],
+    }
+    outcomes = {name: execute([sys.executable, '-m', *args], cwd=root, env=env,
+                              log=output/f'{name}.log', timeout=timeout)
+                for name, args in jobs.items()}
+    verify(root, source_sha)
+    full = junit(output/'full.xml')
+    integrated = _read_json(output/'integrated/validation.json')
+    sweep = run_sweep(output/'native', source_sha=source_sha, audit_only=True)
+    performance = native_performance(sweep)
+    hashes = {}
+    for name in SCENARIOS:
+        if sweep['cases'][name]['status'] == 'audited':
+            hashes[name] = digest(output/'native'/name/'contact.xml')
+    checks = dict(full_regression=outcomes['full_regression']['status']=='passed' and full.get('status')=='passed',
+                  integrated_protocol=outcomes['integrated']['status']=='passed' and integrated_pass(integrated,source_sha),
+                  native_execution=outcomes['native_sweep']['status']=='passed',
+                  native_trace_integrity=sweep['all_traces_audited'] is True,
+                  native_matched_model=len(hashes)==len(SCENARIOS) and len(set(hashes.values()))==1,
+                  native_contact=sweep['all_contact_qualified'] is True,
+                  native_sample_performance=performance['qualified'])
+    result = dict(source_sha=source_sha, execution=outcomes, full_regression_evidence=full,
+                  checks=checks, native_audit=sweep, native_performance=performance, model_hashes=hashes,
+                  automated_checks_complete=all(checks.values()),
+                  blockers=[name for name, passed in checks.items() if not passed],
+                  pending_manual_checks=['physical_grasp_integration','video_review','release_acceptance'],
+                  release_ready=False, clinical_validation='not_assessed')
+    (output/'release_validation.json').write_text(json.dumps(result,indent=2,sort_keys=True,allow_nan=False)+'\n',encoding='utf-8')
+    return result
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--repo-root',type=Path,default=Path.cwd())
+    p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--source-sha',required=True)
+    p.add_argument('--timeout',type=int,default=1800)
+    a = p.parse_args(argv)
+    try:
+        report = run_release(a.repo_root,a.output,source_sha=a.source_sha,timeout=a.timeout)
+    except (ValueError,OSError,subprocess.CalledProcessError) as exc:
+        p.error(str(exc))
+    print(json.dumps(report,indent=2,sort_keys=True,allow_nan=False))
+    return 0 if report['automated_checks_complete'] else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

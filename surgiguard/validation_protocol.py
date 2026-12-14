@@ -27,6 +27,7 @@ REGRESSION = (
     "tests/test_staged_benchmark.py",
     "tests/test_native_staged.py",
     "tests/test_native_sweep.py",
+    "tests/test_release_validation.py",
 )
 
 
