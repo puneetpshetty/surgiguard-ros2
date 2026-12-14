@@ -89,8 +89,13 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
                        '--timeout', str(timeout)],
         'native_sweep': ['surgiguard.native_sweep', str(output/'native'), '--source-sha', source_sha],
     }
+    # The integrated protocol has two initial jobs plus one per experiment.
+    # Its outer timeout must not preempt the individual job budgets.
+    from .evidence_inventory import EXPERIMENTS
+    budgets = dict.fromkeys(jobs, timeout)
+    budgets['integrated'] = timeout * (2 + len(EXPERIMENTS)) + 60
     outcomes = {name: execute([sys.executable, '-m', *args], cwd=root, env=env,
-                              log=output/f'{name}.log', timeout=timeout)
+                              log=output/f'{name}.log', timeout=budgets[name])
                 for name, args in jobs.items()}
     verify(root, source_sha)
     full = junit(output/'full.xml')

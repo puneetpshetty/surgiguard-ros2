@@ -62,6 +62,9 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
     def execute(argv,**kwargs):
         job=kwargs['log'].stem; calls.append(job)
         assert kwargs['cwd']==root and kwargs['env']['PYTEST_DISABLE_PLUGIN_AUTOLOAD']=='1'
+        from surgiguard.evidence_inventory import EXPERIMENTS
+        expected_timeout = 1800 * (2 + len(EXPERIMENTS)) + 60 if job == 'integrated' else 1800
+        assert kwargs['timeout'] == expected_timeout
         if job=='full_regression': assert 'tests' in argv and 'addopts=' in argv
         if job=='integrated':
             p=out/'integrated'; p.mkdir(); (p/'validation.json').write_text(json.dumps(integrated()))
