@@ -17,6 +17,14 @@ def inspect_junit(path):
     # A testcase must belong directly to a suite; arbitrary wrappers can
     # otherwise turn malformed evidence into a passing report.
     parents = {child: parent for parent in root.iter() for child in parent}
+    # Suites must not be hidden inside testcase or arbitrary metadata nodes.
+    for suite in root.iter():
+        if suite is root:
+            continue
+        if suite.tag == "testsuite" and parents[suite].tag not in ("testsuite", "testsuites"):
+            return result
+        if suite.tag == "testsuites":
+            return result
     for case in root.iter("testcase"):
         if parents[case].tag != "testsuite":
             return result

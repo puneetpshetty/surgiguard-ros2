@@ -369,3 +369,7 @@ Reject testcase elements outside a direct testsuite parent so malformed nested o
 
 ## v0.99.28 JUnit outcome structure validation
 Reject failure, error and skipped outcome elements outside a direct testcase parent; malformed nested outcomes must not become passing evidence. Six regression cases added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
+
+
+## v0.99.29 JUnit suite hierarchy validation
+Reject suites hidden inside testcases or arbitrary wrappers and nested aggregate roots, while retaining nested testsuite support. Four regression cases added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.

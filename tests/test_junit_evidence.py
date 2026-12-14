@@ -57,3 +57,20 @@ def test_outcome_requires_direct_testcase_parent(tmp_path, outcome, wrapped):
     body = f"<testcase><wrapper>{node}</wrapper></testcase>" if wrapped else f"<testcase/>{node}"
     path.write_text(f"<testsuite>{body}</testsuite>", encoding="utf-8")
     assert inspect_junit(path)["status"] == "invalid"
+
+
+@pytest.mark.parametrize("xml", [
+    "<testsuites><wrapper><testsuite><testcase/></testsuite></wrapper></testsuites>",
+    "<testsuite><testcase><testsuite><testcase/></testsuite></testcase></testsuite>",
+    "<testsuites><testsuites><testsuite><testcase/></testsuite></testsuites></testsuites>",
+])
+def test_reject_misplaced_suite(tmp_path, xml):
+    path = tmp_path / "report.xml"
+    path.write_text(xml, encoding="utf-8")
+    assert inspect_junit(path)["status"] == "invalid"
+
+
+def test_nested_suite_is_supported(tmp_path):
+    path = tmp_path / "report.xml"
+    path.write_text('<testsuites><testsuite><testsuite><testcase/></testsuite></testsuite></testsuites>', encoding="utf-8")
+    assert inspect_junit(path)["status"] == "passed"
