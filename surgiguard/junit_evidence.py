@@ -20,6 +20,11 @@ def inspect_junit(path):
     for case in root.iter("testcase"):
         if parents[case].tag != "testsuite":
             return result
+    # Outcome elements outside a direct testcase are malformed evidence.
+    for node in root.iter():
+        if node.tag in ("failure", "error", "skipped"):
+            if node not in parents or parents[node].tag != "testcase":
+                return result
     cases = list(root.iter("testcase"))
     result["tests"] = len(cases)
     for case in cases:
