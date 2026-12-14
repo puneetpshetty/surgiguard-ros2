@@ -94,3 +94,13 @@ def test_gate(tmp_path,scenario,mode,field,value):
     cases[scenario][mode][field]=value
     result=a.qualify(cases)
     assert not result['qualified'] and result['blockers']
+
+
+@pytest.mark.parametrize('wrist',[0.,-.008,.004,.012])
+def test_retention_requires_matched_wrist_motion(tmp_path,wrist):
+    root=tmp_path/'case'; r,_=make_case(root)
+    cases={name:case['metrics'] for name,case in r['cases'].items()}
+    cases['far']['closed']['wrist_carry_m']=wrist
+    result=a.qualify(cases)
+    assert not result['qualified']
+    assert 'far_closed_retention' in result['blockers']

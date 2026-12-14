@@ -88,6 +88,8 @@ def qualify(cases):
     def retention(m):
         return (m['closure_bilateral'] and m['carry_bilateral_fraction']>=.9
                 and m['load_bilateral_fraction']>=.9 and m['needle_carry_m']>=.004
+                and m['wrist_carry_m']>=.004
+                and abs(m['needle_carry_m']-m['wrist_carry_m'])<=.002
                 and m['carry_peak_slip_m']<=.002 and m['load_peak_slip_m']<=.002)
     checks=dict(far_no_contact=all(m['contact_samples']==0 for m in far.values()),
         far_open_negative_control=not far['open']['closure_bilateral'] and abs(far['open']['needle_carry_m'])<=.001,
