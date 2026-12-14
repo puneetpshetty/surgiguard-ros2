@@ -26,6 +26,7 @@ REGRESSION = (
     "tests/test_coupled_contact.py",
     "tests/test_staged_benchmark.py",
     "tests/test_native_staged.py",
+    "tests/test_native_sweep.py",
 )
 
 

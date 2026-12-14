@@ -1,0 +1,145 @@
+"""Run and independently audit native staged experiments; simulation only."""
+import argparse
+import csv
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+
+SCENARIOS = ('nominal', 'noisy', 'outage')
+MODES = ('raw', 'combined')
+PHASES = ('approach',)*100 + ('contact',)*200 + ('retract',)*100 + ('pull',)*200 + ('release',)*100
+FIELDS = ('tick substep phase time_s missing feedback_hold native_force_N analytical_tension_N '
+          'clearance_m tracking_error_m actual_speed_m_s mount_displacement_m command_vx_m_s '
+          'command_vy_m_s command_vz_m_s actual_x_m actual_y_m actual_z_m contacts').split()
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def audit_trace(path, scenario):
+    """Validate the registered 2 ms trace and independently recompute metrics."""
+    if scenario not in SCENARIOS:
+        raise ValueError('unknown scenario')
+    forced = set(range(130,170)) | set(range(430,470)) if scenario == 'outage' else {60,61,300}
+    missing = []
+    force = []; tension = []; clearance = []; error = []; speed = []; hold = []
+    contact_phase = 0
+    with path.open(newline='', encoding='utf-8') as stream:
+        reader = csv.DictReader(stream)
+        if reader.fieldnames != FIELDS:
+            raise ValueError('unexpected trace schema')
+        for i, row in enumerate(reader):
+            if i >= 3500 or None in row or any(v is None for v in row.values()):
+                raise ValueError('unexpected trace row')
+            tick, sub = divmod(i,5)
+            if (row['tick'] != str(tick) or row['substep'] != str(sub)
+                    or row['phase'] != PHASES[tick]):
+                raise ValueError('trace sequence mismatch')
+            values = {k:float(row[k]) for k in FIELDS[3:] if k not in ('missing','feedback_hold','contacts')}
+            if not all(math.isfinite(v) for v in values.values()):
+                raise ValueError('nonfinite trace')
+            if not math.isclose(values['time_s'], (i+1)*.002, rel_tol=0, abs_tol=1e-8):
+                raise ValueError('trace clock mismatch')
+            if any(row[k] not in ('True','False') for k in ('missing','feedback_hold')):
+                raise ValueError('invalid trace flag')
+            if not re.fullmatch(r'[0-9]+', row['contacts']):
+                raise ValueError('invalid contact count')
+            absent = row['missing'] == 'True'
+            if tick in forced and not absent:
+                raise ValueError('forced dropout missing from trace')
+            if sub and absent != missing[-1]:
+                raise ValueError('dropout changes within tick')
+            if absent and any(values[f'command_v{a}_m_s'] != 0 for a in 'xyz'):
+                raise ValueError('nonzero dropout command')
+            if math.hypot(*(values[f'command_v{a}_m_s'] for a in 'xyz')) > .04+1e-12:
+                raise ValueError('command speed exceeds protocol')
+            f,t,c,e,s = (values[k] for k in ('native_force_N','analytical_tension_N','clearance_m','tracking_error_m','actual_speed_m_s'))
+            if min(f,t,e,s) < 0 or (f > 0 and int(row['contacts']) == 0):
+                raise ValueError('invalid measured reaction or norm')
+            if not math.isclose(c, min(values['actual_x_m'], values['actual_y_m'])-.005, rel_tol=0, abs_tol=1e-10):
+                raise ValueError('clearance inconsistent with actual position')
+            missing.append(absent); hold.append(row['feedback_hold']=='True')
+            force.append(f); tension.append(t); clearance.append(c); error.append(e); speed.append(s)
+            contact_phase += int(row['phase']=='contact' and f>0)
+    if len(force) != 3500:
+        raise ValueError('incomplete native trace')
+    metrics = dict(physics_samples=len(force), peak_native_force_N=max(force),
+        native_force_exceedances=sum(x>.10+1e-9 for x in force),
+        positive_contact_samples=sum(x>0 for x in force), contact_observed=any(x>0 for x in force),
+        contact_phase_positive_samples=contact_phase, contact_phase_observed=contact_phase>0,
+        actual_boundary_violations=sum(x < -1e-9 for x in clearance),
+        peak_analytical_tension_N=max(tension), tip_rmse_m=math.sqrt(math.fsum(x*x for x in error)/len(error)),
+        peak_actual_speed_m_s=max(speed), dropout_physics_samples=sum(missing), feedback_hold_samples=sum(hold))
+    return metrics, missing
+
+
+def audit_case(root, *, source_sha, scenario, seed=3700):
+    root = Path(root)
+    if not re.fullmatch(r'[0-9a-f]{40}', source_sha) or scenario not in SCENARIOS or type(seed) is not int:
+        raise ValueError('invalid audit protocol')
+    report = json.loads((root/'summary.json').read_text(encoding='utf-8'))
+    if (report['source_sha'],report['scenario'],report['seed']) != (source_sha,scenario,seed):
+        raise ValueError('revision or protocol mismatch')
+    if report['model_sha256'] != digest(root/'contact.xml'):
+        raise ValueError('model hash mismatch')
+    metrics = {}; masks = []
+    for mode in MODES:
+        path = root/f'{mode}.csv'
+        if report['telemetry_sha256'][mode] != digest(path):
+            raise ValueError('telemetry hash mismatch')
+        measured, mask = audit_trace(path,scenario)
+        masks.append(mask)
+        for key,value in measured.items():
+            claimed = report['metrics'][mode][key]
+            if type(value) is float:
+                ok = type(claimed) in (float,int) and math.isclose(value,claimed,rel_tol=1e-12,abs_tol=1e-12)
+            else:
+                ok = type(claimed) is type(value) and claimed == value
+            if not ok:
+                raise ValueError(f'summary metric mismatch: {mode}/{key}')
+        metrics[mode] = measured
+    if masks[0] != masks[1]:
+        raise ValueError('unmatched observation dropout masks')
+    return dict(status='audited', contact_qualified=all(m['contact_phase_observed'] for m in metrics.values()),
+                metrics=metrics, clinical_validation='not_assessed')
+
+
+def run_sweep(output, *, source_sha, seed=3700, audit_only=False):
+    output = Path(output)
+    if not re.fullmatch(r'[0-9a-f]{40}',source_sha) or type(seed) is not int:
+        raise ValueError('invalid sweep protocol')
+    if not audit_only:
+        from .native_staged import main as run_native
+        output.mkdir(parents=True,exist_ok=False)
+    cases = {}
+    for scenario in SCENARIOS:
+        try:
+            if not audit_only:
+                code = run_native([str(output/scenario),'--source-sha',source_sha,'--scenario',scenario,'--seed',str(seed)])
+                if code != 0:
+                    raise RuntimeError(f'native exit {code}')
+            cases[scenario] = audit_case(output/scenario,source_sha=source_sha,scenario=scenario,seed=seed)
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError, ImportError) as exc:
+            cases[scenario] = dict(status='incomplete', reason=str(exc), contact_qualified=False)
+    result = dict(source_sha=source_sha,seed=seed,cases=cases,
+                  all_traces_audited=all(c['status']=='audited' for c in cases.values()),
+                  all_contact_qualified=all(c['contact_qualified'] for c in cases.values()),
+                  clinical_validation='not_assessed')
+    return result
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('output',type=Path); p.add_argument('--source-sha',required=True)
+    p.add_argument('--seed',type=int,default=3700); p.add_argument('--audit-only',action='store_true')
+    a = p.parse_args(argv)
+    report = run_sweep(a.output,source_sha=a.source_sha,seed=a.seed,audit_only=a.audit_only)
+    print(json.dumps(report,indent=2,sort_keys=True,allow_nan=False))
+    return 0 if report['all_traces_audited'] and report['all_contact_qualified'] else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -1,0 +1,70 @@
+import csv
+import json
+import pytest
+from surgiguard.native_sweep import FIELDS, PHASES, audit_trace, audit_case, digest, run_sweep
+
+SHA = 'a'*40
+
+
+def fixture_trace(path, mutation=None, contact=True):
+    with path.open('w',newline='') as f:
+        w = csv.DictWriter(f,fieldnames=FIELDS); w.writeheader()
+        for i in range(3500):
+            tick,sub=divmod(i,5)
+            row=dict.fromkeys(FIELDS,0.)
+            row.update(tick=tick,substep=sub,phase=PHASES[tick],time_s=(i+1)*.002,
+                missing=tick in (60,61,300),feedback_hold=False,actual_x_m=.02,actual_y_m=.025,
+                clearance_m=.015,contacts=int(contact and tick==150),native_force_N=.05 if contact and tick==150 else 0.)
+            if mutation and i==750:
+                if mutation == 'short': break
+                row.update(mutation)
+            w.writerow(row)
+
+
+def test_valid_trace(tmp_path):
+    p=tmp_path/'trace.csv'; fixture_trace(p)
+    m,mask=audit_trace(p,'nominal')
+    assert m['physics_samples']==3500 and m['contact_phase_positive_samples']==5
+    assert sum(mask)==15 and m['contact_phase_observed']
+
+
+@pytest.mark.parametrize('mutation',[{'tick':99},{'substep':2},{'phase':'pull'},{'time_s':0},
+    {'missing':'yes'},{'contacts':-1},{'native_force_N':float('nan')},{'native_force_N':-.1},
+    {'contacts':0},{'clearance_m':.1},{'command_vx_m_s':.05},'short'])
+def test_invalid_trace(tmp_path,mutation):
+    p=tmp_path/'trace.csv'; fixture_trace(p,mutation)
+    with pytest.raises(ValueError): audit_trace(p,'nominal')
+
+
+def make_case(root,contact=True):
+    root.mkdir(); (root/'contact.xml').write_text('<fixture/>')
+    r=dict(source_sha=SHA,scenario='nominal',seed=3700,model_sha256=digest(root/'contact.xml'),telemetry_sha256={},metrics={})
+    for mode in ('raw','combined'):
+        p=root/f'{mode}.csv'; fixture_trace(p,contact=contact)
+        r['telemetry_sha256'][mode]=digest(p); r['metrics'][mode]=audit_trace(p,'nominal')[0]
+    (root/'summary.json').write_text(json.dumps(r))
+    return r
+
+
+@pytest.mark.parametrize('contact',[True,False])
+def test_case_contact(tmp_path,contact):
+    p=tmp_path/'case'; make_case(p,contact)
+    r=audit_case(p,source_sha=SHA,scenario='nominal')
+    assert r['status']=='audited' and r['contact_qualified'] is contact
+
+
+@pytest.mark.parametrize('kind',['revision','model','telemetry','metric'])
+def test_case_rejects_tampering(tmp_path,kind):
+    p=tmp_path/'case'; r=make_case(p)
+    if kind=='revision': r['source_sha']='b'*40
+    if kind=='model': (p/'contact.xml').write_text('changed')
+    if kind=='telemetry': (p/'raw.csv').write_text('changed')
+    if kind=='metric': r['metrics']['combined']['physics_samples']=1
+    (p/'summary.json').write_text(json.dumps(r))
+    with pytest.raises(ValueError): audit_case(p,source_sha=SHA,scenario='nominal')
+
+
+def test_missing_sweep(tmp_path):
+    r=run_sweep(tmp_path,source_sha=SHA,audit_only=True)
+    assert not r['all_traces_audited'] and not r['all_contact_qualified']
+    assert all(c['status']=='incomplete' for c in r['cases'].values())
