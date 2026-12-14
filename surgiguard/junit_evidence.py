@@ -14,6 +14,12 @@ def inspect_junit(path):
         return result
     if root.tag not in ("testsuite", "testsuites"):
         return result
+    # A testcase must belong directly to a suite; arbitrary wrappers can
+    # otherwise turn malformed evidence into a passing report.
+    parents = {child: parent for parent in root.iter() for child in parent}
+    for case in root.iter("testcase"):
+        if parents[case].tag != "testsuite":
+            return result
     cases = list(root.iter("testcase"))
     result["tests"] = len(cases)
     for case in cases:

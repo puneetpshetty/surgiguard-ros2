@@ -36,3 +36,14 @@ def test_aggregate_counts_must_match(tmp_path, attribute):
     path.write_text(f'<testsuites {attribute}="{wrong}"><testsuite>'
                     '<testcase/></testsuite></testsuites>', encoding="utf-8")
     assert inspect_junit(path)["status"] == "invalid"
+
+
+@pytest.mark.parametrize("xml", [
+    "<testsuites><testcase/></testsuites>",
+    "<testsuite><wrapper><testcase/></wrapper></testsuite>",
+    "<testsuite><testcase><testcase/></testcase></testsuite>",
+])
+def test_testcase_requires_direct_suite_parent(tmp_path, xml):
+    path = tmp_path / "report.xml"
+    path.write_text(xml, encoding="utf-8")
+    assert inspect_junit(path)["status"] == "invalid"
