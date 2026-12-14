@@ -31,6 +31,7 @@ def verify_checkout(root, source_sha):
     env = os.environ.copy()
     for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"):
         env.pop(name, None)
+    env["GIT_NO_REPLACE_OBJECTS"] = "1"
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=root, text=True, env=env).strip()
     if Path(git("rev-parse", "--show-toplevel")).resolve() != root.resolve():

@@ -352,3 +352,16 @@ def test_checkout_ignores_git_overrides(tmp_path, monkeypatch):
     monkeypatch.setattr(protocol.subprocess, "check_output", git)
     protocol.verify_checkout(tmp_path, "a" * 40)
     assert len(calls) == 3
+
+
+def test_checkout_disables_replacement_objects(tmp_path, monkeypatch):
+    monkeypatch.setenv("GIT_NO_REPLACE_OBJECTS", "0")
+    def git(argv, **kwargs):
+        assert kwargs["env"]["GIT_NO_REPLACE_OBJECTS"] == "1"
+        if argv[1:] == ["rev-parse", "--show-toplevel"]:
+            return str(tmp_path)
+        if argv[1:] == ["rev-parse", "HEAD"]:
+            return "a" * 40
+        return ""
+    monkeypatch.setattr(protocol.subprocess, "check_output", git)
+    protocol.verify_checkout(tmp_path, "a" * 40)
