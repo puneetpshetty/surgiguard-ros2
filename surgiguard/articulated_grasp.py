@@ -102,13 +102,17 @@ def summarize(rows):
                 release_final_contact_N=end['left_N']+end['right_N'])
 
 
-def run(mj, model, *, mode, frame=None):
+def run(mj, model, *, mode, frame=None, contact_mount=False, target_guard=None):
     from .modular_twin import HOME, KP, KD, NAMES
-    if mode not in MODES or (model.nq,model.nv,model.nu,model.nmocap)!=(23,22,16,2):
+    layout = (24,23,16,2) if contact_mount else (23,22,16,2)
+    suffix = ('needle_free','grasp_mount_slide') if contact_mount else ('needle_free',)
+    if mode not in MODES or (model.nq,model.nv,model.nu,model.nmocap)!=layout:
         raise ValueError('unexpected free needle layout or mode')
     names=tuple(mj.mj_id2name(model,mj.mjtObj.mjOBJ_JOINT,i) for i in range(model.njnt))
-    if names != NAMES+('needle_free',) or not np.array_equal(model.jnt_qposadr[:16],np.arange(16)) or not np.array_equal(model.jnt_dofadr[:16],np.arange(16)) or not np.array_equal(model.actuator_trnid[:,0],np.arange(16)) or not np.allclose(model.actuator_gear[:,0],1):
+    if names != NAMES+suffix or not np.array_equal(model.jnt_qposadr[:16],np.arange(16)) or not np.array_equal(model.jnt_dofadr[:16],np.arange(16)) or not np.array_equal(model.actuator_trnid[:,0],np.arange(16)) or not np.allclose(model.actuator_gear[:,0],1):
         raise ValueError('unexpected joint or actuator mapping')
+    if contact_mount and (model.jnt_qposadr[-1]!=23 or model.jnt_dofadr[-1]!=22):
+        raise ValueError('unexpected passive mount address')
     if not math.isclose(model.opt.timestep,DT,rel_tol=0,abs_tol=1e-12):
         raise ValueError('unexpected physics clock')
     body=lambda name:mj.mj_name2id(model,mj.mjtObj.mjOBJ_BODY,name)
@@ -126,6 +130,10 @@ def run(mj, model, *, mode, frame=None):
     for k in range(TOTAL):
         phase,offset,jaw,load=phase_command(k,mode)
         target=HOME.copy(); target[2]+=offset; target[6:8]=jaw
+        if target_guard is not None:
+            target[2] = target_guard(k, model, d, float(target[2]))
+            if not math.isfinite(target[2]) or not model.jnt_range[2,0] <= target[2] <= model.jnt_range[2,1]:
+                raise ValueError('invalid guarded insertion target')
         effort=d.qfrc_bias[:16]-d.qfrc_passive[:16]+KP*(target-d.qpos[:16])-KD*d.qvel[:16]
         d.ctrl[:]=np.clip(effort,model.actuator_ctrlrange[:,0],model.actuator_ctrlrange[:,1])
         d.xfrc_applied[needle,1]=load
