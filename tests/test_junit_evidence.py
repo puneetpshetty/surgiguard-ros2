@@ -102,3 +102,12 @@ def test_namespaced_count_is_invalid(tmp_path, attribute, aggregate):
         xml = f'<testsuite xmlns:x="urn:unexpected" x:{attribute}="99"><testcase/></testsuite>'
     path.write_text(xml, encoding="utf-8")
     assert inspect_junit(path)["status"] == "invalid"
+
+
+@pytest.mark.parametrize("count,attribute", [("+1", "tests"), (" 1 ", "tests"),
+                                            ("0_1", "tests"), ("١", "tests"),
+                                            ("-0", "failures")])
+def test_noncanonical_count_is_invalid(tmp_path, count, attribute):
+    path = tmp_path / "report.xml"
+    path.write_text(f'<testsuite {attribute}="{count}"><testcase/></testsuite>', encoding="utf-8")
+    assert inspect_junit(path)["status"] == "invalid"

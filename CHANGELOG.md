@@ -1,3 +1,6 @@
+## v0.99.33 JUnit count lexical validation
+Require ASCII decimal count declarations, rejecting signed, whitespace-padded, underscored and Unicode numerals. Five regression cases added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
+
 ## v0.99.32 JUnit namespaced count declarations
 Reject namespaced suite and aggregate count attributes rather than silently ignoring contradictory declarations. Eight regression cases added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
 

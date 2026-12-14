@@ -63,7 +63,9 @@ def inspect_junit(path):
         for key, value in expected.items():
             if key in suite.attrib:
                 try:
-                    if int(suite.attrib[key]) != value:
+                    if (not suite.attrib[key].isascii() or
+                            not suite.attrib[key].isdecimal() or
+                            int(suite.attrib[key]) != value):
                         return result
                 except ValueError:
                     return result
