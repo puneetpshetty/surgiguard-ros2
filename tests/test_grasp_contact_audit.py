@@ -114,3 +114,14 @@ def test_open_control_must_be_exercised(tmp_path,field,value):
     result=a.qualify(cases)
     assert not result['qualified']
     assert 'far_open_negative_control' in result['blockers']
+
+
+@pytest.mark.parametrize('scenario,mode,field,value,blocker',[
+    ('far','limited','guard_samples',1,'far_guard_inactive'),
+    ('near','closed','peak_surrogate_N',.10,'near_raw_force_challenge')])
+def test_force_control_qualification(tmp_path,scenario,mode,field,value,blocker):
+    root=tmp_path/'case'; r,_=make_case(root)
+    cases={name:case['metrics'] for name,case in r['cases'].items()}
+    cases[scenario][mode][field]=value
+    result=a.qualify(cases)
+    assert not result['qualified'] and blocker in result['blockers']

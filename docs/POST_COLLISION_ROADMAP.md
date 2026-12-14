@@ -432,3 +432,6 @@ Strengthen the existing far closed/limited retention checks to require at least 
 
 ## v0.99.47 exercised open-grasp negative control
 Require at least 4 mm measured wrist transport and at most 10% bilateral carry/load contact in the far open-grasp negative control, in addition to existing closure and needle displacement criteria. Reject stationary or inadvertently gripping controls. Add five synthetic regression cases; execution pending. Prior v0.99.45 isolated audit evidence: 33 passed; v0.99.46 tests pending. No native evidence, model interface, frozen baseline or release gate changes. Native execution and full regression remain pending.
+
+## v0.99.48 force-control negative qualification
+Require the far limited trajectory to have zero guard activations, and require the raw near force challenge to have a peak above the sampled force threshold as well as positive exceedance count. Add two synthetic qualification regression cases; execution pending. Prior v0.99.45 isolated audit evidence: 33 passed; subsequent tests pending. No native results or changes to frozen baseline, model interfaces or existing release gates. Next execute native grasp/contact matrix and full regression.
