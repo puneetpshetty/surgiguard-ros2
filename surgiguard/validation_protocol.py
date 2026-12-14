@@ -30,6 +30,7 @@ REGRESSION = (
     "tests/test_release_validation.py",
     "tests/test_articulated_grasp.py",
     "tests/test_grasp_contact.py",
+    "tests/test_grasp_contact_audit.py",
 )
 
 
