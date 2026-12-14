@@ -438,3 +438,6 @@ Require the far limited trajectory to have zero guard activations, and require t
 
 ## v0.99.49 sampled force qualification consistency
 Require the limited near trajectory to satisfy both zero exceedance count and peak force at or below the same 0.1 N plus numerical tolerance threshold. Add three synthetic qualification cases covering inconsistent peak evidence, exact threshold and tolerance boundary. Tests pending; prior v0.99.45 isolated audit evidence 33 passed, not native physics. Existing checks, model interfaces and frozen baseline unchanged. Native matrix, full regression and video remain pending.
+
+## v0.99.50 near-contact grasp retention qualification
+Require both near closed and limited trajectories to demonstrate bilateral closure and at least 90% bilateral contact during load, with peak load slip at most 2 mm, in addition to existing simultaneous contact checks. Reject transient contact without sustained retention. Six synthetic regression cases added; execution pending. Prior v0.99.45 isolated audit evidence: 33 passed; later tests pending. No native results, frozen baseline, model interface or existing release gate changes. Next execute native matrix and full regression.

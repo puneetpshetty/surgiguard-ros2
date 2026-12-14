@@ -135,3 +135,13 @@ def test_limited_peak_consistency(tmp_path,peak,expected):
     result=a.qualify(cases)
     assert result['checks']['near_limited_sample_force'] is expected
     assert result['qualified'] is expected
+
+
+@pytest.mark.parametrize('mode',['closed','limited'])
+@pytest.mark.parametrize('field,value',[('closure_bilateral',False),('load_bilateral_fraction',.89),('load_peak_slip_m',.003)])
+def test_near_loaded_retention(tmp_path,mode,field,value):
+    root=tmp_path/'case'; r,_=make_case(root)
+    cases={name:case['metrics'] for name,case in r['cases'].items()}
+    cases['near'][mode][field]=value
+    result=a.qualify(cases)
+    assert not result['qualified'] and 'near_loaded_retention' in result['blockers']

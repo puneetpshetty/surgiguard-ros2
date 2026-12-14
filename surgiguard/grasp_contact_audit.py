@@ -100,6 +100,8 @@ def qualify(cases):
         far_closed_retention=retention(far['closed']), far_limited_retention=retention(far['limited']),
         near_open_no_bilateral_contact=near['open']['simultaneous_grasp_contact_samples']==0,
         near_closed_positive_contact=near['closed']['simultaneous_grasp_contact_samples']>0,
+        near_loaded_retention=all(m['closure_bilateral'] and m['load_bilateral_fraction']>=.9
+            and m['load_peak_slip_m']<=.002 for m in (near['closed'],near['limited'])),
         near_limited_positive_contact=near['limited']['simultaneous_grasp_contact_samples']>0,
         near_raw_force_challenge=(near['closed']['force_exceedance_samples']>0
             and near['closed']['peak_surrogate_N']>.10+1e-9),
