@@ -105,7 +105,8 @@ def qualify(cases):
             and near['closed']['peak_surrogate_N']>.10+1e-9),
         far_guard_inactive=far['limited']['guard_samples']==0,
         near_guard_exercised=near['limited']['guard_samples']>0,
-        near_limited_sample_force=near['limited']['force_exceedance_samples']==0,
+        near_limited_sample_force=(near['limited']['force_exceedance_samples']==0
+            and near['limited']['peak_surrogate_N']<=.10+1e-9),
         all_released=all(m['release_final_contact_N']<=1e-6 and m['final_surrogate_N']<=1e-6
                          for case in cases.values() for m in case.values()))
     return dict(checks=checks,qualified=all(checks.values()),blockers=[k for k,v in checks.items() if not v])

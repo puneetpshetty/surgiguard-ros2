@@ -125,3 +125,13 @@ def test_force_control_qualification(tmp_path,scenario,mode,field,value,blocker)
     cases[scenario][mode][field]=value
     result=a.qualify(cases)
     assert not result['qualified'] and blocker in result['blockers']
+
+
+@pytest.mark.parametrize('peak,expected',[(.11,False),(.10,True),(.10+1e-9,True)])
+def test_limited_peak_consistency(tmp_path,peak,expected):
+    root=tmp_path/'case'; r,_=make_case(root)
+    cases={name:case['metrics'] for name,case in r['cases'].items()}
+    cases['near']['limited']['peak_surrogate_N']=peak
+    result=a.qualify(cases)
+    assert result['checks']['near_limited_sample_force'] is expected
+    assert result['qualified'] is expected

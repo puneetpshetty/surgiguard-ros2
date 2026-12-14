@@ -435,3 +435,6 @@ Require at least 4 mm measured wrist transport and at most 10% bilateral carry/l
 
 ## v0.99.48 force-control negative qualification
 Require the far limited trajectory to have zero guard activations, and require the raw near force challenge to have a peak above the sampled force threshold as well as positive exceedance count. Add two synthetic qualification regression cases; execution pending. Prior v0.99.45 isolated audit evidence: 33 passed; subsequent tests pending. No native results or changes to frozen baseline, model interfaces or existing release gates. Next execute native grasp/contact matrix and full regression.
+
+## v0.99.49 sampled force qualification consistency
+Require the limited near trajectory to satisfy both zero exceedance count and peak force at or below the same 0.1 N plus numerical tolerance threshold. Add three synthetic qualification cases covering inconsistent peak evidence, exact threshold and tolerance boundary. Tests pending; prior v0.99.45 isolated audit evidence 33 passed, not native physics. Existing checks, model interfaces and frozen baseline unchanged. Native matrix, full regression and video remain pending.
