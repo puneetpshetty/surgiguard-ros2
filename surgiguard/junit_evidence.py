@@ -23,7 +23,9 @@ def inspect_junit(path):
         key = {"failure": "failures", "error": "errors", "skipped": "skipped"}.get(
             outcomes[0] if outcomes else None, "passed")
         result[key] += 1
-    for suite in root.iter("testsuite"):
+    for suite in root.iter():
+        if suite.tag not in ("testsuite", "testsuites"):
+            continue
         suite_cases = list(suite.iter("testcase"))
         expected = {"tests": len(suite_cases),
                     "failures": sum(c.find("failure") is not None for c in suite_cases),

@@ -1,3 +1,6 @@
+## v0.99.26 aggregate JUnit consistency
+Validate declared aggregate testsuites counts against descendant testcase outcomes, rejecting contradictory evidence before completion. Four parameterized regression cases added; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
+
 ## v0.99.25 pinned Git object verification
 Disable Git replacement objects during checkout verification to prevent replacement refs from substituting pinned commit or tree objects. Add regression coverage; execution pending. Existing gates unchanged; integrated validation, full regression, coupled dynamics and video review remain pending. No new native measurements or clinical claims.
 

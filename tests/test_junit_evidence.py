@@ -27,3 +27,12 @@ def test_counts(tmp_path):
                     '</testsuite></testsuites>', encoding="utf-8")
     assert inspect_junit(path) == dict(status="failed", tests=3, passed=1,
                                       failures=1, errors=0, skipped=1)
+
+
+@pytest.mark.parametrize("attribute", ["tests", "failures", "errors", "skipped"])
+def test_aggregate_counts_must_match(tmp_path, attribute):
+    path = tmp_path / "report.xml"
+    wrong = 2 if attribute == "tests" else 1
+    path.write_text(f'<testsuites {attribute}="{wrong}"><testsuite>'
+                    '<testcase/></testsuite></testsuites>', encoding="utf-8")
+    assert inspect_junit(path)["status"] == "invalid"
