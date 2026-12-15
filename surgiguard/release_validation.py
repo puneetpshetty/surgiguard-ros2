@@ -165,7 +165,7 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
             except OSError:
                 continue
     sweep_flags = sweep if isinstance(sweep, dict) else {}
-    checks = dict(full_regression=outcomes['full_regression']['status']=='passed' and full.get('status')=='passed',
+    checks = dict(full_regression=outcomes['full_regression']['status']=='passed' and isinstance(full, dict) and full.get('status')=='passed',
                   integrated_protocol=outcomes['integrated']['status']=='passed' and integrated_pass(integrated,source_sha),
                   native_execution=outcomes['native_sweep']['status']=='passed',
                   native_trace_integrity=sweep_flags.get('source_sha') == source_sha

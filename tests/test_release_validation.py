@@ -54,7 +54,7 @@ def test_native_valid():
     assert r.native_performance(native())['qualified']
 
 
-@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_missing_model','native_missing_flags','native_malformed'])
+@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_missing_model','native_missing_flags','native_malformed','junit_null','junit_list'])
 def test_release_orchestration(tmp_path,monkeypatch,failure):
     root=tmp_path/'repo'; root.mkdir(); out=tmp_path/'results'; calls=[]
     def verify(path,sha):
@@ -95,9 +95,12 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
     monkeypatch.setattr(r,'grasp_evidence',grasp)
     monkeypatch.setattr(r,'run_sweep',audit)
     report=r.run_release(root,out,source_sha=SHA,verify=verify,execute=execute,
-        junit=lambda p:dict(status='incomplete' if failure=='junit' else 'passed'))
+        junit=lambda p: None if failure=='junit_null' else [] if failure=='junit_list' else dict(status='incomplete' if failure=='junit' else 'passed'))
     assert calls==['verify','full_regression','integrated','native_sweep','grasp_contact','verify']
     assert report['automated_checks_complete'] is (failure is None)
+    if failure in ('junit_null','junit_list'):
+        assert report['checks']['full_regression'] is False
+        assert 'full_regression' in report['blockers']
     assert report['release_ready'] is False and report['pending_manual_checks']
     assert report==json.loads((out/'release_validation.json').read_text())
 

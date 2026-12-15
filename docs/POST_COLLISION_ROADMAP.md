@@ -472,3 +472,6 @@ Require the independently audited native sweep report to identify the requested 
 
 ## v0.99.59 incomplete native evidence handling
 Require native release orchestration to retain a structured failed report when audited case entries, model files or aggregate flags are missing, or the audit report is null. Add four orchestration regression cases. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix and full regression remain pending; existing gates and frozen baseline retained.
+
+## v0.99.60 malformed full regression evidence
+Reject null or list JUnit audit results without aborting integrated release reporting. Add two orchestration regression cases asserting the full regression blocker. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix and full regression remain pending; frozen baseline, existing gates and dimension-aware interfaces retained.
