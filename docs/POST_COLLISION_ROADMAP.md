@@ -451,3 +451,7 @@ Execute the six-trajectory native grasp/contact matrix as a fourth release-valid
 
 ## v0.99.53 fail-closed grasp qualification details
 Require all fourteen named grasp qualification checks to be literal true, with exact check schema and empty blockers, rather than trusting the aggregate flag alone. Add seven synthetic gate cases and update orchestration fixture. Tests pending; prior v0.99.45 isolated audit evidence: 33 passed, not native physics. No new native measurements; frozen baseline and existing gates/interfaces retained. Next execute native grasp matrix and full regression.
+
+## v0.99.54 native challenge counter integrity
+Require both raw challenge counters to be nonnegative literal integers before accepting either positive counter; reject malformed, missing, negative or Boolean companion evidence. Add five synthetic regression cases. Tests pending; prior v0.99.45 isolated audit evidence: 33 passed, not native physics. Existing gates, frozen baseline and model interfaces retained. Native matrix and full regression remain pending.
+

@@ -142,3 +142,14 @@ def test_grasp_qualification_details(bad):
     if bad=='no_checks': del performance['checks']
     report=dict(source_sha=SHA,trace_integrity='audited',performance=performance)
     assert r.grasp_checks(report,SHA)==dict(grasp_trace_integrity=True,grasp_sample_performance=bad is None)
+
+
+@pytest.mark.parametrize('bad',[None,-1,False,0.0,'0'])
+def test_native_raw_companion_counter_invalid(bad):
+    x=native()
+    raw=x['cases']['noisy']['metrics']['raw']
+    if bad is None:
+        del raw['actual_boundary_violations']
+    else:
+        raw['actual_boundary_violations']=bad
+    assert not r.native_performance(x)['qualified']

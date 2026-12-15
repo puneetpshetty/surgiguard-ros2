@@ -53,8 +53,9 @@ def native_performance(report):
         raw, combined = (metrics.get(mode, {}) for mode in MODES)
         audited = case.get('status') == 'audited'
         contact = audited and all(m.get('contact_phase_observed') is True for m in (raw, combined))
-        challenged = audited and any(type(raw.get(k)) is int and raw[k] > 0 for k in
-                                     ('native_force_exceedances', 'actual_boundary_violations'))
+        counters = ('native_force_exceedances', 'actual_boundary_violations')
+        challenged = (audited and all(type(raw.get(k)) is int and raw[k] >= 0 for k in counters)
+                      and any(raw[k] > 0 for k in counters))
         bounded = audited and all(type(combined.get(k)) is int and combined[k] == 0 for k in
                                   ('native_force_exceedances', 'actual_boundary_violations'))
         result[name] = dict(audited=audited, intended_contact=contact,
