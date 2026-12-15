@@ -14,6 +14,24 @@ CHECKS = ('regression_execution', 'regression_evidence', 'native_execution',
           'benchmark_metrics')
 
 
+GRASP_CHECKS = (
+    'far_no_contact',
+    'far_open_negative_control',
+    'far_closed_retention',
+    'far_limited_retention',
+    'near_open_no_bilateral_contact',
+    'near_open_exercised',
+    'near_closed_positive_contact',
+    'near_loaded_retention',
+    'near_limited_positive_contact',
+    'near_raw_force_challenge',
+    'far_guard_inactive',
+    'near_guard_exercised',
+    'near_limited_sample_force',
+    'all_released',
+)
+
+
 def integrated_pass(report, source_sha):
     if not isinstance(report, dict) or report.get('source_sha') != source_sha:
         return False
@@ -79,7 +97,11 @@ def grasp_checks(report, source_sha):
     performance = report.get('performance') if integrity else None
     return dict(grasp_trace_integrity=integrity,
                 grasp_sample_performance=isinstance(performance, dict)
-                and performance.get('qualified') is True)
+                and performance.get('qualified') is True
+                and performance.get('blockers') == []
+                and isinstance(performance.get('checks'), dict)
+                and set(performance['checks']) == set(GRASP_CHECKS)
+                and all(performance['checks'][key] is True for key in GRASP_CHECKS))
 
 
 def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=None, junit=None):

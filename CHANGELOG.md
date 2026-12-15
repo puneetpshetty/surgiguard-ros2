@@ -1,3 +1,6 @@
+## v0.99.53 fail-closed grasp qualification details
+Require all fourteen named grasp qualification checks to be literal true, with exact check schema and empty blockers, rather than trusting the aggregate flag alone. Add seven synthetic gate cases and update orchestration fixture. Tests pending; prior v0.99.45 isolated audit evidence: 33 passed, not native physics. No new native measurements; frozen baseline and existing gates/interfaces retained. Next execute native grasp matrix and full regression.
+
 ## v0.99.52 integrated native grasp/contact release validation
 Execute the six-trajectory native grasp/contact matrix as a fourth release-validation job with its own timeout and explicit pinned base model path. Independently audit evidence after checkout verification; require successful execution, trace integrity and exploratory sample qualification in addition to all existing automated gates. Preserve manual physical grasp integration, video and release acceptance blockers. Add eleven synthetic regression cases covering orchestration failure, malformed qualification and missing evidence; execution pending. Prior v0.99.45 isolated audit evidence: 33 passed, not native physics. No new native measurements; frozen baseline and dimension-aware interfaces unchanged.
 

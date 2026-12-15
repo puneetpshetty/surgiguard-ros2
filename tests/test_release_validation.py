@@ -83,7 +83,8 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
         assert calls[-1]=='verify' and path==out/'grasp' and checkout==root and sha==SHA
         return dict(source_sha='b'*40 if failure=='grasp_revision' else SHA,
                     trace_integrity='incomplete' if failure=='grasp_integrity' else 'audited',
-                    performance=dict(qualified=failure!='grasp_performance'))
+                    performance=dict(qualified=failure!='grasp_performance',
+                        blockers=[],checks=dict.fromkeys(r.GRASP_CHECKS,True)))
     monkeypatch.setattr(r,'grasp_evidence',grasp)
     monkeypatch.setattr(r,'run_sweep',audit)
     report=r.run_release(root,out,source_sha=SHA,verify=verify,execute=execute,
@@ -127,3 +128,17 @@ def test_missing_grasp_evidence(tmp_path):
     assert report['trace_integrity']=='incomplete'
     assert not any(r.grasp_checks(report,SHA).values())
     assert report['release_ready'] is False
+
+
+@pytest.mark.parametrize('bad',[None,'missing','extra','false','truthy','blockers','no_checks'])
+def test_grasp_qualification_details(bad):
+    performance=dict(qualified=True,blockers=[],checks=dict.fromkeys(r.GRASP_CHECKS,True))
+    key=r.GRASP_CHECKS[0]
+    if bad=='missing': del performance['checks'][key]
+    if bad=='extra': performance['checks']['extra']=True
+    if bad=='false': performance['checks'][key]=False
+    if bad=='truthy': performance['checks'][key]=1
+    if bad=='blockers': performance['blockers']=[key]
+    if bad=='no_checks': del performance['checks']
+    report=dict(source_sha=SHA,trace_integrity='audited',performance=performance)
+    assert r.grasp_checks(report,SHA)==dict(grasp_trace_integrity=True,grasp_sample_performance=bad is None)
