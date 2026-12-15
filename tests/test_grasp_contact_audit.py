@@ -145,3 +145,12 @@ def test_near_loaded_retention(tmp_path,mode,field,value):
     cases['near'][mode][field]=value
     result=a.qualify(cases)
     assert not result['qualified'] and 'near_loaded_retention' in result['blockers']
+
+
+@pytest.mark.parametrize('field,value',[('closure_bilateral',True),('wrist_carry_m',0.),('needle_carry_m',.002),('needle_carry_m',-.002),('carry_bilateral_fraction',.2),('load_bilateral_fraction',.2)])
+def test_near_open_exercised(tmp_path,field,value):
+    root=tmp_path/'case'; r,_=make_case(root)
+    cases={name:case['metrics'] for name,case in r['cases'].items()}
+    cases['near']['open'][field]=value
+    result=a.qualify(cases)
+    assert not result['qualified'] and 'near_open_exercised' in result['blockers']

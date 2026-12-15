@@ -99,6 +99,11 @@ def qualify(cases):
             and far['open']['load_bilateral_fraction']<=.1),
         far_closed_retention=retention(far['closed']), far_limited_retention=retention(far['limited']),
         near_open_no_bilateral_contact=near['open']['simultaneous_grasp_contact_samples']==0,
+        near_open_exercised=(not near['open']['closure_bilateral']
+            and near['open']['wrist_carry_m']>=.004
+            and abs(near['open']['needle_carry_m'])<=.001
+            and near['open']['carry_bilateral_fraction']<=.1
+            and near['open']['load_bilateral_fraction']<=.1),
         near_closed_positive_contact=near['closed']['simultaneous_grasp_contact_samples']>0,
         near_loaded_retention=all(m['closure_bilateral'] and m['load_bilateral_fraction']>=.9
             and m['load_peak_slip_m']<=.002 for m in (near['closed'],near['limited'])),
