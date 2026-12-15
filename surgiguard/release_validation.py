@@ -45,12 +45,15 @@ def integrated_pass(report, source_sha):
 
 def native_performance(report):
     """Separate complete traces, positive-contact qualification and scoped limits."""
-    cases = report.get('cases', {})
+    def mapping(value):
+        return value if isinstance(value, dict) else {}
+
+    cases = mapping(mapping(report).get('cases'))
     result = {}
     for name in SCENARIOS:
-        case = cases.get(name, {})
-        metrics = case.get('metrics', {})
-        raw, combined = (metrics.get(mode, {}) for mode in MODES)
+        case = mapping(cases.get(name))
+        metrics = mapping(case.get('metrics'))
+        raw, combined = (mapping(metrics.get(mode)) for mode in MODES)
         audited = case.get('status') == 'audited'
         contact = audited and all(m.get('contact_phase_observed') is True for m in (raw, combined))
         counters = ('native_force_exceedances', 'actual_boundary_violations')

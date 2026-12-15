@@ -1,3 +1,6 @@
+## v0.99.55 malformed native performance evidence
+Normalize non-mapping report, case and metric containers to missing evidence in the native performance gate, preserving per-scenario diagnostics and rejecting malformed inputs instead of raising attribute errors. Add 18 synthetic regression cases; execution pending. Prior v0.99.45 isolated audit evidence: 33 passed, not native physics. Existing gates, frozen baseline and dimension-aware interfaces retained. Native matrix and full regression remain pending.
+
 ## v0.99.54 native challenge counter integrity
 Require both raw challenge counters to be nonnegative literal integers before accepting either positive counter; reject malformed, missing, negative or Boolean companion evidence. Add five synthetic regression cases. Tests pending; prior v0.99.45 isolated audit evidence: 33 passed, not native physics. Existing gates, frozen baseline and model interfaces retained. Native matrix and full regression remain pending.
 

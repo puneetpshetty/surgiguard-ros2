@@ -153,3 +153,17 @@ def test_native_raw_companion_counter_invalid(bad):
     else:
         raw['actual_boundary_violations']=bad
     assert not r.native_performance(x)['qualified']
+
+
+@pytest.mark.parametrize('level',['report','cases','case','metrics','raw','combined'])
+@pytest.mark.parametrize('bad',[None, [], 1])
+def test_native_malformed_mapping(level,bad):
+    x=native()
+    if level=='report': x=bad
+    elif level=='cases': x['cases']=bad
+    elif level=='case': x['cases']['noisy']=bad
+    elif level=='metrics': x['cases']['noisy']['metrics']=bad
+    else: x['cases']['noisy']['metrics'][level]=bad
+    result=r.native_performance(x)
+    assert not result['qualified']
+    assert set(result['cases'])==set(r.SCENARIOS)
