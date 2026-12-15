@@ -1,3 +1,6 @@
+## v0.99.59 incomplete native evidence handling
+Require native release orchestration to retain a structured failed report when audited case entries, model files or aggregate flags are missing, or the audit report is null. Add four orchestration regression cases. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix and full regression remain pending; existing gates and frozen baseline retained.
+
 ## v0.99.58 native sweep revision binding
 Require the independently audited native sweep report to identify the requested source SHA before the integrated trace integrity gate can pass. Add orchestration regression cases for missing and mismatched revision labels. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Existing gates, frozen baseline and dimension-aware interfaces retained. Native matrix and full regression remain pending.
 

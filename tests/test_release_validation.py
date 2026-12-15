@@ -54,7 +54,7 @@ def test_native_valid():
     assert r.native_performance(native())['qualified']
 
 
-@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing'])
+@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_missing_model','native_missing_flags','native_malformed'])
 def test_release_orchestration(tmp_path,monkeypatch,failure):
     root=tmp_path/'repo'; root.mkdir(); out=tmp_path/'results'; calls=[]
     def verify(path,sha):
@@ -71,7 +71,8 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
         if job=='native_sweep':
             for name in r.SCENARIOS:
                 p=out/'native'/name; p.mkdir(parents=True)
-                (p/'contact.xml').write_text(name if failure=='model' else 'model')
+                if not (failure=='native_missing_model' and name=='noisy'):
+                    (p/'contact.xml').write_text(name if failure=='model' else 'model')
         return dict(status='failed' if job==failure else 'passed',returncode=int(job==failure))
     def audit(path,**kwargs):
         assert calls[-1]=='verify' and kwargs==dict(source_sha=SHA,audit_only=True)
@@ -80,6 +81,10 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
         if failure=='native_revision_missing': del x['source_sha']
         if failure=='contact': x['all_contact_qualified']=False
         if failure=='performance': x['cases']['nominal']['metrics']['combined']['native_force_exceedances']=1
+        if failure=='native_missing_case': del x['cases']['noisy']
+        if failure=='native_missing_flags':
+            del x['all_traces_audited']; del x['all_contact_qualified']
+        if failure=='native_malformed': return None
         return x
     def grasp(path, checkout, sha):
         assert calls[-1]=='verify' and path==out/'grasp' and checkout==root and sha==SHA

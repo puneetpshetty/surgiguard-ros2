@@ -155,16 +155,23 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
     performance = native_performance(sweep)
     grasp = grasp_evidence(output/'grasp', root, source_sha)
     hashes = {}
+    cases = sweep.get('cases') if isinstance(sweep, dict) else None
+    cases = cases if isinstance(cases, dict) else {}
     for name in SCENARIOS:
-        if sweep['cases'][name]['status'] == 'audited':
-            hashes[name] = digest(output/'native'/name/'contact.xml')
+        case = cases.get(name)
+        if isinstance(case, dict) and case.get('status') == 'audited':
+            try:
+                hashes[name] = digest(output/'native'/name/'contact.xml')
+            except OSError:
+                continue
+    sweep_flags = sweep if isinstance(sweep, dict) else {}
     checks = dict(full_regression=outcomes['full_regression']['status']=='passed' and full.get('status')=='passed',
                   integrated_protocol=outcomes['integrated']['status']=='passed' and integrated_pass(integrated,source_sha),
                   native_execution=outcomes['native_sweep']['status']=='passed',
-                  native_trace_integrity=sweep.get('source_sha') == source_sha
-                  and sweep['all_traces_audited'] is True,
+                  native_trace_integrity=sweep_flags.get('source_sha') == source_sha
+                  and sweep_flags.get('all_traces_audited') is True,
                   native_matched_model=len(hashes)==len(SCENARIOS) and len(set(hashes.values()))==1,
-                  native_contact=sweep['all_contact_qualified'] is True,
+                  native_contact=sweep_flags.get('all_contact_qualified') is True,
                   native_sample_performance=performance['qualified'])
     checks.update(grasp_execution=outcomes['grasp_contact']['status']=='passed',
                   **grasp_checks(grasp, source_sha))
