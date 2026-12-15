@@ -1,3 +1,6 @@
+## v0.99.57 exact native controller inventory
+Require the metric controller inventory for every registered native scenario to match the registered modes exactly. Reject extra controller evidence while retaining per-scenario diagnostics. Add nine synthetic regression cases; execution pending. Prior v0.99.45 isolated audit evidence: 33 passed, not native physics. Existing gates, frozen baseline and dimension-aware interfaces retained. Native matrix and full regression remain pending.
+
 ## v0.99.56 exact native scenario inventory
 Reject unexpected scenario entries in native performance qualification while retaining diagnostics for all registered scenarios. Add three synthetic regression cases; execution pending. Prior v0.99.45 isolated audit evidence: 33 passed, not native physics. Existing gates, frozen baseline and dimension-aware interfaces retained. Native matrix and full regression remain pending.
 

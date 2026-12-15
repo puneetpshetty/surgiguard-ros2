@@ -177,3 +177,14 @@ def test_native_unregistered_scenario(extra):
     assert not result['qualified']
     assert set(result['cases'])==set(r.SCENARIOS)
     assert all(all(case.values()) for case in result['cases'].values())
+
+
+@pytest.mark.parametrize('name', r.SCENARIOS)
+@pytest.mark.parametrize('extra', [None, {}, {'contact_phase_observed': True}])
+def test_native_unregistered_controller_mode(name, extra):
+    x=native()
+    x['cases'][name]['metrics']['unregistered']=extra
+    result=r.native_performance(x)
+    assert not result['qualified']
+    assert set(result['cases'])==set(r.SCENARIOS)
+    assert all(all(case.values()) for case in result['cases'].values())

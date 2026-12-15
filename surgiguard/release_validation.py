@@ -64,6 +64,8 @@ def native_performance(report):
         result[name] = dict(audited=audited, intended_contact=contact,
                             raw_challenge_observed=challenged, combined_sample_limits=bounded)
     return dict(cases=result, qualified=set(cases) == set(SCENARIOS)
+                and all(set(mapping(mapping(cases.get(name)).get('metrics'))) == set(MODES)
+                        for name in SCENARIOS)
                 and all(all(c.values()) for c in result.values()))
 
 
