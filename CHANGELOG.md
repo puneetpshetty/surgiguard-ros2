@@ -1,3 +1,6 @@
+## v0.99.52 integrated native grasp/contact release validation
+Execute the six-trajectory native grasp/contact matrix as a fourth release-validation job with its own timeout and explicit pinned base model path. Independently audit evidence after checkout verification; require successful execution, trace integrity and exploratory sample qualification in addition to all existing automated gates. Preserve manual physical grasp integration, video and release acceptance blockers. Add eleven synthetic regression cases covering orchestration failure, malformed qualification and missing evidence; execution pending. Prior v0.99.45 isolated audit evidence: 33 passed, not native physics. No new native measurements; frozen baseline and dimension-aware interfaces unchanged.
+
 ## v0.99.51 near open-grasp control qualification
 Require the near open control to exercise at least 4 mm wrist transport, without bilateral closure, more than 10% bilateral carry/load contact, or more than 1 mm absolute needle transport. Retain existing simultaneous-contact and other checks. Add six synthetic regression cases; execution pending (no local test execution in this run). Prior v0.99.45 isolated audit evidence: 33 passed, not native physics. Frozen baseline, model interfaces and release gates unchanged. Native matrix, full regression and video remain pending.
 

@@ -54,7 +54,7 @@ def test_native_valid():
     assert r.native_performance(native())['qualified']
 
 
-@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','performance'])
+@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision'])
 def test_release_orchestration(tmp_path,monkeypatch,failure):
     root=tmp_path/'repo'; root.mkdir(); out=tmp_path/'results'; calls=[]
     def verify(path,sha):
@@ -79,10 +79,16 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
         if failure=='contact': x['all_contact_qualified']=False
         if failure=='performance': x['cases']['nominal']['metrics']['combined']['native_force_exceedances']=1
         return x
+    def grasp(path, checkout, sha):
+        assert calls[-1]=='verify' and path==out/'grasp' and checkout==root and sha==SHA
+        return dict(source_sha='b'*40 if failure=='grasp_revision' else SHA,
+                    trace_integrity='incomplete' if failure=='grasp_integrity' else 'audited',
+                    performance=dict(qualified=failure!='grasp_performance'))
+    monkeypatch.setattr(r,'grasp_evidence',grasp)
     monkeypatch.setattr(r,'run_sweep',audit)
     report=r.run_release(root,out,source_sha=SHA,verify=verify,execute=execute,
         junit=lambda p:dict(status='incomplete' if failure=='junit' else 'passed'))
-    assert calls==['verify','full_regression','integrated','native_sweep','verify']
+    assert calls==['verify','full_regression','integrated','native_sweep','grasp_contact','verify']
     assert report['automated_checks_complete'] is (failure is None)
     assert report['release_ready'] is False and report['pending_manual_checks']
     assert report==json.loads((out/'release_validation.json').read_text())
@@ -107,3 +113,17 @@ def test_environment(tmp_path,monkeypatch):
     env=r.isolated_env(tmp_path)
     assert 'PYTEST_ADDOPTS' not in env and 'PYTHONOPTIMIZE' not in env
     assert env['PYTHONPATH']==str(tmp_path) and env['GIT_NO_REPLACE_OBJECTS']=='1'
+
+
+@pytest.mark.parametrize('report',[None, [], {}, {'source_sha': SHA},
+    {'source_sha': SHA, 'trace_integrity': 'audited', 'performance': None},
+    {'source_sha': SHA, 'trace_integrity': 'audited', 'performance': {'qualified': 1}}])
+def test_grasp_checks_fail_closed(report):
+    assert not r.grasp_checks(report,SHA)['grasp_sample_performance']
+
+
+def test_missing_grasp_evidence(tmp_path):
+    report=r.grasp_evidence(tmp_path/'missing',tmp_path,SHA)
+    assert report['trace_integrity']=='incomplete'
+    assert not any(r.grasp_checks(report,SHA).values())
+    assert report['release_ready'] is False

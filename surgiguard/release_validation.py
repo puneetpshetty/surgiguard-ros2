@@ -62,6 +62,26 @@ def isolated_env(root):
     return env
 
 
+def grasp_evidence(output, root, source_sha):
+    """Independently audit all six native grasp/contact traces, fail closed."""
+    from .grasp_contact_audit import audit
+    try:
+        return audit(output, source_sha=source_sha, base_model=root/'models/modular_dual.xml')
+    except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
+        return dict(source_sha=source_sha, trace_integrity='incomplete',
+                    reason=str(exc), performance=dict(qualified=False),
+                    release_ready=False, clinical_validation='not_assessed')
+
+
+def grasp_checks(report, source_sha):
+    integrity = (isinstance(report, dict) and report.get('source_sha') == source_sha
+                 and report.get('trace_integrity') == 'audited')
+    performance = report.get('performance') if integrity else None
+    return dict(grasp_trace_integrity=integrity,
+                grasp_sample_performance=isinstance(performance, dict)
+                and performance.get('qualified') is True)
+
+
 def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=None, junit=None):
     if not isinstance(source_sha, str) or not re.fullmatch(r'[0-9a-f]{40}', source_sha):
         raise ValueError('full lowercase source SHA required')
@@ -88,6 +108,8 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
                        '--output', str(output/'integrated'), '--source-sha', source_sha,
                        '--timeout', str(timeout)],
         'native_sweep': ['surgiguard.native_sweep', str(output/'native'), '--source-sha', source_sha],
+        'grasp_contact': ['surgiguard.grasp_contact', str(output/'grasp'), '--source-sha', source_sha,
+                          '--model', str(root/'models/modular_dual.xml')],
     }
     # The integrated protocol has two initial jobs plus one per experiment.
     # Its outer timeout must not preempt the individual job budgets.
@@ -102,6 +124,7 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
     integrated = _read_json(output/'integrated/validation.json')
     sweep = run_sweep(output/'native', source_sha=source_sha, audit_only=True)
     performance = native_performance(sweep)
+    grasp = grasp_evidence(output/'grasp', root, source_sha)
     hashes = {}
     for name in SCENARIOS:
         if sweep['cases'][name]['status'] == 'audited':
@@ -113,7 +136,10 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
                   native_matched_model=len(hashes)==len(SCENARIOS) and len(set(hashes.values()))==1,
                   native_contact=sweep['all_contact_qualified'] is True,
                   native_sample_performance=performance['qualified'])
+    checks.update(grasp_execution=outcomes['grasp_contact']['status']=='passed',
+                  **grasp_checks(grasp, source_sha))
     result = dict(source_sha=source_sha, execution=outcomes, full_regression_evidence=full,
+                  grasp_audit=grasp,
                   checks=checks, native_audit=sweep, native_performance=performance, model_hashes=hashes,
                   automated_checks_complete=all(checks.values()),
                   blockers=[name for name, passed in checks.items() if not passed],
