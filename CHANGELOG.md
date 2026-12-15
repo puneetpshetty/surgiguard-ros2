@@ -1,3 +1,6 @@
+## v0.99.56 exact native scenario inventory
+Reject unexpected scenario entries in native performance qualification while retaining diagnostics for all registered scenarios. Add three synthetic regression cases; execution pending. Prior v0.99.45 isolated audit evidence: 33 passed, not native physics. Existing gates, frozen baseline and dimension-aware interfaces retained. Native matrix and full regression remain pending.
+
 ## v0.99.55 malformed native performance evidence
 Normalize non-mapping report, case and metric containers to missing evidence in the native performance gate, preserving per-scenario diagnostics and rejecting malformed inputs instead of raising attribute errors. Add 18 synthetic regression cases; execution pending. Prior v0.99.45 isolated audit evidence: 33 passed, not native physics. Existing gates, frozen baseline and dimension-aware interfaces retained. Native matrix and full regression remain pending.
 

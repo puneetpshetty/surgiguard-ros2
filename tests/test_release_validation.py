@@ -167,3 +167,13 @@ def test_native_malformed_mapping(level,bad):
     result=r.native_performance(x)
     assert not result['qualified']
     assert set(result['cases'])==set(r.SCENARIOS)
+
+
+@pytest.mark.parametrize('extra',[None, {}, {'status': 'audited'}])
+def test_native_unregistered_scenario(extra):
+    x=native()
+    x['cases']['unregistered']=extra
+    result=r.native_performance(x)
+    assert not result['qualified']
+    assert set(result['cases'])==set(r.SCENARIOS)
+    assert all(all(case.values()) for case in result['cases'].values())

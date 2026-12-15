@@ -63,7 +63,8 @@ def native_performance(report):
                                   ('native_force_exceedances', 'actual_boundary_violations'))
         result[name] = dict(audited=audited, intended_contact=contact,
                             raw_challenge_observed=challenged, combined_sample_limits=bounded)
-    return dict(cases=result, qualified=all(all(c.values()) for c in result.values()))
+    return dict(cases=result, qualified=set(cases) == set(SCENARIOS)
+                and all(all(c.values()) for c in result.values()))
 
 
 def _read_json(path):
