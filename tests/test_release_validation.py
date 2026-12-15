@@ -16,7 +16,7 @@ def integrated():
 def native():
     raw=dict(contact_phase_observed=True,native_force_exceedances=1,actual_boundary_violations=0)
     combined=dict(contact_phase_observed=True,native_force_exceedances=0,actual_boundary_violations=0)
-    return dict(all_traces_audited=True,all_contact_qualified=True,cases={name:dict(status='audited',
+    return dict(source_sha=SHA,all_traces_audited=True,all_contact_qualified=True,cases={name:dict(status='audited',
         metrics=dict(raw=raw.copy(),combined=combined.copy())) for name in r.SCENARIOS})
 
 
@@ -54,7 +54,7 @@ def test_native_valid():
     assert r.native_performance(native())['qualified']
 
 
-@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision'])
+@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing'])
 def test_release_orchestration(tmp_path,monkeypatch,failure):
     root=tmp_path/'repo'; root.mkdir(); out=tmp_path/'results'; calls=[]
     def verify(path,sha):
@@ -76,6 +76,8 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
     def audit(path,**kwargs):
         assert calls[-1]=='verify' and kwargs==dict(source_sha=SHA,audit_only=True)
         x=native()
+        if failure=='native_revision': x['source_sha']='b'*40
+        if failure=='native_revision_missing': del x['source_sha']
         if failure=='contact': x['all_contact_qualified']=False
         if failure=='performance': x['cases']['nominal']['metrics']['combined']['native_force_exceedances']=1
         return x
