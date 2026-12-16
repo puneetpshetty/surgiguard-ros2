@@ -54,7 +54,7 @@ def test_native_valid():
     assert r.native_performance(native())['qualified']
 
 
-@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_missing_model','native_missing_flags','native_malformed','junit_null','junit_list'])
+@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_missing_model','native_missing_flags','native_malformed','junit_null','junit_list','junit_oserror','junit_valueerror'])
 def test_release_orchestration(tmp_path,monkeypatch,failure):
     root=tmp_path/'repo'; root.mkdir(); out=tmp_path/'results'; calls=[]
     def verify(path,sha):
@@ -94,11 +94,14 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
                         blockers=[],checks=dict.fromkeys(r.GRASP_CHECKS,True)))
     monkeypatch.setattr(r,'grasp_evidence',grasp)
     monkeypatch.setattr(r,'run_sweep',audit)
-    report=r.run_release(root,out,source_sha=SHA,verify=verify,execute=execute,
-        junit=lambda p: None if failure=='junit_null' else [] if failure=='junit_list' else dict(status='incomplete' if failure=='junit' else 'passed'))
+    def junit(p):
+        if failure=='junit_oserror': raise OSError('unreadable evidence')
+        if failure=='junit_valueerror': raise ValueError('invalid evidence')
+        return None if failure=='junit_null' else [] if failure=='junit_list' else dict(status='incomplete' if failure=='junit' else 'passed')
+    report=r.run_release(root,out,source_sha=SHA,verify=verify,execute=execute,junit=junit)
     assert calls==['verify','full_regression','integrated','native_sweep','grasp_contact','verify']
     assert report['automated_checks_complete'] is (failure is None)
-    if failure in ('junit_null','junit_list'):
+    if failure in ('junit_null','junit_list','junit_oserror','junit_valueerror'):
         assert report['checks']['full_regression'] is False
         assert 'full_regression' in report['blockers']
     assert report['release_ready'] is False and report['pending_manual_checks']

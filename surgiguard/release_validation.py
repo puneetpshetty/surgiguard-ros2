@@ -149,7 +149,10 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
                               log=output/f'{name}.log', timeout=budgets[name])
                 for name, args in jobs.items()}
     verify(root, source_sha)
-    full = junit(output/'full.xml')
+    try:
+        full = junit(output/'full.xml')
+    except (OSError, ValueError) as exc:
+        full = dict(status='incomplete', reason=str(exc))
     integrated = _read_json(output/'integrated/validation.json')
     sweep = run_sweep(output/'native', source_sha=source_sha, audit_only=True)
     performance = native_performance(sweep)
