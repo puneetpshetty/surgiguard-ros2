@@ -54,7 +54,7 @@ def test_native_valid():
     assert r.native_performance(native())['qualified']
 
 
-@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_missing_model','native_missing_flags','native_malformed','junit_null','junit_list','junit_oserror','junit_valueerror'])
+@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_missing_model','native_missing_flags','native_malformed','junit_null','junit_list','junit_oserror','junit_valueerror','native_oserror','native_valueerror','native_keyerror','native_typeerror','native_overflowerror'])
 def test_release_orchestration(tmp_path,monkeypatch,failure):
     root=tmp_path/'repo'; root.mkdir(); out=tmp_path/'results'; calls=[]
     def verify(path,sha):
@@ -76,6 +76,11 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
         return dict(status='failed' if job==failure else 'passed',returncode=int(job==failure))
     def audit(path,**kwargs):
         assert calls[-1]=='verify' and kwargs==dict(source_sha=SHA,audit_only=True)
+        errors = dict(native_oserror=OSError, native_valueerror=ValueError,
+                      native_keyerror=KeyError, native_typeerror=TypeError,
+                      native_overflowerror=OverflowError)
+        if failure in errors:
+            raise errors[failure]('invalid native evidence')
         x=native()
         if failure=='native_revision': x['source_sha']='b'*40
         if failure=='native_revision_missing': del x['source_sha']
@@ -104,6 +109,12 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
     if failure in ('junit_null','junit_list','junit_oserror','junit_valueerror'):
         assert report['checks']['full_regression'] is False
         assert 'full_regression' in report['blockers']
+    if failure in ('native_oserror','native_valueerror','native_keyerror','native_typeerror','native_overflowerror'):
+        for key in ('native_trace_integrity','native_matched_model','native_contact','native_sample_performance'):
+            assert report['checks'][key] is False and key in report['blockers']
+        assert 'invalid native evidence' in report['native_audit']['reason']
+        assert report['checks']['grasp_trace_integrity'] is True
+        assert report['checks']['grasp_sample_performance'] is True
     assert report['release_ready'] is False and report['pending_manual_checks']
     assert report==json.loads((out/'release_validation.json').read_text())
 

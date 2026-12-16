@@ -154,7 +154,11 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
     except (OSError, ValueError) as exc:
         full = dict(status='incomplete', reason=str(exc))
     integrated = _read_json(output/'integrated/validation.json')
-    sweep = run_sweep(output/'native', source_sha=source_sha, audit_only=True)
+    try:
+        sweep = run_sweep(output/'native', source_sha=source_sha, audit_only=True)
+    except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
+        sweep = dict(source_sha=source_sha, cases={}, all_traces_audited=False,
+                     all_contact_qualified=False, reason=str(exc))
     performance = native_performance(sweep)
     grasp = grasp_evidence(output/'grasp', root, source_sha)
     hashes = {}
