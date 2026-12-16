@@ -172,14 +172,16 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
             except OSError:
                 continue
     sweep_flags = sweep if isinstance(sweep, dict) else {}
+    complete_cases = set(cases) == set(SCENARIOS) and all(
+        isinstance(case, dict) and case.get('status') == 'audited' for case in cases.values())
     checks = dict(full_regression=outcomes['full_regression']['status']=='passed' and isinstance(full, dict) and full.get('status')=='passed',
                   integrated_protocol=outcomes['integrated']['status']=='passed' and integrated_pass(integrated,source_sha),
                   native_execution=outcomes['native_sweep']['status']=='passed',
-                  native_trace_integrity=sweep_flags.get('source_sha') == source_sha
+                  native_trace_integrity=complete_cases and sweep_flags.get('source_sha') == source_sha
                   and sweep_flags.get('all_traces_audited') is True,
-                  native_matched_model=sweep_flags.get('source_sha') == source_sha
+                  native_matched_model=complete_cases and sweep_flags.get('source_sha') == source_sha
                   and len(hashes)==len(SCENARIOS) and len(set(hashes.values()))==1,
-                  native_contact=sweep_flags.get('source_sha') == source_sha
+                  native_contact=complete_cases and sweep_flags.get('source_sha') == source_sha
                   and sweep_flags.get('all_contact_qualified') is True,
                   native_sample_performance=sweep_flags.get('source_sha') == source_sha
                   and performance['qualified'])

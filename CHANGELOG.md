@@ -1,3 +1,6 @@
+## v0.99.65 native case inventory binding
+Require the exact registered native scenario inventory and audited status for every case before accepting aggregate trace integrity, matched-model or contact flags. Add missing, extra and incomplete case orchestration assertions. Test execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual release acceptance remain pending; frozen baseline and dimension-aware interfaces retained.
+
 ## v0.99.64 native matched-model revision binding
 Bind native matched-model qualification to the requested source SHA as well as identical model hashes. Extend missing and mismatched revision orchestration regressions. Test execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual release acceptance remain pending; frozen baseline and dimension-aware interfaces retained.
 
