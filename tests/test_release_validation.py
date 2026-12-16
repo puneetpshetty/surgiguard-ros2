@@ -54,7 +54,7 @@ def test_native_valid():
     assert r.native_performance(native())['qualified']
 
 
-@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','raw_contact_loss','combined_contact_loss','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_extra_case','native_incomplete_case','native_missing_mode','native_extra_mode','native_invalid_mode','native_missing_model','native_missing_flags','native_malformed','junit_null','junit_list','junit_oserror','junit_valueerror','native_oserror','native_valueerror','native_keyerror','native_typeerror','native_overflowerror'])
+@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','raw_contact_loss','combined_contact_loss','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_extra_case','native_incomplete_case','native_missing_mode','native_extra_mode','native_invalid_mode','native_missing_model','native_missing_flags','native_trace_flag_false','native_malformed','junit_null','junit_list','junit_oserror','junit_valueerror','native_oserror','native_valueerror','native_keyerror','native_typeerror','native_overflowerror'])
 def test_release_orchestration(tmp_path,monkeypatch,failure):
     root=tmp_path/'repo'; root.mkdir(); out=tmp_path/'results'; calls=[]
     def verify(path,sha):
@@ -85,6 +85,7 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
         if failure=='native_revision': x['source_sha']='b'*40
         if failure=='native_revision_missing': del x['source_sha']
         if failure=='contact': x['all_contact_qualified']=False
+        if failure=='native_trace_flag_false': x['all_traces_audited']=False
         if failure in ('raw_contact_loss','combined_contact_loss'):
             mode = failure.split('_')[0]
             x['cases']['noisy']['metrics'][mode]['contact_phase_observed']=False
@@ -119,6 +120,9 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
                    'native_extra_mode','native_invalid_mode'):
         for key in ('native_trace_integrity','native_matched_model','native_contact','native_sample_performance'):
             assert report['checks'][key] is False and key in report['blockers']
+    if failure in ('contact','native_missing_flags','native_trace_flag_false'):
+        assert report['checks']['native_sample_performance'] is False
+        assert 'native_sample_performance' in report['blockers']
     if failure in ('raw_contact_loss','combined_contact_loss'):
         assert report['checks']['native_contact'] is False
         assert report['checks']['native_sample_performance'] is False

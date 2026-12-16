@@ -497,3 +497,7 @@ Require exact registered controller modes and mapping-valued metrics in each aud
 
 ## v0.99.67 native contact flag consistency
 Require independently derived per-scenario intended contact in addition to the aggregate native contact flag. Reject contradictory aggregate contact evidence while retaining trace and model diagnostics. Add two orchestration regression cases for raw and combined contact loss. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline and dimension-aware interfaces retained.
+
+
+## v0.99.68 native performance audit prerequisites
+Require positive aggregate trace and contact audit flags before native sample performance qualification, even when individual counters pass. Extend orchestration regressions for missing or false audit flags. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline and dimension-aware interfaces retained.

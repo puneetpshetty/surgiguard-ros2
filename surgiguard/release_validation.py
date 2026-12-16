@@ -188,6 +188,8 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
                   and sweep_flags.get('all_contact_qualified') is True
                   and all(case['intended_contact'] for case in performance['cases'].values()),
                   native_sample_performance=sweep_flags.get('source_sha') == source_sha
+                  and sweep_flags.get('all_traces_audited') is True
+                  and sweep_flags.get('all_contact_qualified') is True
                   and performance['qualified'])
     checks.update(grasp_execution=outcomes['grasp_contact']['status']=='passed',
                   **grasp_checks(grasp, source_sha))
