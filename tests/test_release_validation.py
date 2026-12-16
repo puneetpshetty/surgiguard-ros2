@@ -107,7 +107,7 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
     assert calls==['verify','full_regression','integrated','native_sweep','grasp_contact','verify']
     assert report['automated_checks_complete'] is (failure is None)
     if failure in ('native_revision','native_revision_missing'):
-        for key in ('native_trace_integrity','native_contact','native_sample_performance'):
+        for key in ('native_trace_integrity','native_matched_model','native_contact','native_sample_performance'):
             assert report['checks'][key] is False and key in report['blockers']
     if failure in ('junit_null','junit_list','junit_oserror','junit_valueerror'):
         assert report['checks']['full_regression'] is False

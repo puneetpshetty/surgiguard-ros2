@@ -484,3 +484,7 @@ Preserve structured release diagnostics when native sweep auditing raises expect
 
 ## v0.99.63 native qualification revision binding
 Bind native contact and sample performance release checks to the requested source revision, in addition to the existing trace integrity check. Extend two orchestration regressions to assert all three blockers for missing or mismatched revision labels. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix and full regression remain pending; frozen baseline, existing gates and dimension-aware interfaces retained.
+
+
+## v0.99.64 native matched-model revision binding
+Bind native matched-model qualification to the requested source SHA as well as identical model hashes. Extend missing and mismatched revision orchestration regressions. Test execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual release acceptance remain pending; frozen baseline and dimension-aware interfaces retained.
