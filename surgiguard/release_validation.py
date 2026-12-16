@@ -178,8 +178,10 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
                   native_trace_integrity=sweep_flags.get('source_sha') == source_sha
                   and sweep_flags.get('all_traces_audited') is True,
                   native_matched_model=len(hashes)==len(SCENARIOS) and len(set(hashes.values()))==1,
-                  native_contact=sweep_flags.get('all_contact_qualified') is True,
-                  native_sample_performance=performance['qualified'])
+                  native_contact=sweep_flags.get('source_sha') == source_sha
+                  and sweep_flags.get('all_contact_qualified') is True,
+                  native_sample_performance=sweep_flags.get('source_sha') == source_sha
+                  and performance['qualified'])
     checks.update(grasp_execution=outcomes['grasp_contact']['status']=='passed',
                   **grasp_checks(grasp, source_sha))
     result = dict(source_sha=source_sha, execution=outcomes, full_regression_evidence=full,

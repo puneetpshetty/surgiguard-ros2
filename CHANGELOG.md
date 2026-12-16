@@ -1,3 +1,6 @@
+## v0.99.63 native qualification revision binding
+Bind native contact and sample performance release checks to the requested source revision, in addition to the existing trace integrity check. Extend two orchestration regressions to assert all three blockers for missing or mismatched revision labels. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix and full regression remain pending; frozen baseline, existing gates and dimension-aware interfaces retained.
+
 ## v0.99.62 native audit exception diagnostics
 Preserve structured release diagnostics when native sweep auditing raises expected evidence exceptions (OSError, ValueError, KeyError, TypeError, OverflowError). Native trace, model, contact and sample qualification fail closed while independent grasp evidence remains available. Add five synthetic orchestration regression cases; execution pending. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix and full regression remain pending; frozen baseline, existing gates and dimension-aware interfaces unchanged.
 
