@@ -173,7 +173,10 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
                 continue
     sweep_flags = sweep if isinstance(sweep, dict) else {}
     complete_cases = set(cases) == set(SCENARIOS) and all(
-        isinstance(case, dict) and case.get('status') == 'audited' for case in cases.values())
+        isinstance(case, dict) and case.get('status') == 'audited'
+        and isinstance(case.get('metrics'), dict) and set(case['metrics']) == set(MODES)
+        and all(isinstance(metric, dict) for metric in case['metrics'].values())
+        for case in cases.values())
     checks = dict(full_regression=outcomes['full_regression']['status']=='passed' and isinstance(full, dict) and full.get('status')=='passed',
                   integrated_protocol=outcomes['integrated']['status']=='passed' and integrated_pass(integrated,source_sha),
                   native_execution=outcomes['native_sweep']['status']=='passed',

@@ -54,7 +54,7 @@ def test_native_valid():
     assert r.native_performance(native())['qualified']
 
 
-@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_extra_case','native_incomplete_case','native_missing_model','native_missing_flags','native_malformed','junit_null','junit_list','junit_oserror','junit_valueerror','native_oserror','native_valueerror','native_keyerror','native_typeerror','native_overflowerror'])
+@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_extra_case','native_incomplete_case','native_missing_mode','native_extra_mode','native_invalid_mode','native_missing_model','native_missing_flags','native_malformed','junit_null','junit_list','junit_oserror','junit_valueerror','native_oserror','native_valueerror','native_keyerror','native_typeerror','native_overflowerror'])
 def test_release_orchestration(tmp_path,monkeypatch,failure):
     root=tmp_path/'repo'; root.mkdir(); out=tmp_path/'results'; calls=[]
     def verify(path,sha):
@@ -89,6 +89,9 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
         if failure=='native_missing_case': del x['cases']['noisy']
         if failure=='native_extra_case': x['cases']['unregistered']=dict(status='audited')
         if failure=='native_incomplete_case': x['cases']['noisy']['status']='incomplete'
+        if failure=='native_missing_mode': del x['cases']['noisy']['metrics']['raw']
+        if failure=='native_extra_mode': x['cases']['noisy']['metrics']['unregistered']={}
+        if failure=='native_invalid_mode': x['cases']['noisy']['metrics']['raw']=None
         if failure=='native_missing_flags':
             del x['all_traces_audited']; del x['all_contact_qualified']
         if failure=='native_malformed': return None
@@ -109,7 +112,8 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
     assert calls==['verify','full_regression','integrated','native_sweep','grasp_contact','verify']
     assert report['automated_checks_complete'] is (failure is None)
     if failure in ('native_revision','native_revision_missing','native_missing_case',
-                   'native_extra_case','native_incomplete_case'):
+                   'native_extra_case','native_incomplete_case','native_missing_mode',
+                   'native_extra_mode','native_invalid_mode'):
         for key in ('native_trace_integrity','native_matched_model','native_contact','native_sample_performance'):
             assert report['checks'][key] is False and key in report['blockers']
     if failure in ('junit_null','junit_list','junit_oserror','junit_valueerror'):
