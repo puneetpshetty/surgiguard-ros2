@@ -111,7 +111,7 @@ def grasp_evidence(output, root, source_sha):
     from .grasp_contact_audit import audit
     try:
         return audit(output, source_sha=source_sha, base_model=root/'models/modular_dual.xml')
-    except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, OverflowError, RecursionError) as exc:
         return dict(source_sha=source_sha, trace_integrity='incomplete',
                     reason=str(exc), performance=dict(qualified=False),
                     release_ready=False, clinical_validation='not_assessed')

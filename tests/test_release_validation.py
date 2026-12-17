@@ -273,3 +273,17 @@ def test_deep_integrated_json_fails_closed(tmp_path):
     path = tmp_path / 'validation.json'
     path.write_text('[' * 10000 + '0' + ']' * 10000, encoding='utf-8')
     assert r._read_json(path) is None
+
+
+def test_grasp_audit_recursion_fails_closed(tmp_path, monkeypatch):
+    from surgiguard import grasp_contact_audit
+
+    def audit(*args, **kwargs):
+        raise RecursionError('invalid grasp evidence')
+
+    monkeypatch.setattr(grasp_contact_audit, 'audit', audit)
+    report = r.grasp_evidence(tmp_path/'grasp', tmp_path, SHA)
+    assert report['source_sha'] == SHA
+    assert report['reason'] == 'invalid grasp evidence'
+    assert not any(r.grasp_checks(report, SHA).values())
+    assert report['release_ready'] is False

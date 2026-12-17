@@ -529,3 +529,6 @@ Treat JSON decoder recursion exhaustion as incomplete integrated evidence rather
 
 ## v0.99.77 isolate native audit recursion failure
 Treat native sweep audit recursion exhaustion as incomplete native evidence, retaining independent grasp diagnostics and existing release gates. Extend orchestration regression coverage. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline and dimension-aware interfaces retained.
+
+## v0.99.78 isolate grasp audit recursion failure
+Treat grasp/contact audit recursion exhaustion as incomplete grasp evidence while retaining independent native diagnostics and existing release gates. Add a direct audit regression. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline and dimension-aware interfaces retained.
