@@ -1,3 +1,6 @@
+## v0.99.79 retain integrated protocol diagnostics
+Retain parsed integrated protocol evidence in the aggregate release report, including diagnostics from unsuccessful execution; malformed evidence remains null and cannot qualify. Extend orchestration assertions for valid, failed-execution and malformed evidence. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline and dimension-aware interfaces retained.
+
 ## v0.99.78 isolate grasp audit recursion failure
 Treat grasp/contact audit recursion exhaustion as incomplete grasp evidence while retaining independent native diagnostics and existing release gates. Add a direct audit regression. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline and dimension-aware interfaces retained.
 

@@ -217,7 +217,7 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
     checks['grasp_sample_performance'] = (checks['grasp_execution']
                                           and checks['grasp_sample_performance'])
     result = dict(source_sha=source_sha, execution=outcomes, full_regression_evidence=full,
-                  grasp_audit=grasp,
+                  grasp_audit=grasp, integrated_evidence=integrated,
                   checks=checks, native_audit=sweep, native_performance=performance, model_hashes=hashes,
                   automated_checks_complete=all(checks.values()),
                   blockers=[name for name, passed in checks.items() if not passed],

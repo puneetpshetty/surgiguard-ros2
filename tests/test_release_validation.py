@@ -129,12 +129,18 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
     report=r.run_release(root,out,source_sha=SHA,verify=verify,execute=execute,junit=junit)
     assert calls==['verify','full_regression','integrated','native_sweep','grasp_contact','verify']
     assert report['automated_checks_complete'] is (failure is None)
+    if failure is None:
+        assert report['integrated_evidence'] == integrated()
+    if failure == 'integrated':
+        assert report['integrated_evidence'] == integrated()
+        assert not report['checks']['integrated_protocol']
     if failure in ('native_revision','native_revision_missing','native_missing_case',
                    'native_extra_case','native_incomplete_case','native_missing_mode',
                    'native_extra_mode','native_invalid_mode'):
         for key in ('native_trace_integrity','native_matched_model','native_contact','native_sample_performance'):
             assert report['checks'][key] is False and key in report['blockers']
     if failure in ('integrated_nan','integrated_inf','integrated_neg_inf','integrated_duplicate','integrated_float_overflow','integrated_negative_float_overflow'):
+        assert report['integrated_evidence'] is None
         assert report['checks']['integrated_protocol'] is False
         assert 'integrated_protocol' in report['blockers']
         assert report['checks']['native_sample_performance'] is True
