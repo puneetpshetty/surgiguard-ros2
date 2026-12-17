@@ -1,3 +1,6 @@
+## v0.99.74 reject duplicate integrated JSON keys
+Reject ambiguous duplicate object keys at any nesting depth in integrated evidence, including contradictory completion flags. Add an orchestration regression preserving independent native and grasp diagnostics. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline and dimension-aware interfaces retained.
+
 ## v0.99.73 reject nonfinite integrated JSON
 Reject nonstandard NaN and Infinity tokens in integrated evidence before report serialization, preserving independent native and grasp diagnostics. Add orchestration regressions for all three nonfinite tokens. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline and dimension-aware interfaces retained.
 

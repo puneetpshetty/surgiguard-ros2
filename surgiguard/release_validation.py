@@ -73,8 +73,17 @@ def _read_json(path):
     def reject_constant(token):
         raise ValueError(f'nonfinite JSON constant: {token}')
 
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f'duplicate JSON key: {key}')
+            result[key] = value
+        return result
+
     try:
-        return json.loads(path.read_text(encoding='utf-8'), parse_constant=reject_constant)
+        return json.loads(path.read_text(encoding='utf-8'), parse_constant=reject_constant,
+                          object_pairs_hook=unique_object)
     except (OSError, ValueError):
         return None
 
