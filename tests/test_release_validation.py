@@ -267,3 +267,9 @@ def test_native_unregistered_controller_mode(name, extra):
     assert not result['qualified']
     assert set(result['cases'])==set(r.SCENARIOS)
     assert all(all(case.values()) for case in result['cases'].values())
+
+
+def test_deep_integrated_json_fails_closed(tmp_path):
+    path = tmp_path / 'validation.json'
+    path.write_text('[' * 10000 + '0' + ']' * 10000, encoding='utf-8')
+    assert r._read_json(path) is None

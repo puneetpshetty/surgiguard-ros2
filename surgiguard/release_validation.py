@@ -91,7 +91,7 @@ def _read_json(path):
     try:
         return json.loads(path.read_text(encoding='utf-8'), parse_constant=reject_constant,
                           parse_float=finite_float, object_pairs_hook=unique_object)
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         return None
 
 

@@ -1,3 +1,6 @@
+## v0.99.76 isolate excessively nested integrated JSON
+Treat JSON decoder recursion exhaustion as incomplete integrated evidence rather than aborting release validation. Add a deeply nested JSON regression. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline and dimension-aware interfaces retained.
+
 ## v0.99.75 reject overflowing integrated JSON numbers
 Reject finite-syntax JSON numeric literals that overflow to positive or negative infinity during float conversion. Add two orchestration regressions preserving independent native and grasp diagnostics. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline and dimension-aware interfaces retained.
 
