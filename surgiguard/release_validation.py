@@ -175,7 +175,7 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
     integrated = _read_json(output/'integrated/validation.json')
     try:
         sweep = run_sweep(output/'native', source_sha=source_sha, audit_only=True)
-    except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, OverflowError, RecursionError) as exc:
         sweep = dict(source_sha=source_sha, cases={}, all_traces_audited=False,
                      all_contact_qualified=False, reason=str(exc))
     performance = native_performance(sweep)
