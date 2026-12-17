@@ -66,12 +66,15 @@ def audit_trace(path, scenario):
             contact_phase += int(row['phase']=='contact' and f>0)
     if len(force) != 3500:
         raise ValueError('incomplete native trace')
+    # Scale before squaring to avoid overflow from finite trace samples.
+    scale = max(error)
+    rmse = scale * math.sqrt(math.fsum((x/scale)**2 for x in error)/len(error)) if scale else 0.0
     metrics = dict(physics_samples=len(force), peak_native_force_N=max(force),
         native_force_exceedances=sum(x>.10+1e-9 for x in force),
         positive_contact_samples=sum(x>0 for x in force), contact_observed=any(x>0 for x in force),
         contact_phase_positive_samples=contact_phase, contact_phase_observed=contact_phase>0,
         actual_boundary_violations=sum(x < -1e-9 for x in clearance),
-        peak_analytical_tension_N=max(tension), tip_rmse_m=math.sqrt(math.fsum(x*x for x in error)/len(error)),
+        peak_analytical_tension_N=max(tension), tip_rmse_m=rmse,
         peak_actual_speed_m_s=max(speed), dropout_physics_samples=sum(missing), feedback_hold_samples=sum(hold))
     return metrics, missing
 

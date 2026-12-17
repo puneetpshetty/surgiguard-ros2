@@ -68,3 +68,12 @@ def test_missing_sweep(tmp_path):
     r=run_sweep(tmp_path,source_sha=SHA,audit_only=True)
     assert not r['all_traces_audited'] and not r['all_contact_qualified']
     assert all(c['status']=='incomplete' for c in r['cases'].values())
+
+
+@pytest.mark.parametrize('sample', [1e200, 1e-200])
+def test_trace_rmse_extreme_finite_sample(tmp_path, sample):
+    p = tmp_path/'trace.csv'
+    fixture_trace(p, {'tracking_error_m': sample})
+    metrics, _ = audit_trace(p, 'nominal')
+    assert metrics['tip_rmse_m'] > 0
+    assert metrics['tip_rmse_m'] == pytest.approx(sample / (3500 ** 0.5), rel=1e-12, abs=0)
