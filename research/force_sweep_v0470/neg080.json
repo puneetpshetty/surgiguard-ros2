@@ -1,0 +1,20 @@
+{
+  "case": "neg080",
+  "pulse_load_N": -0.08,
+  "source_sha": "d81b3cb6f56c9b45abfca1aec72d90cc1bc37e7c",
+  "samples": 4500,
+  "timestep_s": 0.002,
+  "scope": "registered synthetic experiment, not clinical or force tracking acceptance",
+  "pre_pulse_mean_N": 0.0796384308822363,
+  "pulse_min_N": 0.09331952758418766,
+  "pulse_peak_N": 0.14901145577967728,
+  "post_pulse_rmse_N": 0.007283314488906022,
+  "post_pulse_contact_latency_s": 0.002,
+  "post_pulse_band_entry_s": 0.516,
+  "post_pulse_peak_N": 0.08022024052423851,
+  "pulse_force_delta_rmse_N": 0.02946685023083507,
+  "post_force_delta_rmse_N": 0.007272034492610735,
+  "pulse_cue_delta_rmse_N": 0.02261870546516697,
+  "post_cue_delta_rmse_N": 0.005130631092227871,
+  "matched_control_source_sha": "d81b3cb6f56c9b45abfca1aec72d90cc1bc37e7c"
+}
