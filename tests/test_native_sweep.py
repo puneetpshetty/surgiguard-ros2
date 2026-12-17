@@ -77,3 +77,13 @@ def test_trace_rmse_extreme_finite_sample(tmp_path, sample):
     metrics, _ = audit_trace(p, 'nominal')
     assert metrics['tip_rmse_m'] > 0
     assert metrics['tip_rmse_m'] == pytest.approx(sample / (3500 ** 0.5), rel=1e-12, abs=0)
+
+
+@pytest.mark.parametrize('claimed_seed', [3700.0, '3700', True])
+def test_case_rejects_noninteger_seed(tmp_path, claimed_seed):
+    p = tmp_path/'case'
+    report = make_case(p)
+    report['seed'] = claimed_seed
+    (p/'summary.json').write_text(json.dumps(report))
+    with pytest.raises(ValueError, match='revision or protocol mismatch'):
+        audit_case(p, source_sha=SHA, scenario='nominal')

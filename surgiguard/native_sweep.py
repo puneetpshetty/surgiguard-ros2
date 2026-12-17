@@ -84,7 +84,8 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
     if not re.fullmatch(r'[0-9a-f]{40}', source_sha) or scenario not in SCENARIOS or type(seed) is not int:
         raise ValueError('invalid audit protocol')
     report = json.loads((root/'summary.json').read_text(encoding='utf-8'))
-    if (report['source_sha'],report['scenario'],report['seed']) != (source_sha,scenario,seed):
+    if (type(report['seed']) is not int
+            or (report['source_sha'],report['scenario'],report['seed']) != (source_sha,scenario,seed)):
         raise ValueError('revision or protocol mismatch')
     if report['model_sha256'] != digest(root/'contact.xml'):
         raise ValueError('model hash mismatch')
