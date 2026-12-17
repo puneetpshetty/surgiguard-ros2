@@ -505,3 +505,6 @@ Require positive aggregate trace and contact audit flags before native sample pe
 
 ## v0.99.69 native performance matched-model prerequisite
 Require complete audited native cases and identical available model hashes before qualifying cross-scenario sample performance. Extend mismatched and missing model orchestration regressions while preserving independent trace diagnostics. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline and dimension-aware interfaces retained.
+
+## v0.99.70 native execution prerequisite
+Require successful native sweep execution before sample performance qualification, even if independent audit evidence passes. Strengthen the failed-execution orchestration regression while retaining independent trace diagnostics. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline and dimension-aware interfaces retained.

@@ -187,7 +187,8 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
                   native_contact=complete_cases and sweep_flags.get('source_sha') == source_sha
                   and sweep_flags.get('all_contact_qualified') is True
                   and all(case['intended_contact'] for case in performance['cases'].values()),
-                  native_sample_performance=complete_cases and sweep_flags.get('source_sha') == source_sha
+                  native_sample_performance=outcomes['native_sweep']['status']=='passed'
+                  and complete_cases and sweep_flags.get('source_sha') == source_sha
                   and len(hashes)==len(SCENARIOS) and len(set(hashes.values()))==1
                   and sweep_flags.get('all_traces_audited') is True
                   and sweep_flags.get('all_contact_qualified') is True
