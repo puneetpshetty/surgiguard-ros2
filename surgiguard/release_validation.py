@@ -151,7 +151,7 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
     verify(root, source_sha)
     try:
         full = junit(output/'full.xml')
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, TypeError, OverflowError) as exc:
         full = dict(status='incomplete', reason=str(exc))
     integrated = _read_json(output/'integrated/validation.json')
     try:
