@@ -70,8 +70,11 @@ def native_performance(report):
 
 
 def _read_json(path):
+    def reject_constant(token):
+        raise ValueError(f'nonfinite JSON constant: {token}')
+
     try:
-        return json.loads(path.read_text(encoding='utf-8'))
+        return json.loads(path.read_text(encoding='utf-8'), parse_constant=reject_constant)
     except (OSError, ValueError):
         return None
 

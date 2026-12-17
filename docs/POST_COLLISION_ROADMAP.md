@@ -514,3 +514,6 @@ Require successful native grasp/contact execution before grasp sample performanc
 
 ## v0.99.72 regression evidence exception isolation
 Treat JUnit audit TypeError and OverflowError as incomplete regression evidence instead of aborting the integrated release report. Add two orchestration regression cases. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline and dimension-aware interfaces retained.
+
+## v0.99.73 reject nonfinite integrated JSON
+Reject nonstandard NaN and Infinity tokens in integrated evidence before report serialization, preserving independent native and grasp diagnostics. Add orchestration regressions for all three nonfinite tokens. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline and dimension-aware interfaces retained.

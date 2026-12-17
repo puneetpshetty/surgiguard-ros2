@@ -54,7 +54,7 @@ def test_native_valid():
     assert r.native_performance(native())['qualified']
 
 
-@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','raw_contact_loss','combined_contact_loss','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_extra_case','native_incomplete_case','native_missing_mode','native_extra_mode','native_invalid_mode','native_missing_model','native_missing_flags','native_trace_flag_false','native_malformed','junit_null','junit_list','junit_oserror','junit_valueerror','junit_typeerror','junit_overflowerror','native_oserror','native_valueerror','native_keyerror','native_typeerror','native_overflowerror'])
+@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','raw_contact_loss','combined_contact_loss','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_extra_case','native_incomplete_case','native_missing_mode','native_extra_mode','native_invalid_mode','native_missing_model','native_missing_flags','native_trace_flag_false','native_malformed','junit_null','junit_list','junit_oserror','junit_valueerror','junit_typeerror','junit_overflowerror','integrated_nan','integrated_inf','integrated_neg_inf','native_oserror','native_valueerror','native_keyerror','native_typeerror','native_overflowerror'])
 def test_release_orchestration(tmp_path,monkeypatch,failure):
     root=tmp_path/'repo'; root.mkdir(); out=tmp_path/'results'; calls=[]
     def verify(path,sha):
@@ -67,7 +67,12 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
         assert kwargs['timeout'] == expected_timeout
         if job=='full_regression': assert 'tests' in argv and 'addopts=' in argv
         if job=='integrated':
-            p=out/'integrated'; p.mkdir(); (p/'validation.json').write_text(json.dumps(integrated()))
+            p=out/'integrated'; p.mkdir()
+            payload=integrated()
+            constants={'integrated_nan':float('nan'),'integrated_inf':float('inf'),
+                       'integrated_neg_inf':float('-inf')}
+            if failure in constants: payload['unexpected_metric']=constants[failure]
+            (p/'validation.json').write_text(json.dumps(payload))
         if job=='native_sweep':
             for name in r.SCENARIOS:
                 p=out/'native'/name; p.mkdir(parents=True)
@@ -122,6 +127,11 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
                    'native_extra_mode','native_invalid_mode'):
         for key in ('native_trace_integrity','native_matched_model','native_contact','native_sample_performance'):
             assert report['checks'][key] is False and key in report['blockers']
+    if failure in ('integrated_nan','integrated_inf','integrated_neg_inf'):
+        assert report['checks']['integrated_protocol'] is False
+        assert 'integrated_protocol' in report['blockers']
+        assert report['checks']['native_sample_performance'] is True
+        assert report['checks']['grasp_sample_performance'] is True
     if failure=='grasp_contact':
         assert report['checks']['grasp_sample_performance'] is False
         assert 'grasp_sample_performance' in report['blockers']
