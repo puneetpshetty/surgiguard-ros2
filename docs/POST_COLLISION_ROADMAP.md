@@ -542,3 +542,6 @@ Scale finite tracking-error samples before squaring to avoid overflow and underf
 
 ## v0.99.81 native seed type integrity
 Require a literal integer seed in native case evidence, rejecting numerically equal floating-point seeds and other noninteger representations. Add three synthetic regression cases; execution pending. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+## v0.99.82 native metric overflow isolation
+Reject oversized integer claims that overflow float conversion during native metric comparison as ordinary metric mismatches, preserving per-case sweep diagnostics. Add synthetic case and sweep regression; execution pending. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.

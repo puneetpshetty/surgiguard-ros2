@@ -87,3 +87,17 @@ def test_case_rejects_noninteger_seed(tmp_path, claimed_seed):
     (p/'summary.json').write_text(json.dumps(report))
     with pytest.raises(ValueError, match='revision or protocol mismatch'):
         audit_case(p, source_sha=SHA, scenario='nominal')
+
+
+
+def test_case_rejects_overflowing_integer_metric(tmp_path):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    report['metrics']['raw']['peak_native_force_N'] = 10**400
+    (p/'summary.json').write_text(json.dumps(report))
+    with pytest.raises(ValueError, match='summary metric mismatch'):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['status'] == 'incomplete'
+    assert not sweep['all_traces_audited']
+    assert not sweep['all_contact_qualified']
