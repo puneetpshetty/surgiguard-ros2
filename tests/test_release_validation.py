@@ -54,7 +54,7 @@ def test_native_valid():
     assert r.native_performance(native())['qualified']
 
 
-@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','raw_contact_loss','combined_contact_loss','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_extra_case','native_incomplete_case','native_missing_mode','native_extra_mode','native_invalid_mode','native_missing_model','native_missing_flags','native_trace_flag_false','native_malformed','junit_null','junit_list','junit_oserror','junit_valueerror','junit_typeerror','junit_overflowerror','integrated_nan','integrated_inf','integrated_neg_inf','integrated_duplicate','native_oserror','native_valueerror','native_keyerror','native_typeerror','native_overflowerror'])
+@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','raw_contact_loss','combined_contact_loss','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_extra_case','native_incomplete_case','native_missing_mode','native_extra_mode','native_invalid_mode','native_missing_model','native_missing_flags','native_trace_flag_false','native_malformed','junit_null','junit_list','junit_oserror','junit_valueerror','junit_typeerror','junit_overflowerror','integrated_nan','integrated_inf','integrated_neg_inf','integrated_duplicate','integrated_float_overflow','integrated_negative_float_overflow','native_oserror','native_valueerror','native_keyerror','native_typeerror','native_overflowerror'])
 def test_release_orchestration(tmp_path,monkeypatch,failure):
     root=tmp_path/'repo'; root.mkdir(); out=tmp_path/'results'; calls=[]
     def verify(path,sha):
@@ -76,6 +76,9 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
             if failure == 'integrated_duplicate':
                 encoded = encoded.replace('"protocol_complete": true',
                                           '"protocol_complete": false, "protocol_complete": true')
+            if failure in ('integrated_float_overflow','integrated_negative_float_overflow'):
+                token = '-1e999' if failure == 'integrated_negative_float_overflow' else '1e999'
+                encoded = encoded[:-1] + ', "unexpected_metric": ' + token + '}'
             (p/'validation.json').write_text(encoded)
         if job=='native_sweep':
             for name in r.SCENARIOS:
@@ -131,7 +134,7 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
                    'native_extra_mode','native_invalid_mode'):
         for key in ('native_trace_integrity','native_matched_model','native_contact','native_sample_performance'):
             assert report['checks'][key] is False and key in report['blockers']
-    if failure in ('integrated_nan','integrated_inf','integrated_neg_inf','integrated_duplicate'):
+    if failure in ('integrated_nan','integrated_inf','integrated_neg_inf','integrated_duplicate','integrated_float_overflow','integrated_negative_float_overflow'):
         assert report['checks']['integrated_protocol'] is False
         assert 'integrated_protocol' in report['blockers']
         assert report['checks']['native_sample_performance'] is True

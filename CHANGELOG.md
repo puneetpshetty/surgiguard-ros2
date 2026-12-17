@@ -1,3 +1,6 @@
+## v0.99.75 reject overflowing integrated JSON numbers
+Reject finite-syntax JSON numeric literals that overflow to positive or negative infinity during float conversion. Add two orchestration regressions preserving independent native and grasp diagnostics. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline and dimension-aware interfaces retained.
+
 ## v0.99.74 reject duplicate integrated JSON keys
 Reject ambiguous duplicate object keys at any nesting depth in integrated evidence, including contradictory completion flags. Add an orchestration regression preserving independent native and grasp diagnostics. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline and dimension-aware interfaces retained.
 

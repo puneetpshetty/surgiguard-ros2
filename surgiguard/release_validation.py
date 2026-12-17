@@ -1,6 +1,7 @@
 """Revision-scoped release evidence orchestration; simulation only."""
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -73,6 +74,12 @@ def _read_json(path):
     def reject_constant(token):
         raise ValueError(f'nonfinite JSON constant: {token}')
 
+    def finite_float(token):
+        value = float(token)
+        if not math.isfinite(value):
+            raise ValueError(f'nonfinite JSON number: {token}')
+        return value
+
     def unique_object(pairs):
         result = {}
         for key, value in pairs:
@@ -83,7 +90,7 @@ def _read_json(path):
 
     try:
         return json.loads(path.read_text(encoding='utf-8'), parse_constant=reject_constant,
-                          object_pairs_hook=unique_object)
+                          parse_float=finite_float, object_pairs_hook=unique_object)
     except (OSError, ValueError):
         return None
 
