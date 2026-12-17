@@ -120,6 +120,10 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
                    'native_extra_mode','native_invalid_mode'):
         for key in ('native_trace_integrity','native_matched_model','native_contact','native_sample_performance'):
             assert report['checks'][key] is False and key in report['blockers']
+    if failure=='grasp_contact':
+        assert report['checks']['grasp_sample_performance'] is False
+        assert 'grasp_sample_performance' in report['blockers']
+        assert report['checks']['grasp_trace_integrity'] is True
     if failure=='native_sweep':
         assert report['checks']['native_sample_performance'] is False
         assert 'native_sample_performance' in report['blockers']

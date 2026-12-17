@@ -195,6 +195,8 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
                   and performance['qualified'])
     checks.update(grasp_execution=outcomes['grasp_contact']['status']=='passed',
                   **grasp_checks(grasp, source_sha))
+    checks['grasp_sample_performance'] = (checks['grasp_execution']
+                                          and checks['grasp_sample_performance'])
     result = dict(source_sha=source_sha, execution=outcomes, full_regression_evidence=full,
                   grasp_audit=grasp,
                   checks=checks, native_audit=sweep, native_performance=performance, model_hashes=hashes,
