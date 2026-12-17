@@ -1,3 +1,6 @@
+## v0.99.83 isolate native case arithmetic overflow
+Preserve independent scenario diagnostics when native execution or auditing raises OverflowError; the affected case and aggregate qualification fail closed. Add a synthetic orchestration regression; execution pending. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
 ## v0.99.82 native metric overflow isolation
 Reject oversized integer claims that overflow float conversion during native metric comparison as ordinary metric mismatches, preserving per-case sweep diagnostics. Add synthetic case and sweep regression; execution pending. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
 

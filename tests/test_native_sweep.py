@@ -101,3 +101,18 @@ def test_case_rejects_overflowing_integer_metric(tmp_path):
     assert sweep['cases']['nominal']['status'] == 'incomplete'
     assert not sweep['all_traces_audited']
     assert not sweep['all_contact_qualified']
+
+
+def test_sweep_isolates_overflowing_case(tmp_path, monkeypatch):
+    from surgiguard import native_sweep
+    def audit(root, **kwargs):
+        if kwargs['scenario'] == 'nominal':
+            raise OverflowError('numeric overflow')
+        return dict(status='audited', contact_qualified=True)
+    monkeypatch.setattr(native_sweep, 'audit_case', audit)
+    result = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert result['cases']['nominal']['status'] == 'incomplete'
+    assert result['cases']['noisy']['status'] == 'audited'
+    assert result['cases']['outage']['status'] == 'audited'
+    assert not result['all_traces_audited']
+    assert not result['all_contact_qualified']
