@@ -131,3 +131,18 @@ def test_sweep_isolates_recursive_case(tmp_path, monkeypatch):
     assert result['cases']['outage']['status'] == 'audited'
     assert not result['all_traces_audited']
     assert not result['all_contact_qualified']
+
+
+@pytest.mark.parametrize('key, value', [('seed', 3700), ('physics_samples', 3500)])
+def test_case_rejects_duplicate_summary_keys(tmp_path, key, value):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    token = json.dumps(key) + ': ' + json.dumps(value)
+    payload = json.dumps(report)
+    assert token in payload
+    (p/'summary.json').write_text(payload.replace(token, token + ', ' + token, 1))
+    with pytest.raises(ValueError, match='duplicate summary key'):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['status'] == 'incomplete'
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']

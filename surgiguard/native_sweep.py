@@ -79,11 +79,21 @@ def audit_trace(path, scenario):
     return metrics, missing
 
 
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f'duplicate summary key: {key}')
+        result[key] = value
+    return result
+
+
 def audit_case(root, *, source_sha, scenario, seed=3700):
     root = Path(root)
     if not re.fullmatch(r'[0-9a-f]{40}', source_sha) or scenario not in SCENARIOS or type(seed) is not int:
         raise ValueError('invalid audit protocol')
-    report = json.loads((root/'summary.json').read_text(encoding='utf-8'))
+    report = json.loads((root/'summary.json').read_text(encoding='utf-8'),
+                        object_pairs_hook=_unique_object)
     if (type(report['seed']) is not int
             or (report['source_sha'],report['scenario'],report['seed']) != (source_sha,scenario,seed)):
         raise ValueError('revision or protocol mismatch')
