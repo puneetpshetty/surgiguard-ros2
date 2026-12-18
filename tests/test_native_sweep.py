@@ -247,6 +247,8 @@ def test_case_rejects_inconsistent_combined_hold(tmp_path, kind):
     if kind == 'cleared_hold':
         for row in rows[750:755]:
             row['command_vz_m_s'] = '.01'
+    if kind == 'cleared_hold':
+        rows[750]['native_force_N'] = '.10'
     rows[751]['feedback_hold'] = 'True'
     with trace.open('w', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=FIELDS)
@@ -283,3 +285,25 @@ def test_case_rejects_hold_at_first_substep(tmp_path):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['status'] == 'incomplete'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('previous_force, held', [(.05, True), (.10, False), (.10, True), (.05, False)])
+def test_combined_hold_trigger_matches_preceding_force(tmp_path, previous_force, held):
+    p = tmp_path/'trace.csv'
+    fixture_trace(p)
+    with p.open(newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    for row in rows[750:755]:
+        row['command_vz_m_s'] = '.01'
+    rows[750]['native_force_N'] = str(previous_force)
+    for row in rows[751:755]:
+        row['feedback_hold'] = str(held)
+    with p.open('w', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+    if held != (previous_force >= .10):
+        with pytest.raises(ValueError, match='feedback hold inconsistent with preceding force'):
+            audit_trace(p, 'nominal', validate_hold=True)
+    else:
+        assert audit_trace(p, 'nominal', validate_hold=True)[0]['feedback_hold_samples'] == (4 if held else 0)

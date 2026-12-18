@@ -65,6 +65,9 @@ def audit_trace(path, scenario, *, validate_hold=False):
                 raise ValueError('feedback hold at first substep')
             if validate_hold and sub and hold[-1] and not held:
                 raise ValueError('feedback hold clears within tick')
+            if validate_hold and sub and command[2] > 0 and not hold[-1]:
+                if held != (force[-1] >= .10):
+                    raise ValueError('feedback hold inconsistent with preceding force')
             if absent and any(values[f'command_v{a}_m_s'] != 0 for a in 'xyz'):
                 raise ValueError('nonzero dropout command')
             if math.hypot(*(values[f'command_v{a}_m_s'] for a in 'xyz')) > .04+1e-12:

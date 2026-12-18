@@ -582,3 +582,7 @@ Require positive z command for combined-mode feedback hold and enforce its latch
 
 ## v0.99.92 native first-substep hold integrity
 Reject combined feedback hold at the first physics substep: the producer inhibits positive advance before entering the substep loop when force is already at the limit. Add a synthetic case and sweep regression and keep prior hold regressions focused on later substeps. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+
+## v0.99.93 native feedback hold trigger consistency
+Independently require combined-mode positive advance to latch feedback hold exactly when the preceding physics sample reaches the registered 0.10 N limit within a controller tick. Add four synthetic rejection and positive-control cases and refine the latch regression. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
