@@ -19,7 +19,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def audit_trace(path, scenario):
+def audit_trace(path, scenario, *, validate_hold=False):
     """Validate the registered 2 ms trace and independently recompute metrics."""
     if scenario not in SCENARIOS:
         raise ValueError('unknown scenario')
@@ -58,6 +58,11 @@ def audit_trace(path, scenario):
             if sub and command != previous_command:
                 raise ValueError('command changes within tick')
             previous_command = command
+            held = row['feedback_hold'] == 'True'
+            if validate_hold and held and command[2] <= 0:
+                raise ValueError('feedback hold without positive z command')
+            if validate_hold and sub and hold[-1] and not held:
+                raise ValueError('feedback hold clears within tick')
             if absent and any(values[f'command_v{a}_m_s'] != 0 for a in 'xyz'):
                 raise ValueError('nonzero dropout command')
             if math.hypot(*(values[f'command_v{a}_m_s'] for a in 'xyz')) > .04+1e-12:
@@ -122,7 +127,7 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
         path = root/f'{mode}.csv'
         if report['telemetry_sha256'][mode] != digest(path):
             raise ValueError('telemetry hash mismatch')
-        measured, mask = audit_trace(path,scenario)
+        measured, mask = audit_trace(path,scenario,validate_hold=(mode == 'combined'))
         if mode == 'raw' and measured['feedback_hold_samples'] != 0:
             raise ValueError('feedback hold in raw mode')
         masks.append(mask)

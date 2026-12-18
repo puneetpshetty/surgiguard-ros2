@@ -574,3 +574,7 @@ Reject native raw-mode evidence containing feedback hold samples, even when hash
 
 ## v0.99.90 native controller command consistency
 Require identical Cartesian command components across physics substeps of each controller tick, matching the native producer's held command. Add synthetic rejection and positive-control regressions; execution pending. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+
+## v0.99.91 native combined feedback hold consistency
+Require positive z command for combined-mode feedback hold and enforce its latch through the remaining physics substeps of a controller tick, matching the native producer. Add two synthetic case and sweep regressions; execution pending. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
