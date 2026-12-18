@@ -47,6 +47,8 @@ def audit_trace(path, scenario):
                 raise ValueError('invalid trace flag')
             if not re.fullmatch(r'[0-9]+', row['contacts']):
                 raise ValueError('invalid contact count')
+            if row['phase'] not in ('pull', 'release') and values['analytical_tension_N'] != 0:
+                raise ValueError('analytical tension outside registered phases')
             absent = row['missing'] == 'True'
             if tick in forced and not absent:
                 raise ValueError('forced dropout missing from trace')

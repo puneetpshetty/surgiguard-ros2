@@ -562,3 +562,7 @@ Reject nonfinite native summary JSON values, including nonstandard constants and
 
 ## v0.99.87 strict native CSV parsing
 Require strict CSV quoting in native trace audits and isolate CSV parser errors per scenario, retaining independent diagnostics and fail-closed aggregate qualification. Add malformed quoting and field-limit isolation regressions; execution pending. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+
+## v0.99.88 audit analytical tension phase consistency
+Require zero analytical suture tension outside pull/release phases, matching the native producer protocol. Add a synthetic contact-phase rejection regression; execution pending. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.

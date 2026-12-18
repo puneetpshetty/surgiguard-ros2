@@ -192,3 +192,10 @@ def test_sweep_isolates_csv_parser_error(tmp_path, monkeypatch, malformed):
     assert result['cases']['outage']['status'] == 'audited'
     assert not result['all_traces_audited']
     assert not result['all_contact_qualified']
+
+
+def test_trace_rejects_tension_outside_registered_phases(tmp_path):
+    p = tmp_path/'trace.csv'
+    fixture_trace(p, {'analytical_tension_N': .01})
+    with pytest.raises(ValueError, match='analytical tension outside registered phases'):
+        audit_trace(p, 'nominal')
