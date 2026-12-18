@@ -1,3 +1,6 @@
+## v0.99.94 native tick-boundary advance inhibition
+Reject combined-mode positive Z advance at a controller tick boundary when the preceding physics sample reaches the registered 0.10 N force limit, matching producer inhibition. Add four synthetic rejection and positive-control cases. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
 ## v0.99.93 native feedback hold trigger consistency
 Independently require combined-mode positive advance to latch feedback hold exactly when the preceding physics sample reaches the registered 0.10 N limit within a controller tick. Add four synthetic rejection and positive-control cases and refine the latch regression. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
 

@@ -307,3 +307,23 @@ def test_combined_hold_trigger_matches_preceding_force(tmp_path, previous_force,
             audit_trace(p, 'nominal', validate_hold=True)
     else:
         assert audit_trace(p, 'nominal', validate_hold=True)[0]['feedback_hold_samples'] == (4 if held else 0)
+
+
+@pytest.mark.parametrize('previous_force, command, rejected', [(.10, .01, True), (.05, .01, False), (.10, 0., False), (.10, -.01, False)])
+def test_combined_tick_boundary_advance_inhibition(tmp_path, previous_force, command, rejected):
+    p = tmp_path/'trace.csv'
+    fixture_trace(p)
+    with p.open(newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    rows[754]['native_force_N'] = str(previous_force)
+    for row in rows[755:760]:
+        row['command_vz_m_s'] = str(command)
+    with p.open('w', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+    if rejected:
+        with pytest.raises(ValueError, match='positive advance despite preceding tick force'):
+            audit_trace(p, 'nominal', validate_hold=True)
+    else:
+        assert audit_trace(p, 'nominal', validate_hold=True)[0]['physics_samples'] == 3500

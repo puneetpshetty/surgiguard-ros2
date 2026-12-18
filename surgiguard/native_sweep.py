@@ -59,6 +59,8 @@ def audit_trace(path, scenario, *, validate_hold=False):
                 raise ValueError('command changes within tick')
             previous_command = command
             held = row['feedback_hold'] == 'True'
+            if validate_hold and not sub and i and force[-1] >= .10 and command[2] > 0:
+                raise ValueError('positive advance despite preceding tick force')
             if validate_hold and held and command[2] <= 0:
                 raise ValueError('feedback hold without positive z command')
             if validate_hold and held and not sub:
