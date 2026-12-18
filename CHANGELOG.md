@@ -1,3 +1,6 @@
+## v0.99.92 native first-substep hold integrity
+Reject combined feedback hold at the first physics substep: the producer inhibits positive advance before entering the substep loop when force is already at the limit. Add a synthetic case and sweep regression and keep prior hold regressions focused on later substeps. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
 ## v0.99.91 native combined feedback hold consistency
 Require positive z command for combined-mode feedback hold and enforce its latch through the remaining physics substeps of a controller tick, matching the native producer. Add two synthetic case and sweep regressions; execution pending. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
 

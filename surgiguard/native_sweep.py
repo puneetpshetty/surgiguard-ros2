@@ -61,6 +61,8 @@ def audit_trace(path, scenario, *, validate_hold=False):
             held = row['feedback_hold'] == 'True'
             if validate_hold and held and command[2] <= 0:
                 raise ValueError('feedback hold without positive z command')
+            if validate_hold and held and not sub:
+                raise ValueError('feedback hold at first substep')
             if validate_hold and sub and hold[-1] and not held:
                 raise ValueError('feedback hold clears within tick')
             if absent and any(values[f'command_v{a}_m_s'] != 0 for a in 'xyz'):

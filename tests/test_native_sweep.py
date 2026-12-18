@@ -247,7 +247,7 @@ def test_case_rejects_inconsistent_combined_hold(tmp_path, kind):
     if kind == 'cleared_hold':
         for row in rows[750:755]:
             row['command_vz_m_s'] = '.01'
-    rows[750]['feedback_hold'] = 'True'
+    rows[751]['feedback_hold'] = 'True'
     with trace.open('w', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=FIELDS)
         writer.writeheader()
@@ -256,6 +256,29 @@ def test_case_rejects_inconsistent_combined_hold(tmp_path, kind):
     report['metrics']['combined'] = audit_trace(trace, 'nominal')[0]
     (p/'summary.json').write_text(json.dumps(report))
     with pytest.raises(ValueError, match='feedback hold'):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['status'] == 'incomplete'
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+def test_case_rejects_hold_at_first_substep(tmp_path):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    trace = p/'combined.csv'
+    with trace.open(newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    for row in rows[750:755]:
+        row['command_vz_m_s'] = '.01'
+        row['feedback_hold'] = 'True'
+    with trace.open('w', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+    report['telemetry_sha256']['combined'] = digest(trace)
+    report['metrics']['combined'] = audit_trace(trace, 'nominal')[0]
+    (p/'summary.json').write_text(json.dumps(report))
+    with pytest.raises(ValueError, match='feedback hold at first substep'):
         audit_case(p, source_sha=SHA, scenario='nominal')
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['status'] == 'incomplete'
