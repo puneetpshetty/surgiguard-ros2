@@ -159,3 +159,36 @@ def test_case_rejects_nonfinite_summary_metadata(tmp_path, token):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['status'] == 'incomplete'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('malformed', ['"0" ', '0'*131073])
+def test_sweep_isolates_csv_parser_error(tmp_path, monkeypatch, malformed):
+    from surgiguard import native_sweep
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    trace = p/'raw.csv'
+    lines = trace.read_text().splitlines()
+    fields = lines[1].split(',')
+    fields[FIELDS.index('tracking_error_m')] = malformed
+    lines[1] = ','.join(fields)
+    trace.write_text('\n'.join(lines) + '\n')
+    report['telemetry_sha256']['raw'] = digest(trace)
+    (p/'summary.json').write_text(json.dumps(report))
+    original = native_sweep.audit_case
+    def audit(root, **kwargs):
+        if kwargs['scenario'] == 'nominal':
+            return original(root, **kwargs)
+        return dict(status='audited', contact_qualified=True)
+    monkeypatch.setattr(native_sweep, 'audit_case', audit)
+    previous_limit = csv.field_size_limit(131072)
+    try:
+        with pytest.raises(csv.Error):
+            original(p, source_sha=SHA, scenario='nominal')
+        result = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    finally:
+        csv.field_size_limit(previous_limit)
+    assert result['cases']['nominal']['status'] == 'incomplete'
+    assert result['cases']['noisy']['status'] == 'audited'
+    assert result['cases']['outage']['status'] == 'audited'
+    assert not result['all_traces_audited']
+    assert not result['all_contact_qualified']

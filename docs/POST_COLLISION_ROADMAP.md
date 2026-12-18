@@ -558,3 +558,7 @@ Reject duplicate native summary JSON object keys at any nesting depth before pro
 
 ## v0.99.86 native summary numeric integrity
 Reject nonfinite native summary JSON values, including nonstandard constants and exponent overflow, even in unconsumed metadata. Add five synthetic regression cases; execution pending. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+
+## v0.99.87 strict native CSV parsing
+Require strict CSV quoting in native trace audits and isolate CSV parser errors per scenario, retaining independent diagnostics and fail-closed aggregate qualification. Add malformed quoting and field-limit isolation regressions; execution pending. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.

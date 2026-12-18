@@ -28,7 +28,7 @@ def audit_trace(path, scenario):
     force = []; tension = []; clearance = []; error = []; speed = []; hold = []
     contact_phase = 0
     with path.open(newline='', encoding='utf-8') as stream:
-        reader = csv.DictReader(stream)
+        reader = csv.DictReader(stream, strict=True)
         if reader.fieldnames != FIELDS:
             raise ValueError('unexpected trace schema')
         for i, row in enumerate(reader):
@@ -151,7 +151,7 @@ def run_sweep(output, *, source_sha, seed=3700, audit_only=False):
                 if code != 0:
                     raise RuntimeError(f'native exit {code}')
             cases[scenario] = audit_case(output/scenario,source_sha=source_sha,scenario=scenario,seed=seed)
-        except (OSError, ValueError, KeyError, TypeError, RuntimeError, ImportError, OverflowError, RecursionError) as exc:
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError, ImportError, OverflowError, RecursionError, csv.Error) as exc:
             cases[scenario] = dict(status='incomplete', reason=str(exc), contact_qualified=False)
     result = dict(source_sha=source_sha,seed=seed,cases=cases,
                   all_traces_audited=all(c['status']=='audited' for c in cases.values()),
