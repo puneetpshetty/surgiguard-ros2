@@ -555,3 +555,6 @@ Preserve independent scenario diagnostics when nested evidence exhausts recursio
 
 ## v0.99.85 native summary key integrity
 Reject duplicate native summary JSON object keys at any nesting depth before protocol or metric validation. Add two synthetic regression cases for duplicate seed and nested metric keys; execution pending. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+## v0.99.86 native summary numeric integrity
+Reject nonfinite native summary JSON values, including nonstandard constants and exponent overflow, even in unconsumed metadata. Add five synthetic regression cases; execution pending. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.

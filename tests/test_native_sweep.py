@@ -146,3 +146,16 @@ def test_case_rejects_duplicate_summary_keys(tmp_path, key, value):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['status'] == 'incomplete'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('token', ['NaN', 'Infinity', '-Infinity', '1e999', '-1e999'])
+def test_case_rejects_nonfinite_summary_metadata(tmp_path, token):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    payload = json.dumps(report)
+    (p/'summary.json').write_text(payload[:-1] + ', "metadata": {"value": ' + token + '}}')
+    with pytest.raises(ValueError, match='nonfinite summary number'):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['status'] == 'incomplete'
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
