@@ -214,3 +214,24 @@ def test_case_rejects_raw_feedback_hold(tmp_path):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['status'] == 'incomplete'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+def test_trace_rejects_command_changes_within_tick(tmp_path):
+    p = tmp_path/'trace.csv'
+    fixture_trace(p, {'command_vx_m_s': .01})
+    with pytest.raises(ValueError, match='command changes within tick'):
+        audit_trace(p, 'nominal')
+
+
+def test_trace_accepts_constant_nonzero_tick_command(tmp_path):
+    p = tmp_path/'trace.csv'
+    fixture_trace(p)
+    with p.open(newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    for row in rows[750:755]:
+        row['command_vx_m_s'] = '.01'
+    with p.open('w', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+    assert audit_trace(p, 'nominal')[0]['physics_samples'] == 3500

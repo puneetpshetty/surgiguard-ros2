@@ -54,6 +54,10 @@ def audit_trace(path, scenario):
                 raise ValueError('forced dropout missing from trace')
             if sub and absent != missing[-1]:
                 raise ValueError('dropout changes within tick')
+            command = tuple(values[f'command_v{a}_m_s'] for a in 'xyz')
+            if sub and command != previous_command:
+                raise ValueError('command changes within tick')
+            previous_command = command
             if absent and any(values[f'command_v{a}_m_s'] != 0 for a in 'xyz'):
                 raise ValueError('nonzero dropout command')
             if math.hypot(*(values[f'command_v{a}_m_s'] for a in 'xyz')) > .04+1e-12:
