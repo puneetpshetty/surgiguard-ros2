@@ -327,3 +327,23 @@ def test_combined_tick_boundary_advance_inhibition(tmp_path, previous_force, com
             audit_trace(p, 'nominal', validate_hold=True)
     else:
         assert audit_trace(p, 'nominal', validate_hold=True)[0]['physics_samples'] == 3500
+
+
+@pytest.mark.parametrize('reported_speed, rejected', [(0., True), (.005, False)])
+def test_trace_audits_actual_speed_from_position(tmp_path, reported_speed, rejected):
+    p = tmp_path/'trace.csv'
+    fixture_trace(p)
+    with p.open(newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    for row in rows[750:]:
+        row['actual_z_m'] = '.00001'
+    rows[750]['actual_speed_m_s'] = str(reported_speed)
+    with p.open('w', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+    if rejected:
+        with pytest.raises(ValueError, match='actual speed inconsistent with position samples'):
+            audit_trace(p, 'nominal')
+    else:
+        assert audit_trace(p, 'nominal')[0]['peak_actual_speed_m_s'] == pytest.approx(.005)

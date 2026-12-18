@@ -590,3 +590,6 @@ Independently require combined-mode positive advance to latch feedback hold exac
 
 ## v0.99.94 native tick-boundary advance inhibition
 Reject combined-mode positive Z advance at a controller tick boundary when the preceding physics sample reaches the registered 0.10 N force limit, matching producer inhibition. Add four synthetic rejection and positive-control cases. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+## v0.99.95 native actual speed consistency
+Independently compare reported actual speed against consecutive Cartesian positions and the registered 2 ms timestep, excluding the first sample without a preceding position. Add two synthetic rejection and positive-control cases. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.

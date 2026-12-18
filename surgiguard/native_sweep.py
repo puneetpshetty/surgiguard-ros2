@@ -79,6 +79,11 @@ def audit_trace(path, scenario, *, validate_hold=False):
                 raise ValueError('invalid measured reaction or norm')
             if not math.isclose(c, min(values['actual_x_m'], values['actual_y_m'])-.005, rel_tol=0, abs_tol=1e-10):
                 raise ValueError('clearance inconsistent with actual position')
+            position = tuple(values[f'actual_{a}_m'] for a in 'xyz')
+            if i and not math.isclose(s, math.dist(position, previous_position)/.002,
+                                      rel_tol=1e-8, abs_tol=1e-9):
+                raise ValueError('actual speed inconsistent with position samples')
+            previous_position = position
             missing.append(absent); hold.append(row['feedback_hold']=='True')
             force.append(f); tension.append(t); clearance.append(c); error.append(e); speed.append(s)
             contact_phase += int(row['phase']=='contact' and f>0)
