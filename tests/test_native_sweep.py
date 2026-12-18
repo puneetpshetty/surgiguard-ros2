@@ -199,3 +199,18 @@ def test_trace_rejects_tension_outside_registered_phases(tmp_path):
     fixture_trace(p, {'analytical_tension_N': .01})
     with pytest.raises(ValueError, match='analytical tension outside registered phases'):
         audit_trace(p, 'nominal')
+
+
+def test_case_rejects_raw_feedback_hold(tmp_path):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    trace = p/'raw.csv'
+    fixture_trace(trace, {'feedback_hold': True})
+    report['telemetry_sha256']['raw'] = digest(trace)
+    report['metrics']['raw'] = audit_trace(trace, 'nominal')[0]
+    (p/'summary.json').write_text(json.dumps(report))
+    with pytest.raises(ValueError, match='feedback hold in raw mode'):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['status'] == 'incomplete'
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']

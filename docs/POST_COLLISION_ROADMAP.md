@@ -566,3 +566,7 @@ Require strict CSV quoting in native trace audits and isolate CSV parser errors 
 
 ## v0.99.88 audit analytical tension phase consistency
 Require zero analytical suture tension outside pull/release phases, matching the native producer protocol. Add a synthetic contact-phase rejection regression; execution pending. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+
+## v0.99.89 reject raw-mode feedback hold
+Reject native raw-mode evidence containing feedback hold samples, even when hashes and recomputed metrics agree, because the producer enables feedback hold only in combined mode. Add a synthetic case and sweep regression; execution pending. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.

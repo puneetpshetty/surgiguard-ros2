@@ -119,6 +119,8 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
         if report['telemetry_sha256'][mode] != digest(path):
             raise ValueError('telemetry hash mismatch')
         measured, mask = audit_trace(path,scenario)
+        if mode == 'raw' and measured['feedback_hold_samples'] != 0:
+            raise ValueError('feedback hold in raw mode')
         masks.append(mask)
         for key,value in measured.items():
             claimed = report['metrics'][mode][key]
