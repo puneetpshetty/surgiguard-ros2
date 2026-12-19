@@ -129,6 +129,8 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
     report = json.loads((root/'summary.json').read_text(encoding='utf-8'),
                         object_pairs_hook=_unique_object, parse_constant=_reject_constant,
                         parse_float=_finite_float)
+    if not isinstance(report, dict):
+        raise ValueError('native summary must be an object')
     if (type(report['seed']) is not int
             or (report['source_sha'],report['scenario'],report['seed']) != (source_sha,scenario,seed)):
         raise ValueError('revision or protocol mismatch')

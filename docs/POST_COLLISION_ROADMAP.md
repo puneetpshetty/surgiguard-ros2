@@ -593,3 +593,6 @@ Reject combined-mode positive Z advance at a controller tick boundary when the p
 
 ## v0.99.95 native actual speed consistency
 Independently compare reported actual speed against consecutive Cartesian positions and the registered 2 ms timestep, excluding the first sample without a preceding position. Add two synthetic rejection and positive-control cases. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+## v0.99.96 native summary root integrity
+Require native summary JSON to be an object before accessing protocol fields, with explicit diagnostic and four synthetic malformed-root regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.

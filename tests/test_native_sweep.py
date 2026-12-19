@@ -347,3 +347,15 @@ def test_trace_audits_actual_speed_from_position(tmp_path, reported_speed, rejec
             audit_trace(p, 'nominal')
     else:
         assert audit_trace(p, 'nominal')[0]['peak_actual_speed_m_s'] == pytest.approx(.005)
+
+
+@pytest.mark.parametrize('payload', [None, [], 1, 'invalid'])
+def test_case_rejects_nonobject_summary(tmp_path, payload):
+    p = tmp_path/'nominal'
+    p.mkdir()
+    (p/'summary.json').write_text(json.dumps(payload))
+    with pytest.raises(ValueError, match='native summary must be an object'):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['status'] == 'incomplete'
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
