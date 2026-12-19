@@ -450,3 +450,19 @@ def test_case_rejects_malformed_numeric_trace(tmp_path, field):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['reason'] == diagnostic
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('field, sample', [('time_s', 'nan'), ('native_force_N', 'inf'), ('actual_x_m', '-inf')])
+def test_case_rejects_nonfinite_numeric_trace(tmp_path, field, sample):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    trace = p/'raw.csv'
+    fixture_trace(trace, {field: sample})
+    report['telemetry_sha256']['raw'] = digest(trace)
+    (p/'summary.json').write_text(json.dumps(report))
+    diagnostic = 'nonfinite trace sample at row 751'
+    with pytest.raises(ValueError, match=diagnostic):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
