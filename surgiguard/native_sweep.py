@@ -131,6 +131,12 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
                         parse_float=_finite_float)
     if not isinstance(report, dict):
         raise ValueError('native summary must be an object')
+    for key in ('telemetry_sha256', 'metrics'):
+        if not isinstance(report.get(key), dict):
+            raise ValueError(f'native summary {key} must be an object')
+    for mode in MODES:
+        if not isinstance(report['metrics'].get(mode), dict):
+            raise ValueError(f'native summary metrics/{mode} must be an object')
     if (type(report['seed']) is not int
             or (report['source_sha'],report['scenario'],report['seed']) != (source_sha,scenario,seed)):
         raise ValueError('revision or protocol mismatch')

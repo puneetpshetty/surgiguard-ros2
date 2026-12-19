@@ -359,3 +359,19 @@ def test_case_rejects_nonobject_summary(tmp_path, payload):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['status'] == 'incomplete'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('field, mode', [('telemetry_sha256', None), ('metrics', None), ('metrics', 'raw'), ('metrics', 'combined')])
+def test_case_rejects_nonobject_summary_sections(tmp_path, field, mode):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    if mode is None:
+        report[field] = []
+    else:
+        report[field][mode] = []
+    (p/'summary.json').write_text(json.dumps(report))
+    with pytest.raises(ValueError, match='native summary .* must be an object'):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['status'] == 'incomplete'
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
