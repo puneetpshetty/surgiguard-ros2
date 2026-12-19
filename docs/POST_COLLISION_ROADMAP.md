@@ -606,3 +606,7 @@ Explicitly reject missing protocol fields, per-mode telemetry hashes and recompu
 
 ## v0.99.99 native evidence hash format
 Require canonical lowercase 64-character SHA-256 evidence hashes before file comparison; add four synthetic malformed-hash regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+
+## v0.99.100 native audit protocol type validation
+Reject non-string source revision identifiers consistently at both audit entry points before reading evidence or running simulations. Four parameterized synthetic regressions cover null, integer, bytes and uppercase revision identifiers; execution pending. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending. Frozen v0.30.0 baseline, gates and dimension-aware interfaces retained.

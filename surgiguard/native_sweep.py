@@ -124,7 +124,7 @@ def _finite_float(token):
 
 def audit_case(root, *, source_sha, scenario, seed=3700):
     root = Path(root)
-    if not re.fullmatch(r'[0-9a-f]{40}', source_sha) or scenario not in SCENARIOS or type(seed) is not int:
+    if not isinstance(source_sha, str) or not re.fullmatch(r'[0-9a-f]{40}', source_sha) or scenario not in SCENARIOS or type(seed) is not int:
         raise ValueError('invalid audit protocol')
     report = json.loads((root/'summary.json').read_text(encoding='utf-8'),
                         object_pairs_hook=_unique_object, parse_constant=_reject_constant,
@@ -183,7 +183,7 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
 
 def run_sweep(output, *, source_sha, seed=3700, audit_only=False):
     output = Path(output)
-    if not re.fullmatch(r'[0-9a-f]{40}',source_sha) or type(seed) is not int:
+    if not isinstance(source_sha, str) or not re.fullmatch(r'[0-9a-f]{40}',source_sha) or type(seed) is not int:
         raise ValueError('invalid sweep protocol')
     if not audit_only:
         from .native_staged import main as run_native

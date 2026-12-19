@@ -418,3 +418,11 @@ def test_case_rejects_malformed_evidence_hash(tmp_path, label, value):
     assert sweep['cases']['nominal']['reason'] == diagnostic
     assert sweep['cases']['nominal']['status'] == 'incomplete'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('source_sha', [None, 123, b'a'*40, 'A'*40])
+def test_invalid_source_sha_protocol(tmp_path, source_sha):
+    with pytest.raises(ValueError, match='invalid audit protocol'):
+        audit_case(tmp_path, source_sha=source_sha, scenario='nominal')
+    with pytest.raises(ValueError, match='invalid sweep protocol'):
+        run_sweep(tmp_path, source_sha=source_sha, audit_only=True)
