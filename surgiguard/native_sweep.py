@@ -137,6 +137,12 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
     for mode in MODES:
         if not isinstance(report['metrics'].get(mode), dict):
             raise ValueError(f'native summary metrics/{mode} must be an object')
+    for key in ('seed', 'source_sha', 'scenario', 'model_sha256'):
+        if key not in report:
+            raise ValueError(f'missing native summary field: {key}')
+    for mode in MODES:
+        if mode not in report['telemetry_sha256']:
+            raise ValueError(f'missing native telemetry hash: {mode}')
     if (type(report['seed']) is not int
             or (report['source_sha'],report['scenario'],report['seed']) != (source_sha,scenario,seed)):
         raise ValueError('revision or protocol mismatch')
@@ -152,6 +158,8 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
             raise ValueError('feedback hold in raw mode')
         masks.append(mask)
         for key,value in measured.items():
+            if key not in report['metrics'][mode]:
+                raise ValueError(f'missing native summary metric: {mode}/{key}')
             claimed = report['metrics'][mode][key]
             if type(value) is float:
                 try:

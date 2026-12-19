@@ -1,3 +1,6 @@
+## v0.99.98 native missing evidence diagnostics
+Explicitly reject missing protocol fields, per-mode telemetry hashes and recomputed metric claims with contextual diagnostics; add six synthetic case and sweep regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
 ## v0.99.97 native summary section integrity
 Require object-valued telemetry hashes, metrics and per-mode metric sections before auditing; add four synthetic malformed-section regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
 

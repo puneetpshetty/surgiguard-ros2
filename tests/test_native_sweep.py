@@ -375,3 +375,27 @@ def test_case_rejects_nonobject_summary_sections(tmp_path, field, mode):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['status'] == 'incomplete'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('section, key, diagnostic', [
+    (None, 'seed', 'missing native summary field: seed'),
+    (None, 'source_sha', 'missing native summary field: source_sha'),
+    (None, 'scenario', 'missing native summary field: scenario'),
+    (None, 'model_sha256', 'missing native summary field: model_sha256'),
+    ('telemetry_sha256', 'combined', 'missing native telemetry hash: combined'),
+    ('metrics', 'physics_samples', 'missing native summary metric: raw/physics_samples'),
+])
+def test_case_rejects_missing_summary_fields(tmp_path, section, key, diagnostic):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    target = report if section is None else report[section]
+    if section == 'metrics':
+        target = target['raw']
+    del target[key]
+    (p/'summary.json').write_text(json.dumps(report))
+    with pytest.raises(ValueError, match=diagnostic):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['status'] == 'incomplete'
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
