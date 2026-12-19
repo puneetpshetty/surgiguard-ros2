@@ -426,3 +426,11 @@ def test_invalid_source_sha_protocol(tmp_path, source_sha):
         audit_case(tmp_path, source_sha=source_sha, scenario='nominal')
     with pytest.raises(ValueError, match='invalid sweep protocol'):
         run_sweep(tmp_path, source_sha=source_sha, audit_only=True)
+
+
+@pytest.mark.parametrize('scenario', [None, 123, b'nominal', ['nominal'], 'unknown'])
+def test_invalid_scenario_protocol(tmp_path, scenario):
+    with pytest.raises(ValueError, match='unknown scenario'):
+        audit_trace(tmp_path/'missing.csv', scenario)
+    with pytest.raises(ValueError, match='invalid audit protocol'):
+        audit_case(tmp_path, source_sha=SHA, scenario=scenario)
