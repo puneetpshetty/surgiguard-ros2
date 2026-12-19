@@ -434,3 +434,19 @@ def test_invalid_scenario_protocol(tmp_path, scenario):
         audit_trace(tmp_path/'missing.csv', scenario)
     with pytest.raises(ValueError, match='invalid audit protocol'):
         audit_case(tmp_path, source_sha=SHA, scenario=scenario)
+
+
+@pytest.mark.parametrize('field', ['time_s', 'native_force_N', 'actual_x_m'])
+def test_case_rejects_malformed_numeric_trace(tmp_path, field):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    trace = p/'raw.csv'
+    fixture_trace(trace, {field: 'invalid'})
+    report['telemetry_sha256']['raw'] = digest(trace)
+    (p/'summary.json').write_text(json.dumps(report))
+    diagnostic = 'invalid numeric trace sample at row 751'
+    with pytest.raises(ValueError, match=diagnostic):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']

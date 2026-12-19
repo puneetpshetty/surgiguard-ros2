@@ -38,7 +38,10 @@ def audit_trace(path, scenario, *, validate_hold=False):
             if (row['tick'] != str(tick) or row['substep'] != str(sub)
                     or row['phase'] != PHASES[tick]):
                 raise ValueError('trace sequence mismatch')
-            values = {k:float(row[k]) for k in FIELDS[3:] if k not in ('missing','feedback_hold','contacts')}
+            try:
+                values = {k:float(row[k]) for k in FIELDS[3:] if k not in ('missing','feedback_hold','contacts')}
+            except ValueError as exc:
+                raise ValueError(f'invalid numeric trace sample at row {i+1}') from exc
             if not all(math.isfinite(v) for v in values.values()):
                 raise ValueError('nonfinite trace')
             if not math.isclose(values['time_s'], (i+1)*.002, rel_tol=0, abs_tol=1e-8):

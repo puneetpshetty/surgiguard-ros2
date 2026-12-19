@@ -1,3 +1,6 @@
+## v0.99.102 native numeric telemetry diagnostics
+Reject malformed numeric CSV samples with a contextual row diagnostic, including hash-consistent malformed evidence; add three synthetic case and sweep regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
 ## v0.99.101 native scenario protocol validation
 Require string scenario identifiers at trace and case audit entry points before evidence access; five synthetic invalid-scenario regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
 
