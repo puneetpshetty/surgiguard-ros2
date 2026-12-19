@@ -399,3 +399,22 @@ def test_case_rejects_missing_summary_fields(tmp_path, section, key, diagnostic)
     assert sweep['cases']['nominal']['status'] == 'incomplete'
     assert sweep['cases']['nominal']['reason'] == diagnostic
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('label, value', [('model', None), ('raw', 'a'*63),
+    ('combined', 'A'*64), ('raw', 123)])
+def test_case_rejects_malformed_evidence_hash(tmp_path, label, value):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    if label == 'model':
+        report['model_sha256'] = value
+    else:
+        report['telemetry_sha256'][label] = value
+    (p/'summary.json').write_text(json.dumps(report))
+    diagnostic = f'invalid native evidence hash: {label}'
+    with pytest.raises(ValueError, match=diagnostic):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert sweep['cases']['nominal']['status'] == 'incomplete'
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']

@@ -602,3 +602,7 @@ Require object-valued telemetry hashes, metrics and per-mode metric sections bef
 
 ## v0.99.98 native missing evidence diagnostics
 Explicitly reject missing protocol fields, per-mode telemetry hashes and recomputed metric claims with contextual diagnostics; add six synthetic case and sweep regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+
+## v0.99.99 native evidence hash format
+Require canonical lowercase 64-character SHA-256 evidence hashes before file comparison; add four synthetic malformed-hash regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
