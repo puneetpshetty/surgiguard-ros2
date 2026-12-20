@@ -621,3 +621,7 @@ Reject malformed numeric CSV samples with a contextual row diagnostic, including
 
 ## v0.99.103 native nonfinite telemetry diagnostics
 Report the row of nonfinite numeric trace evidence, with three hash-consistent synthetic case and sweep regressions covering NaN and signed infinity. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+
+## v0.99.104 native ragged telemetry diagnostics
+Identify the data row containing extra or missing CSV columns; two hash-consistent synthetic regressions exercise case and aggregate rejection. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.

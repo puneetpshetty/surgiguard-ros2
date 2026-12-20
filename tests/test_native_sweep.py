@@ -466,3 +466,26 @@ def test_case_rejects_nonfinite_numeric_trace(tmp_path, field, sample):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['reason'] == diagnostic
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('extra', [True, False])
+def test_case_rejects_ragged_trace_row(tmp_path, extra):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    trace = p/'raw.csv'
+    with trace.open(newline='') as stream:
+        rows = list(csv.reader(stream))
+    if extra:
+        rows[751].append('0')
+    else:
+        rows[751].pop()
+    with trace.open('w', newline='') as stream:
+        csv.writer(stream).writerows(rows)
+    report['telemetry_sha256']['raw'] = digest(trace)
+    (p/'summary.json').write_text(json.dumps(report))
+    diagnostic = 'unexpected trace row 751'
+    with pytest.raises(ValueError, match=diagnostic):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']

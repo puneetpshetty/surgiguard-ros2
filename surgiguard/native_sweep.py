@@ -33,7 +33,7 @@ def audit_trace(path, scenario, *, validate_hold=False):
             raise ValueError('unexpected trace schema')
         for i, row in enumerate(reader):
             if i >= 3500 or None in row or any(v is None for v in row.values()):
-                raise ValueError('unexpected trace row')
+                raise ValueError(f'unexpected trace row {i+1}')
             tick, sub = divmod(i,5)
             if (row['tick'] != str(tick) or row['substep'] != str(sub)
                     or row['phase'] != PHASES[tick]):
