@@ -170,7 +170,7 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
             claimed = report['metrics'][mode][key]
             if type(value) is float:
                 try:
-                    ok = type(claimed) in (float,int) and math.isclose(value,claimed,rel_tol=1e-12,abs_tol=1e-12)
+                    ok = type(claimed) in (float,int) and claimed >= 0 and math.isclose(value,claimed,rel_tol=1e-12,abs_tol=1e-12)
                 except OverflowError:
                     ok = False
             else:

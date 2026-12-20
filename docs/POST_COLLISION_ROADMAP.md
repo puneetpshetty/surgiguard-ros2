@@ -662,3 +662,6 @@ Identify the first mismatched data row for forced dropout, within-tick dropout c
 
 ## v0.99.114 native command consistency diagnostics
 Identify the first data row where a command changes within a tick; add a hash-consistent case and aggregate rejection regression. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+## v0.99.115 native summary nonnegative metric integrity
+Reject negative claimed force, tension, RMSE or speed metrics even within numerical comparison tolerance. Add three synthetic case and aggregate rejection regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.

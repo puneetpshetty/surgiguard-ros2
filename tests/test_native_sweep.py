@@ -643,3 +643,18 @@ def test_case_rejects_command_change_with_row(tmp_path):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['reason'] == diagnostic
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('metric', ['peak_analytical_tension_N', 'tip_rmse_m', 'peak_actual_speed_m_s'])
+def test_case_rejects_negative_summary_norm_within_tolerance(tmp_path, metric):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    assert report['metrics']['raw'][metric] == 0
+    report['metrics']['raw'][metric] = -1e-13
+    (p/'summary.json').write_text(json.dumps(report))
+    diagnostic = f'summary metric mismatch: raw/{metric}'
+    with pytest.raises(ValueError, match=diagnostic):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
