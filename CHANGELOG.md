@@ -1,3 +1,6 @@
+## v0.99.119 native sweep dependency failure reporting
+Move native producer import inside the per-scenario failure boundary so unavailable dependencies produce structured incomplete results for every registered scenario instead of aborting the sweep. Add a synthetic missing-module regression. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
 ## v0.99.118 native physical trace record integrity
 Reject silently skipped blank CSV records, including trailing blank records, so the registered telemetry has exactly one physical line per sample. Add two hash-consistent case and aggregate rejection regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
 

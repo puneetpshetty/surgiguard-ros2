@@ -194,12 +194,12 @@ def run_sweep(output, *, source_sha, seed=3700, audit_only=False):
     if not isinstance(source_sha, str) or not re.fullmatch(r'[0-9a-f]{40}',source_sha) or type(seed) is not int:
         raise ValueError('invalid sweep protocol')
     if not audit_only:
-        from .native_staged import main as run_native
         output.mkdir(parents=True,exist_ok=False)
     cases = {}
     for scenario in SCENARIOS:
         try:
             if not audit_only:
+                from .native_staged import main as run_native
                 code = run_native([str(output/scenario),'--source-sha',source_sha,'--scenario',scenario,'--seed',str(seed)])
                 if code != 0:
                     raise RuntimeError(f'native exit {code}')

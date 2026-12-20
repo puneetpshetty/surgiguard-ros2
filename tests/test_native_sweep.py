@@ -714,3 +714,17 @@ def test_case_rejects_blank_physical_trace_record(tmp_path, trailing):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['reason'] == diagnostic
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+
+def test_sweep_reports_native_import_failure(tmp_path, monkeypatch):
+    import sys
+    monkeypatch.setitem(sys.modules, 'surgiguard.native_staged', None)
+    output = tmp_path/'native'
+    result = run_sweep(output, source_sha=SHA)
+    assert output.is_dir()
+    assert set(result['cases']) == {'nominal', 'noisy', 'outage'}
+    assert all(c['status'] == 'incomplete' and not c['contact_qualified']
+               for c in result['cases'].values())
+    assert all('native_staged' in c['reason'] for c in result['cases'].values())
+    assert not result['all_traces_audited'] and not result['all_contact_qualified']
