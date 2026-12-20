@@ -78,7 +78,7 @@ def audit_trace(path, scenario, *, validate_hold=False):
             if math.hypot(*(values[f'command_v{a}_m_s'] for a in 'xyz')) > .04+1e-12:
                 raise ValueError('command speed exceeds protocol')
             f,t,c,e,s = (values[k] for k in ('native_force_N','analytical_tension_N','clearance_m','tracking_error_m','actual_speed_m_s'))
-            if min(f,t,e,s) < 0 or (f > 0 and not row['contacts'].strip('0')):
+            if min(f,t,e,s,values['mount_displacement_m']) < 0 or (f > 0 and not row['contacts'].strip('0')):
                 raise ValueError(f'invalid measured reaction or norm at row {i+1}')
             if not math.isclose(c, min(values['actual_x_m'], values['actual_y_m'])-.005, rel_tol=0, abs_tol=1e-10):
                 raise ValueError('clearance inconsistent with actual position')

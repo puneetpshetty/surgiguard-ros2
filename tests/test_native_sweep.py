@@ -550,7 +550,7 @@ def test_trace_long_contact_count(tmp_path, count, rejected):
         audit_trace(trace, 'nominal')
 
 
-@pytest.mark.parametrize('mutation', [{'native_force_N': -.05}, {'contacts': 0}, {'tracking_error_m': -.01}])
+@pytest.mark.parametrize('mutation', [{'native_force_N': -.05}, {'contacts': 0}, {'tracking_error_m': -.01}, {'mount_displacement_m': -.01}])
 def test_case_rejects_invalid_reaction_or_norm_with_row(tmp_path, mutation):
     p = tmp_path/'nominal'
     report = make_case(p)

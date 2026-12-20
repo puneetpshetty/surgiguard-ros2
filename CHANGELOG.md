@@ -1,3 +1,6 @@
+## v0.99.110 native mount displacement norm validation
+Reject negative mount displacement in native telemetry, including hash-consistent synthetic case and sweep regression evidence. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, existing gates and dimension-aware interfaces retained.
+
 ## v0.99.109 native reaction and norm diagnostics
 Identify the data row containing negative measured reactions or norms, or positive reaction with zero contacts. Add three hash-consistent synthetic case and sweep regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
 
