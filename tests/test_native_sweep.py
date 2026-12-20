@@ -489,3 +489,19 @@ def test_case_rejects_ragged_trace_row(tmp_path, extra):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['reason'] == diagnostic
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('timestamp', [1.5, 1.504])
+def test_case_rejects_clock_mismatch_with_row(tmp_path, timestamp):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    trace = p/'raw.csv'
+    fixture_trace(trace, {'time_s': timestamp})
+    report['telemetry_sha256']['raw'] = digest(trace)
+    (p/'summary.json').write_text(json.dumps(report))
+    diagnostic = 'trace clock mismatch at row 751'
+    with pytest.raises(ValueError, match=diagnostic):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']

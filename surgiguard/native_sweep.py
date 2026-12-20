@@ -45,7 +45,7 @@ def audit_trace(path, scenario, *, validate_hold=False):
             if not all(math.isfinite(v) for v in values.values()):
                 raise ValueError(f'nonfinite trace sample at row {i+1}')
             if not math.isclose(values['time_s'], (i+1)*.002, rel_tol=0, abs_tol=1e-8):
-                raise ValueError('trace clock mismatch')
+                raise ValueError(f'trace clock mismatch at row {i+1}')
             if any(row[k] not in ('True','False') for k in ('missing','feedback_hold')):
                 raise ValueError('invalid trace flag')
             if not re.fullmatch(r'[0-9]+', row['contacts']):

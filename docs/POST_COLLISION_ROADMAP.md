@@ -625,3 +625,7 @@ Report the row of nonfinite numeric trace evidence, with three hash-consistent s
 
 ## v0.99.104 native ragged telemetry diagnostics
 Identify the data row containing extra or missing CSV columns; two hash-consistent synthetic regressions exercise case and aggregate rejection. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+
+## v0.99.105 native clock mismatch diagnostics
+Identify the data row containing an invalid registered simulation timestamp; add two hash-consistent synthetic case and sweep regressions for repeated and shifted timestamps. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
