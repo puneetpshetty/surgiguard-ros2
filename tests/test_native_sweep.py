@@ -681,3 +681,17 @@ def test_case_rejects_unmatched_dropout_masks_with_row(tmp_path):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['reason'] == diagnostic
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('mode', ['raw', 'combined'])
+def test_case_identifies_corrupted_telemetry_mode(tmp_path, mode):
+    p = tmp_path/'nominal'
+    make_case(p)
+    with (p/f'{mode}.csv').open('a') as stream:
+        stream.write('corrupted\n')
+    diagnostic = f'telemetry hash mismatch: {mode}'
+    with pytest.raises(ValueError, match=diagnostic):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']

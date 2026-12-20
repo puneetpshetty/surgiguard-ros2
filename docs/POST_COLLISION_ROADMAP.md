@@ -669,3 +669,7 @@ Reject negative claimed force, tension, RMSE or speed metrics even within numeri
 
 ## v0.99.116 native paired dropout evidence diagnostics
 Report the first differing row in independently valid raw and combined dropout masks; add a synthetic regression with recomputed hash and metrics to exercise case and aggregate rejection. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+
+## v0.99.117 native telemetry hash failure attribution
+Identify the raw or combined trace responsible for a hash mismatch; add two synthetic case and aggregate rejection regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
