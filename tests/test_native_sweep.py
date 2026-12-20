@@ -548,3 +548,19 @@ def test_trace_long_contact_count(tmp_path, count, rejected):
             audit_trace(trace, 'nominal')
     else:
         audit_trace(trace, 'nominal')
+
+
+@pytest.mark.parametrize('mutation', [{'native_force_N': -.05}, {'contacts': 0}, {'tracking_error_m': -.01}])
+def test_case_rejects_invalid_reaction_or_norm_with_row(tmp_path, mutation):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    trace = p/'raw.csv'
+    fixture_trace(trace, mutation)
+    report['telemetry_sha256']['raw'] = digest(trace)
+    (p/'summary.json').write_text(json.dumps(report))
+    diagnostic = 'invalid measured reaction or norm at row 751'
+    with pytest.raises(ValueError, match=diagnostic):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']

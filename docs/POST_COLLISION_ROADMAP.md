@@ -641,3 +641,7 @@ Identify the data row containing invalid Boolean flags or contact counts; add th
 
 ## v0.99.108 native contact count zero check
 Avoid converting arbitrary-length digit-only contact counts to integers when checking positive reaction consistency; preserve zero-count rejection and avoid interpreter-dependent integer conversion failures. Add synthetic trace regression coverage for long zero-padded counts. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+
+## v0.99.109 native reaction and norm diagnostics
+Identify the data row containing negative measured reactions or norms, or positive reaction with zero contacts. Add three hash-consistent synthetic case and sweep regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
