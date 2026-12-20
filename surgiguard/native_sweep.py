@@ -37,7 +37,7 @@ def audit_trace(path, scenario, *, validate_hold=False):
             tick, sub = divmod(i,5)
             if (row['tick'] != str(tick) or row['substep'] != str(sub)
                     or row['phase'] != PHASES[tick]):
-                raise ValueError('trace sequence mismatch')
+                raise ValueError(f'trace sequence mismatch at row {i+1}')
             try:
                 values = {k:float(row[k]) for k in FIELDS[3:] if k not in ('missing','feedback_hold','contacts')}
             except ValueError as exc:
