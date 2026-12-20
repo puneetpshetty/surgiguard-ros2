@@ -564,3 +564,19 @@ def test_case_rejects_invalid_reaction_or_norm_with_row(tmp_path, mutation):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['reason'] == diagnostic
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('mutation, reason', [({'clearance_m': .1}, 'clearance inconsistent with actual position'), ({'actual_speed_m_s': .01}, 'actual speed inconsistent with position samples')])
+def test_case_rejects_position_inconsistency_with_row(tmp_path, mutation, reason):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    trace = p/'raw.csv'
+    fixture_trace(trace, mutation)
+    report['telemetry_sha256']['raw'] = digest(trace)
+    (p/'summary.json').write_text(json.dumps(report))
+    diagnostic = f'{reason} at row 751'
+    with pytest.raises(ValueError, match=diagnostic):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']

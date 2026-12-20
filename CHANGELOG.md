@@ -1,3 +1,6 @@
+## v0.99.111 native position consistency diagnostics
+Report the data row for clearance or actual-speed inconsistency; add two hash-consistent synthetic case and sweep regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
 ## v0.99.110 native mount displacement norm validation
 Reject negative mount displacement in native telemetry, including hash-consistent synthetic case and sweep regression evidence. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, existing gates and dimension-aware interfaces retained.
 
