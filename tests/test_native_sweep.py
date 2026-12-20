@@ -622,3 +622,24 @@ def test_case_rejects_dropout_violation_with_row(tmp_path, index, mutation, reas
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['reason'] == diagnostic
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+def test_case_rejects_command_change_with_row(tmp_path):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    trace = p/'raw.csv'
+    with trace.open(newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    rows[751]['command_vx_m_s'] = '.01'
+    with trace.open('w', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+    report['telemetry_sha256']['raw'] = digest(trace)
+    (p/'summary.json').write_text(json.dumps(report))
+    diagnostic = 'command changes within tick at row 752'
+    with pytest.raises(ValueError, match=diagnostic):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']

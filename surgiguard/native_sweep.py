@@ -59,7 +59,7 @@ def audit_trace(path, scenario, *, validate_hold=False):
                 raise ValueError(f'dropout changes within tick at row {i+1}')
             command = tuple(values[f'command_v{a}_m_s'] for a in 'xyz')
             if sub and command != previous_command:
-                raise ValueError('command changes within tick')
+                raise ValueError(f'command changes within tick at row {i+1}')
             previous_command = command
             held = row['feedback_hold'] == 'True'
             if validate_hold and not sub and i and force[-1] >= .10 and command[2] > 0:
