@@ -653,3 +653,6 @@ Reject negative mount displacement in native telemetry, including hash-consisten
 
 ## v0.99.111 native position consistency diagnostics
 Report the data row for clearance or actual-speed inconsistency; add two hash-consistent synthetic case and sweep regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+## v0.99.112 native phase and command diagnostics
+Identify the data row for analytical tension outside registered phases or excessive command speed; add two hash-consistent synthetic case and sweep regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.

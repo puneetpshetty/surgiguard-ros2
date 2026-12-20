@@ -51,7 +51,7 @@ def audit_trace(path, scenario, *, validate_hold=False):
             if not re.fullmatch(r'[0-9]+', row['contacts']):
                 raise ValueError(f'invalid contact count at row {i+1}')
             if row['phase'] not in ('pull', 'release') and values['analytical_tension_N'] != 0:
-                raise ValueError('analytical tension outside registered phases')
+                raise ValueError(f'analytical tension outside registered phases at row {i+1}')
             absent = row['missing'] == 'True'
             if tick in forced and not absent:
                 raise ValueError('forced dropout missing from trace')
@@ -76,7 +76,7 @@ def audit_trace(path, scenario, *, validate_hold=False):
             if absent and any(values[f'command_v{a}_m_s'] != 0 for a in 'xyz'):
                 raise ValueError('nonzero dropout command')
             if math.hypot(*(values[f'command_v{a}_m_s'] for a in 'xyz')) > .04+1e-12:
-                raise ValueError('command speed exceeds protocol')
+                raise ValueError(f'command speed exceeds protocol at row {i+1}')
             f,t,c,e,s = (values[k] for k in ('native_force_N','analytical_tension_N','clearance_m','tracking_error_m','actual_speed_m_s'))
             if min(f,t,e,s,values['mount_displacement_m']) < 0 or (f > 0 and not row['contacts'].strip('0')):
                 raise ValueError(f'invalid measured reaction or norm at row {i+1}')
