@@ -633,3 +633,7 @@ Identify the data row containing an invalid registered simulation timestamp; add
 
 ## v0.99.106 native sequence mismatch diagnostics
 Identify the data row containing an invalid tick, substep or phase; add three hash-consistent synthetic case and sweep regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+
+## v0.99.107 native discrete telemetry diagnostics
+Identify the data row containing invalid Boolean flags or contact counts; add three hash-consistent synthetic case and sweep regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.

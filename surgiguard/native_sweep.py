@@ -47,9 +47,9 @@ def audit_trace(path, scenario, *, validate_hold=False):
             if not math.isclose(values['time_s'], (i+1)*.002, rel_tol=0, abs_tol=1e-8):
                 raise ValueError(f'trace clock mismatch at row {i+1}')
             if any(row[k] not in ('True','False') for k in ('missing','feedback_hold')):
-                raise ValueError('invalid trace flag')
+                raise ValueError(f'invalid trace flag at row {i+1}')
             if not re.fullmatch(r'[0-9]+', row['contacts']):
-                raise ValueError('invalid contact count')
+                raise ValueError(f'invalid contact count at row {i+1}')
             if row['phase'] not in ('pull', 'release') and values['analytical_tension_N'] != 0:
                 raise ValueError('analytical tension outside registered phases')
             absent = row['missing'] == 'True'
