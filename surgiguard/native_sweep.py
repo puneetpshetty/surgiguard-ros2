@@ -32,6 +32,8 @@ def audit_trace(path, scenario, *, validate_hold=False):
         if reader.fieldnames != FIELDS:
             raise ValueError('unexpected trace schema')
         for i, row in enumerate(reader):
+            if reader.line_num != i + 2:
+                raise ValueError(f'unexpected physical trace line at row {i+1}')
             if i >= 3500 or None in row or any(v is None for v in row.values()):
                 raise ValueError(f'unexpected trace row {i+1}')
             tick, sub = divmod(i,5)
@@ -90,6 +92,8 @@ def audit_trace(path, scenario, *, validate_hold=False):
             missing.append(absent); hold.append(row['feedback_hold']=='True')
             force.append(f); tension.append(t); clearance.append(c); error.append(e); speed.append(s)
             contact_phase += int(row['phase']=='contact' and f>0)
+        if reader.line_num != len(force) + 1:
+            raise ValueError('unexpected trailing trace line')
     if len(force) != 3500:
         raise ValueError('incomplete native trace')
     # Scale before squaring to avoid overflow from finite trace samples.

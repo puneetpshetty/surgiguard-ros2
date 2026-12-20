@@ -695,3 +695,22 @@ def test_case_identifies_corrupted_telemetry_mode(tmp_path, mode):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['reason'] == diagnostic
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('trailing', [False, True])
+def test_case_rejects_blank_physical_trace_record(tmp_path, trailing):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    trace = p/'raw.csv'
+    lines = trace.read_text().splitlines(keepends=True)
+    lines.insert(len(lines) if trailing else 751, '\n')
+    trace.write_text(''.join(lines))
+    report['telemetry_sha256']['raw'] = digest(trace)
+    (p/'summary.json').write_text(json.dumps(report))
+    diagnostic = ('unexpected trailing trace line' if trailing else
+                  'unexpected physical trace line at row 751')
+    with pytest.raises(ValueError, match=diagnostic):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
