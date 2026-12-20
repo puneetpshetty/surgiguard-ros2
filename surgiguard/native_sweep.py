@@ -179,7 +179,8 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
                 raise ValueError(f'summary metric mismatch: {mode}/{key}')
         metrics[mode] = measured
     if masks[0] != masks[1]:
-        raise ValueError('unmatched observation dropout masks')
+        first = next(i for i, (raw, combined) in enumerate(zip(*masks), 1) if raw != combined)
+        raise ValueError(f'unmatched observation dropout masks at row {first}')
     return dict(status='audited', contact_qualified=all(m['contact_phase_observed'] for m in metrics.values()),
                 metrics=metrics, clinical_validation='not_assessed')
 

@@ -658,3 +658,26 @@ def test_case_rejects_negative_summary_norm_within_tolerance(tmp_path, metric):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['reason'] == diagnostic
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+def test_case_rejects_unmatched_dropout_masks_with_row(tmp_path):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    trace = p/'raw.csv'
+    with trace.open(newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    for row in rows[750:755]:
+        row['missing'] = 'True'
+    with trace.open('w', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+    report['telemetry_sha256']['raw'] = digest(trace)
+    report['metrics']['raw'] = audit_trace(trace, 'nominal')[0]
+    (p/'summary.json').write_text(json.dumps(report))
+    diagnostic = 'unmatched observation dropout masks at row 751'
+    with pytest.raises(ValueError, match=diagnostic):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']

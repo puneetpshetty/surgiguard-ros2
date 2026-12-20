@@ -665,3 +665,7 @@ Identify the first data row where a command changes within a tick; add a hash-co
 
 ## v0.99.115 native summary nonnegative metric integrity
 Reject negative claimed force, tension, RMSE or speed metrics even within numerical comparison tolerance. Add three synthetic case and aggregate rejection regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+
+## v0.99.116 native paired dropout evidence diagnostics
+Report the first differing row in independently valid raw and combined dropout masks; add a synthetic regression with recomputed hash and metrics to exercise case and aggregate rejection. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
