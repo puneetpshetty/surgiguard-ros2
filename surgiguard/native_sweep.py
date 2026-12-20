@@ -54,9 +54,9 @@ def audit_trace(path, scenario, *, validate_hold=False):
                 raise ValueError(f'analytical tension outside registered phases at row {i+1}')
             absent = row['missing'] == 'True'
             if tick in forced and not absent:
-                raise ValueError('forced dropout missing from trace')
+                raise ValueError(f'forced dropout missing from trace at row {i+1}')
             if sub and absent != missing[-1]:
-                raise ValueError('dropout changes within tick')
+                raise ValueError(f'dropout changes within tick at row {i+1}')
             command = tuple(values[f'command_v{a}_m_s'] for a in 'xyz')
             if sub and command != previous_command:
                 raise ValueError('command changes within tick')
@@ -74,7 +74,7 @@ def audit_trace(path, scenario, *, validate_hold=False):
                 if held != (force[-1] >= .10):
                     raise ValueError('feedback hold inconsistent with preceding force')
             if absent and any(values[f'command_v{a}_m_s'] != 0 for a in 'xyz'):
-                raise ValueError('nonzero dropout command')
+                raise ValueError(f'nonzero dropout command at row {i+1}')
             if math.hypot(*(values[f'command_v{a}_m_s'] for a in 'xyz')) > .04+1e-12:
                 raise ValueError(f'command speed exceeds protocol at row {i+1}')
             f,t,c,e,s = (values[k] for k in ('native_force_N','analytical_tension_N','clearance_m','tracking_error_m','actual_speed_m_s'))

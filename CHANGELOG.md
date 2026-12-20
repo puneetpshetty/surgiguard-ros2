@@ -1,3 +1,6 @@
+## v0.99.113 native dropout diagnostics
+Identify the first mismatched data row for forced dropout, within-tick dropout changes or nonzero dropout commands. Add hash-consistent synthetic case and sweep regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
 ## v0.99.112 native phase and command diagnostics
 Identify the data row for analytical tension outside registered phases or excessive command speed; add two hash-consistent synthetic case and sweep regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
 

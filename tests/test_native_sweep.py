@@ -596,3 +596,29 @@ def test_case_rejects_phase_or_speed_violation_with_row(tmp_path, mutation, reas
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['reason'] == diagnostic
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('index, mutation, reason', [
+    (300, {'missing': False}, 'forced dropout missing from trace'),
+    (751, {'missing': True}, 'dropout changes within tick'),
+    (300, {'command_vx_m_s': .01}, 'nonzero dropout command'),
+])
+def test_case_rejects_dropout_violation_with_row(tmp_path, index, mutation, reason):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    trace = p/'raw.csv'
+    with trace.open(newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    rows[index].update(mutation)
+    with trace.open('w', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+    report['telemetry_sha256']['raw'] = digest(trace)
+    (p/'summary.json').write_text(json.dumps(report))
+    diagnostic = f'{reason} at row {index+1}'
+    with pytest.raises(ValueError, match=diagnostic):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
