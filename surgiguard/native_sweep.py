@@ -201,7 +201,7 @@ def run_sweep(output, *, source_sha, seed=3700, audit_only=False):
             if not audit_only:
                 from .native_staged import main as run_native
                 code = run_native([str(output/scenario),'--source-sha',source_sha,'--scenario',scenario,'--seed',str(seed)])
-                if code != 0:
+                if type(code) is not int or code != 0:
                     raise RuntimeError(f'native exit {code}')
             cases[scenario] = audit_case(output/scenario,source_sha=source_sha,scenario=scenario,seed=seed)
         except (OSError, ValueError, KeyError, TypeError, RuntimeError, ImportError, OverflowError, RecursionError, csv.Error) as exc:
