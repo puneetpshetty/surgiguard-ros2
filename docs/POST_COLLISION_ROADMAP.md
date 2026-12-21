@@ -684,3 +684,7 @@ Move native producer import inside the per-scenario failure boundary so unavaila
 
 ## v0.99.120 native producer exit status integrity
 Require an actual integer zero producer exit status before auditing scenario evidence; reject Boolean and floating-point zero statuses. Add synthetic sweep regressions proving audit is not reached for invalid statuses. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+
+## v0.99.121 native producer abort isolation
+Convert producer SystemExit (including zero) into structured incomplete scenario results without auditing aborted output; continue the registered matrix. Add two synthetic regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.

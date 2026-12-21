@@ -745,3 +745,25 @@ def test_sweep_rejects_noninteger_native_exit_status(tmp_path, monkeypatch, stat
                for c in result['cases'].values())
     assert all(c['reason'] == f'native exit {status}' for c in result['cases'].values())
     assert not result['all_traces_audited'] and not result['all_contact_qualified']
+
+
+@pytest.mark.parametrize('status', [0, 2])
+def test_sweep_isolates_native_system_exit(tmp_path, monkeypatch, status):
+    import sys
+    from types import SimpleNamespace
+    import surgiguard.native_sweep as sweep_module
+    calls = []
+    def producer(argv):
+        calls.append(argv)
+        raise SystemExit(status)
+    def unexpected_audit(*args, **kwargs):
+        pytest.fail('aborted producer must not reach audit')
+    monkeypatch.setitem(sys.modules, 'surgiguard.native_staged', SimpleNamespace(main=producer))
+    monkeypatch.setattr(sweep_module, 'audit_case', unexpected_audit)
+    result = run_sweep(tmp_path/'native', source_sha=SHA)
+    assert len(calls) == 3
+    assert all(c['status'] == 'incomplete' and not c['contact_qualified']
+               for c in result['cases'].values())
+    assert all(c['reason'] == f'native producer raised SystemExit: {status}'
+               for c in result['cases'].values())
+    assert not result['all_traces_audited'] and not result['all_contact_qualified']
