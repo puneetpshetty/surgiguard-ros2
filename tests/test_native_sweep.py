@@ -798,3 +798,9 @@ def test_sweep_rejects_nonboolean_audit_mode(tmp_path, audit_only):
     with pytest.raises(ValueError, match='invalid sweep protocol'):
         run_sweep(output, source_sha=SHA, audit_only=audit_only)
     assert not output.exists()
+
+
+@pytest.mark.parametrize('mode', [0, 1, None, 'false'])
+def test_trace_rejects_nonboolean_hold_validation(tmp_path, mode):
+    with pytest.raises(ValueError, match='invalid feedback hold validation mode'):
+        audit_trace(tmp_path/'absent.csv', 'nominal', validate_hold=mode)

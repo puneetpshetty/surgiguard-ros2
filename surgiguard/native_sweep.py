@@ -23,6 +23,8 @@ def audit_trace(path, scenario, *, validate_hold=False):
     """Validate the registered 2 ms trace and independently recompute metrics."""
     if not isinstance(scenario, str) or scenario not in SCENARIOS:
         raise ValueError('unknown scenario')
+    if type(validate_hold) is not bool:
+        raise ValueError('invalid feedback hold validation mode')
     forced = set(range(130,170)) | set(range(430,470)) if scenario == 'outage' else {60,61,300}
     missing = []
     force = []; tension = []; clearance = []; error = []; speed = []; hold = []

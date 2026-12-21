@@ -1,3 +1,6 @@
+## v0.99.124 native trace hold validation mode integrity
+Require explicit Boolean validate_hold before reading telemetry, preventing implicit truthiness from selecting feedback hold checks. Add four synthetic regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
 ## v0.99.123 native sweep audit mode integrity
 Reject non-Boolean audit_only arguments before any output creation or evidence audit, preventing truthy values from silently bypassing native production. Add four synthetic regression cases. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
 
