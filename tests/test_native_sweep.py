@@ -823,3 +823,18 @@ def test_case_localizes_combined_trace_failure(tmp_path, mutation, reason):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['reason'] == diagnostic
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+def test_case_localizes_combined_csv_parse_failure(tmp_path):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    trace = p/'combined.csv'
+    with trace.open('a') as stream:
+        stream.write('"unterminated\n')
+    report['telemetry_sha256']['combined'] = digest(trace)
+    (p/'summary.json').write_text(json.dumps(report))
+    with pytest.raises(ValueError, match=r'\[trace: combined\]'):
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['reason'].endswith('[trace: combined]')
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
