@@ -1,3 +1,6 @@
+## v0.99.122 native producer import abort isolation
+Extend the producer SystemExit boundary to include module import, preventing import-time aborts from terminating the registered matrix. Add a synthetic regression checking all three scenarios and no evidence audit. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
 ## v0.99.121 native producer abort isolation
 Convert producer SystemExit (including zero) into structured incomplete scenario results without auditing aborted output; continue the registered matrix. Add two synthetic regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
 

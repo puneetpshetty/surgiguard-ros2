@@ -199,8 +199,8 @@ def run_sweep(output, *, source_sha, seed=3700, audit_only=False):
     for scenario in SCENARIOS:
         try:
             if not audit_only:
-                from .native_staged import main as run_native
                 try:
+                    from .native_staged import main as run_native
                     code = run_native([str(output/scenario),'--source-sha',source_sha,'--scenario',scenario,'--seed',str(seed)])
                 except SystemExit as exc:
                     raise RuntimeError(f'native producer raised SystemExit: {exc.code}') from exc
