@@ -790,3 +790,11 @@ def test_sweep_isolates_native_import_system_exit(tmp_path, monkeypatch):
     assert all(c['reason'] == 'native producer raised SystemExit: 2'
                for c in result['cases'].values())
     assert not result['all_traces_audited'] and not result['all_contact_qualified']
+
+
+@pytest.mark.parametrize('audit_only', [0, 1, 'false', None])
+def test_sweep_rejects_nonboolean_audit_mode(tmp_path, audit_only):
+    output = tmp_path/'native'
+    with pytest.raises(ValueError, match='invalid sweep protocol'):
+        run_sweep(output, source_sha=SHA, audit_only=audit_only)
+    assert not output.exists()

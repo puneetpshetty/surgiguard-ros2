@@ -692,3 +692,7 @@ Convert producer SystemExit (including zero) into structured incomplete scenario
 
 ## v0.99.122 native producer import abort isolation
 Extend the producer SystemExit boundary to include module import, preventing import-time aborts from terminating the registered matrix. Add a synthetic regression checking all three scenarios and no evidence audit. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+
+## v0.99.123 native sweep audit mode integrity
+Reject non-Boolean audit_only arguments before any output creation or evidence audit, preventing truthy values from silently bypassing native production. Add four synthetic regression cases. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.

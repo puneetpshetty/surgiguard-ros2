@@ -191,7 +191,7 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
 
 def run_sweep(output, *, source_sha, seed=3700, audit_only=False):
     output = Path(output)
-    if not isinstance(source_sha, str) or not re.fullmatch(r'[0-9a-f]{40}',source_sha) or type(seed) is not int:
+    if not isinstance(source_sha, str) or not re.fullmatch(r'[0-9a-f]{40}',source_sha) or type(seed) is not int or type(audit_only) is not bool:
         raise ValueError('invalid sweep protocol')
     if not audit_only:
         output.mkdir(parents=True,exist_ok=False)
