@@ -1,3 +1,6 @@
+## v0.99.126 combined native trace failure localization
+Identify combined-mode trace validation failures while preserving original row diagnostics and raw-mode diagnostic compatibility. Add two hash-consistent synthetic case and sweep regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; thresholds and gates unchanged.
+
 ## v0.99.125 native feedback hold failure localization
 Report one-based telemetry sample rows for all five feedback-hold rejection paths and strengthen existing synthetic regression assertions. Thresholds and gates unchanged. Regression execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending.
 

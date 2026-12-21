@@ -806,3 +806,20 @@ def test_sweep_rejects_nonboolean_audit_mode(tmp_path, audit_only):
 def test_trace_rejects_nonboolean_hold_validation(tmp_path, mode):
     with pytest.raises(ValueError, match='invalid feedback hold validation mode'):
         audit_trace(tmp_path/'absent.csv', 'nominal', validate_hold=mode)
+
+
+@pytest.mark.parametrize('mutation, reason', [({'time_s': 0}, 'trace clock mismatch'), ({'feedback_hold': True}, 'feedback hold without positive z command')])
+def test_case_localizes_combined_trace_failure(tmp_path, mutation, reason):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    trace = p/'combined.csv'
+    fixture_trace(trace, mutation)
+    report['telemetry_sha256']['combined'] = digest(trace)
+    (p/'summary.json').write_text(json.dumps(report))
+    diagnostic = f'{reason} at row 751 [trace: combined]'
+    with pytest.raises(ValueError) as exc:
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    assert str(exc.value) == diagnostic
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
