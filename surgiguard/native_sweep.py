@@ -67,16 +67,16 @@ def audit_trace(path, scenario, *, validate_hold=False):
             previous_command = command
             held = row['feedback_hold'] == 'True'
             if validate_hold and not sub and i and force[-1] >= .10 and command[2] > 0:
-                raise ValueError('positive advance despite preceding tick force')
+                raise ValueError(f'positive advance despite preceding tick force at row {i+1}')
             if validate_hold and held and command[2] <= 0:
-                raise ValueError('feedback hold without positive z command')
+                raise ValueError(f'feedback hold without positive z command at row {i+1}')
             if validate_hold and held and not sub:
-                raise ValueError('feedback hold at first substep')
+                raise ValueError(f'feedback hold at first substep at row {i+1}')
             if validate_hold and sub and hold[-1] and not held:
-                raise ValueError('feedback hold clears within tick')
+                raise ValueError(f'feedback hold clears within tick at row {i+1}')
             if validate_hold and sub and command[2] > 0 and not hold[-1]:
                 if held != (force[-1] >= .10):
-                    raise ValueError('feedback hold inconsistent with preceding force')
+                    raise ValueError(f'feedback hold inconsistent with preceding force at row {i+1}')
             if absent and any(values[f'command_v{a}_m_s'] != 0 for a in 'xyz'):
                 raise ValueError(f'nonzero dropout command at row {i+1}')
             if math.hypot(*(values[f'command_v{a}_m_s'] for a in 'xyz')) > .04+1e-12:

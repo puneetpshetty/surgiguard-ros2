@@ -700,3 +700,6 @@ Reject non-Boolean audit_only arguments before any output creation or evidence a
 
 ## v0.99.124 native trace hold validation mode integrity
 Require explicit Boolean validate_hold before reading telemetry, preventing implicit truthiness from selecting feedback hold checks. Add four synthetic regressions. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending; frozen baseline, gates and dimension-aware interfaces retained.
+
+## v0.99.125 native feedback hold failure localization
+Report one-based telemetry sample rows for all five feedback-hold rejection paths and strengthen existing synthetic regression assertions. Thresholds and gates unchanged. Regression execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix, full regression and manual acceptance remain pending.

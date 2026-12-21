@@ -257,7 +257,9 @@ def test_case_rejects_inconsistent_combined_hold(tmp_path, kind):
     report['telemetry_sha256']['combined'] = digest(trace)
     report['metrics']['combined'] = audit_trace(trace, 'nominal')[0]
     (p/'summary.json').write_text(json.dumps(report))
-    with pytest.raises(ValueError, match='feedback hold'):
+    diagnostic = ('feedback hold clears within tick at row 753' if kind == 'cleared_hold'
+                  else 'feedback hold without positive z command at row 752')
+    with pytest.raises(ValueError, match=diagnostic):
         audit_case(p, source_sha=SHA, scenario='nominal')
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['status'] == 'incomplete'
@@ -280,7 +282,7 @@ def test_case_rejects_hold_at_first_substep(tmp_path):
     report['telemetry_sha256']['combined'] = digest(trace)
     report['metrics']['combined'] = audit_trace(trace, 'nominal')[0]
     (p/'summary.json').write_text(json.dumps(report))
-    with pytest.raises(ValueError, match='feedback hold at first substep'):
+    with pytest.raises(ValueError, match='feedback hold at first substep at row 751'):
         audit_case(p, source_sha=SHA, scenario='nominal')
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['status'] == 'incomplete'
@@ -303,7 +305,7 @@ def test_combined_hold_trigger_matches_preceding_force(tmp_path, previous_force,
         writer.writeheader()
         writer.writerows(rows)
     if held != (previous_force >= .10):
-        with pytest.raises(ValueError, match='feedback hold inconsistent with preceding force'):
+        with pytest.raises(ValueError, match='feedback hold inconsistent with preceding force at row 752'):
             audit_trace(p, 'nominal', validate_hold=True)
     else:
         assert audit_trace(p, 'nominal', validate_hold=True)[0]['feedback_hold_samples'] == (4 if held else 0)
@@ -323,7 +325,7 @@ def test_combined_tick_boundary_advance_inhibition(tmp_path, previous_force, com
         writer.writeheader()
         writer.writerows(rows)
     if rejected:
-        with pytest.raises(ValueError, match='positive advance despite preceding tick force'):
+        with pytest.raises(ValueError, match='positive advance despite preceding tick force at row 756'):
             audit_trace(p, 'nominal', validate_hold=True)
     else:
         assert audit_trace(p, 'nominal', validate_hold=True)[0]['physics_samples'] == 3500
