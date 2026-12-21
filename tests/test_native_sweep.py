@@ -838,3 +838,22 @@ def test_case_localizes_combined_csv_parse_failure(tmp_path):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['reason'].endswith('[trace: combined]')
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+def test_case_localizes_combined_trace_read_failure(tmp_path, monkeypatch):
+    import surgiguard.native_sweep as sweep_module
+    p = tmp_path/'nominal'
+    make_case(p)
+    original = sweep_module.audit_trace
+    def fail_combined(path, scenario, **kwargs):
+        if path.name == 'combined.csv':
+            raise OSError('synthetic trace read failure')
+        return original(path, scenario, **kwargs)
+    monkeypatch.setattr(sweep_module, 'audit_trace', fail_combined)
+    diagnostic = 'synthetic trace read failure [trace: combined]'
+    with pytest.raises(ValueError) as exc:
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    assert str(exc.value) == diagnostic
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']

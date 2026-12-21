@@ -1,3 +1,6 @@
+## v0.99.128 combined trace read failure localization
+Combined trace read failures after hash verification now retain trace identity; synthetic case/sweep regression checks fail-closed aggregation. Regression execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending; gates unchanged.
+
 ## v0.99.127 combined CSV failure localization
 Combined-mode malformed CSV parser failures now retain trace identity, with a hash-consistent synthetic case/sweep regression. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending; gates unchanged.
 
