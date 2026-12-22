@@ -739,3 +739,7 @@ Malformed summary JSON now retains the summary evidence identifier and original 
 
 ## Integration checkpoint v0.99.134
 Excessively nested summary JSON now retains the summary evidence identifier and original recursion exception; synthetic case/sweep regression checks fail-closed aggregation. Existing gates unchanged. Regression execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending.
+
+
+## Integration checkpoint v0.99.135
+Summary parser hook failures (duplicate keys and nonfinite numbers) now retain evidence identity and original exceptions. Three synthetic case/sweep regression parameters added; execution pending. Existing gates unchanged. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending.

@@ -956,3 +956,22 @@ def test_case_localizes_excessively_nested_summary(tmp_path):
     assert sweep['cases']['nominal']['status'] == 'incomplete'
     assert sweep['cases']['nominal']['reason'] == str(exc.value)
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('payload, diagnostic', [
+    ('{"seed": 1, "seed": 2}', 'duplicate summary key'),
+    ('{"seed": NaN}', 'nonfinite summary number'),
+    ('{"seed": 1e999}', 'nonfinite summary number'),
+])
+def test_case_localizes_summary_hook_failure(tmp_path, payload, diagnostic):
+    p = tmp_path/'nominal'
+    p.mkdir()
+    (p/'summary.json').write_text(payload, encoding='utf-8')
+    with pytest.raises(ValueError, match=diagnostic) as exc:
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    assert str(exc.value).endswith('[evidence: summary]')
+    assert isinstance(exc.value.__cause__, ValueError)
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['status'] == 'incomplete'
+    assert sweep['cases']['nominal']['reason'] == str(exc.value)
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
