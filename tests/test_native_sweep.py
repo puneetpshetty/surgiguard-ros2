@@ -927,3 +927,16 @@ def test_case_localizes_invalid_summary_encoding(tmp_path):
     assert sweep['cases']['nominal']['status'] == 'incomplete'
     assert sweep['cases']['nominal']['reason'] == str(exc.value)
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+def test_case_localizes_malformed_summary_json(tmp_path):
+    p = tmp_path/'nominal'
+    make_case(p)
+    (p/'summary.json').write_text('{', encoding='utf-8')
+    with pytest.raises(ValueError, match=r'\[evidence: summary\]') as exc:
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    assert isinstance(exc.value.__cause__, json.JSONDecodeError)
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['status'] == 'incomplete'
+    assert sweep['cases']['nominal']['reason'] == str(exc.value)
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']

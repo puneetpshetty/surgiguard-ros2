@@ -1,3 +1,6 @@
+## v0.99.133 malformed summary JSON localization
+Malformed summary JSON now retains the summary evidence identifier and original parser exception; synthetic case/sweep regression checks fail-closed aggregation. Existing semantic diagnostics and gates unchanged. Regression execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending.
+
 ## v0.99.132 summary encoding failure localization
 Invalid UTF-8 summary evidence now retains the summary identifier and original decoding exception; add a synthetic case/sweep regression for fail-closed aggregation. Gates unchanged. Regression execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending.
 

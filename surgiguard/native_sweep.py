@@ -139,9 +139,12 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
         summary_text = (root/'summary.json').read_text(encoding='utf-8')
     except (OSError, UnicodeError) as exc:
         raise ValueError(f'{exc} [evidence: summary]') from exc
-    report = json.loads(summary_text,
-                        object_pairs_hook=_unique_object, parse_constant=_reject_constant,
-                        parse_float=_finite_float)
+    try:
+        report = json.loads(summary_text,
+                            object_pairs_hook=_unique_object, parse_constant=_reject_constant,
+                            parse_float=_finite_float)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f'{exc} [evidence: summary]') from exc
     if not isinstance(report, dict):
         raise ValueError('native summary must be an object')
     for key in ('telemetry_sha256', 'metrics'):
