@@ -975,3 +975,24 @@ def test_case_localizes_summary_hook_failure(tmp_path, payload, diagnostic):
     assert sweep['cases']['nominal']['status'] == 'incomplete'
     assert sweep['cases']['nominal']['reason'] == str(exc.value)
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+def test_case_localizes_combined_trace_numeric_overflow(tmp_path, monkeypatch):
+    import surgiguard.native_sweep as sweep_module
+    p = tmp_path/'nominal'
+    make_case(p)
+    original = sweep_module.audit_trace
+    def fail_combined(path, scenario, **kwargs):
+        if path.name == 'combined.csv':
+            raise OverflowError('synthetic numeric overflow')
+        return original(path, scenario, **kwargs)
+    monkeypatch.setattr(sweep_module, 'audit_trace', fail_combined)
+    diagnostic = 'synthetic numeric overflow [trace: combined]'
+    with pytest.raises(ValueError) as exc:
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    assert str(exc.value) == diagnostic
+    assert isinstance(exc.value.__cause__, OverflowError)
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['status'] == 'incomplete'
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
