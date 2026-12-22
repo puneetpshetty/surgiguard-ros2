@@ -940,3 +940,19 @@ def test_case_localizes_malformed_summary_json(tmp_path):
     assert sweep['cases']['nominal']['status'] == 'incomplete'
     assert sweep['cases']['nominal']['reason'] == str(exc.value)
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+
+def test_case_localizes_excessively_nested_summary(tmp_path):
+    p = tmp_path/'nominal'
+    make_case(p)
+    import sys
+    depth = sys.getrecursionlimit() + 100
+    (p/'summary.json').write_text('[' * depth + '0' + ']' * depth, encoding='utf-8')
+    with pytest.raises(ValueError, match=r'\[evidence: summary\]') as exc:
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    assert isinstance(exc.value.__cause__, RecursionError)
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['status'] == 'incomplete'
+    assert sweep['cases']['nominal']['reason'] == str(exc.value)
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']

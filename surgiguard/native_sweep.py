@@ -143,7 +143,7 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
         report = json.loads(summary_text,
                             object_pairs_hook=_unique_object, parse_constant=_reject_constant,
                             parse_float=_finite_float)
-    except json.JSONDecodeError as exc:
+    except (json.JSONDecodeError, RecursionError) as exc:
         raise ValueError(f'{exc} [evidence: summary]') from exc
     if not isinstance(report, dict):
         raise ValueError('native summary must be an object')
