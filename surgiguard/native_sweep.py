@@ -135,7 +135,11 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
     root = Path(root)
     if not isinstance(source_sha, str) or not re.fullmatch(r'[0-9a-f]{40}', source_sha) or not isinstance(scenario, str) or scenario not in SCENARIOS or type(seed) is not int:
         raise ValueError('invalid audit protocol')
-    report = json.loads((root/'summary.json').read_text(encoding='utf-8'),
+    try:
+        summary_text = (root/'summary.json').read_text(encoding='utf-8')
+    except OSError as exc:
+        raise ValueError(f'{exc} [evidence: summary]') from exc
+    report = json.loads(summary_text,
                         object_pairs_hook=_unique_object, parse_constant=_reject_constant,
                         parse_float=_finite_float)
     if not isinstance(report, dict):

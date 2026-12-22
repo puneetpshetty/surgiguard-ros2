@@ -895,3 +895,22 @@ def test_case_localizes_model_hash_read_failure(tmp_path, monkeypatch):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['reason'] == diagnostic
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+def test_case_localizes_summary_read_failure(tmp_path, monkeypatch):
+    from pathlib import Path
+    p = tmp_path/'nominal'
+    make_case(p)
+    original = Path.read_text
+    def fail_summary(path, *args, **kwargs):
+        if path.name == 'summary.json':
+            raise OSError('synthetic summary read failure')
+        return original(path, *args, **kwargs)
+    monkeypatch.setattr(Path, 'read_text', fail_summary)
+    diagnostic = 'synthetic summary read failure [evidence: summary]'
+    with pytest.raises(ValueError) as exc:
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    assert str(exc.value) == diagnostic
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
