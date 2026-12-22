@@ -1,3 +1,6 @@
+## v0.99.139 initial native speed consistency
+Audit first native speed sample against the registered task origin, closing the initial-sample consistency gap. Update synthetic fixtures and add valid/invalid first-sample regression parameters. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Existing gates and dimension-aware interfaces retained; integrated native matrix and release acceptance pending.
+
 ## v0.99.138 raw trace I/O localization
 Raw trace hash/read, CSV and overflow failures now retain trace identity and original cause, symmetric with combined mode. Two synthetic I/O regression cases added; execution pending. Gates unchanged. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending.
 

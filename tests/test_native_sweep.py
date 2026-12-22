@@ -14,7 +14,7 @@ def fixture_trace(path, mutation=None, contact=True):
             row=dict.fromkeys(FIELDS,0.)
             row.update(tick=tick,substep=sub,phase=PHASES[tick],time_s=(i+1)*.002,
                 missing=tick in (60,61,300),feedback_hold=False,actual_x_m=.02,actual_y_m=.025,
-                clearance_m=.015,contacts=int(contact and tick==150),native_force_N=.05 if contact and tick==150 else 0.)
+                actual_z_m=.198,clearance_m=.015,contacts=int(contact and tick==150),native_force_N=.05 if contact and tick==150 else 0.)
             if mutation and i==750:
                 if mutation == 'short': break
                 row.update(mutation)
@@ -338,7 +338,7 @@ def test_trace_audits_actual_speed_from_position(tmp_path, reported_speed, rejec
     with p.open(newline='') as stream:
         rows = list(csv.DictReader(stream))
     for row in rows[750:]:
-        row['actual_z_m'] = '.00001'
+        row['actual_z_m'] = '.19801'
     rows[750]['actual_speed_m_s'] = str(reported_speed)
     with p.open('w', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=FIELDS)
@@ -1033,3 +1033,23 @@ def test_case_localizes_raw_trace_io_failure(tmp_path, monkeypatch, stage):
     assert sweep['cases']['nominal']['status'] == 'incomplete'
     assert sweep['cases']['nominal']['reason'] == str(exc.value)
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('reported_speed', [0., .005])
+def test_first_native_speed_uses_registered_origin(tmp_path, reported_speed):
+    p = tmp_path/'trace.csv'
+    fixture_trace(p)
+    with p.open(newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    for row in rows:
+        row['actual_z_m'] = '.19801'
+    rows[0]['actual_speed_m_s'] = str(reported_speed)
+    with p.open('w', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
+    if reported_speed == 0.:
+        with pytest.raises(ValueError, match='actual speed inconsistent with position samples at row 1'):
+            audit_trace(p, 'nominal')
+    else:
+        assert audit_trace(p, 'nominal')[0]['peak_actual_speed_m_s'] == pytest.approx(.005)

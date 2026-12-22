@@ -29,6 +29,7 @@ def audit_trace(path, scenario, *, validate_hold=False):
     missing = []
     force = []; tension = []; clearance = []; error = []; speed = []; hold = []
     contact_phase = 0
+    previous_position = (.02, .025, .198)  # Registered native task origin.
     with path.open(newline='', encoding='utf-8') as stream:
         reader = csv.DictReader(stream, strict=True)
         if reader.fieldnames != FIELDS:
@@ -87,7 +88,7 @@ def audit_trace(path, scenario, *, validate_hold=False):
             if not math.isclose(c, min(values['actual_x_m'], values['actual_y_m'])-.005, rel_tol=0, abs_tol=1e-10):
                 raise ValueError(f'clearance inconsistent with actual position at row {i+1}')
             position = tuple(values[f'actual_{a}_m'] for a in 'xyz')
-            if i and not math.isclose(s, math.dist(position, previous_position)/.002,
+            if not math.isclose(s, math.dist(position, previous_position)/.002,
                                       rel_tol=1e-8, abs_tol=1e-9):
                 raise ValueError(f'actual speed inconsistent with position samples at row {i+1}')
             previous_position = position

@@ -755,3 +755,7 @@ Raw trace validation ValueErrors now identify the raw trace and preserve the ori
 
 ## Integration checkpoint v0.99.138
 Raw trace hash/read, CSV and overflow failures now retain trace identity and original cause, symmetric with combined mode. Two synthetic I/O regression cases added; execution pending. Gates unchanged. Prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending.
+
+
+## Integration checkpoint v0.99.139
+Audit first native speed sample against the registered task origin, closing the initial-sample consistency gap. Update synthetic fixtures and add valid/invalid first-sample regression parameters. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Existing gates and dimension-aware interfaces retained; integrated native matrix and release acceptance pending.
