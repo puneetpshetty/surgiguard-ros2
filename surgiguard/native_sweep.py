@@ -164,7 +164,13 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
     metrics = {}; masks = []
     for mode in MODES:
         path = root/f'{mode}.csv'
-        if report['telemetry_sha256'][mode] != digest(path):
+        try:
+            actual_hash = digest(path)
+        except OSError as exc:
+            if mode == 'combined':
+                raise ValueError(f'{exc} [trace: combined]') from exc
+            raise
+        if report['telemetry_sha256'][mode] != actual_hash:
             raise ValueError(f'telemetry hash mismatch: {mode}')
         try:
             measured, mask = audit_trace(path,scenario,validate_hold=(mode == 'combined'))
