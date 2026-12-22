@@ -159,7 +159,11 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
             (mode, report['telemetry_sha256'][mode]) for mode in MODES]:
         if not isinstance(claimed_hash, str) or not re.fullmatch(r'[0-9a-f]{64}', claimed_hash):
             raise ValueError(f'invalid native evidence hash: {label}')
-    if report['model_sha256'] != digest(root/'contact.xml'):
+    try:
+        model_hash = digest(root/'contact.xml')
+    except OSError as exc:
+        raise ValueError(f'{exc} [evidence: model]') from exc
+    if report['model_sha256'] != model_hash:
         raise ValueError('model hash mismatch')
     metrics = {}; masks = []
     for mode in MODES:

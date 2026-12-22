@@ -1,3 +1,6 @@
+## v0.99.130 model evidence read failure localization
+Model digest read failures now identify model evidence; synthetic case/sweep regression checks fail-closed aggregation. Gates unchanged. Regression execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending.
+
 ## v0.99.129 combined telemetry hash read failure localization
 Combined telemetry digest read failures retain trace identity before parsing; add synthetic case/sweep regression for fail-closed aggregation. Raw behavior and gates unchanged. Regression execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending.
 
