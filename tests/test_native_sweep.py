@@ -996,3 +996,19 @@ def test_case_localizes_combined_trace_numeric_overflow(tmp_path, monkeypatch):
     assert sweep['cases']['nominal']['status'] == 'incomplete'
     assert sweep['cases']['nominal']['reason'] == diagnostic
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+def test_case_localizes_raw_trace_validation_failure(tmp_path):
+    p = tmp_path/'nominal'
+    report = make_case(p)
+    trace = p/'raw.csv'
+    fixture_trace(trace, {'time_s': 0})
+    report['telemetry_sha256']['raw'] = digest(trace)
+    (p/'summary.json').write_text(json.dumps(report))
+    with pytest.raises(ValueError, match=r'\[trace: raw\]') as exc:
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    assert isinstance(exc.value.__cause__, ValueError)
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['status'] == 'incomplete'
+    assert sweep['cases']['nominal']['reason'] == str(exc.value)
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']

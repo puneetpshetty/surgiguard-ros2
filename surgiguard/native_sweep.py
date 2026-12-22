@@ -185,7 +185,9 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
             raise ValueError(f'telemetry hash mismatch: {mode}')
         try:
             measured, mask = audit_trace(path,scenario,validate_hold=(mode == 'combined'))
-        except (ValueError, csv.Error, OSError, OverflowError) as exc:
+        except ValueError as exc:
+            raise ValueError(f'{exc} [trace: {mode}]') from exc
+        except (csv.Error, OSError, OverflowError) as exc:
             if mode == 'combined':
                 raise ValueError(f'{exc} [trace: combined]') from exc
             raise

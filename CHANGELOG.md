@@ -1,3 +1,6 @@
+## v0.99.137 raw trace validation localization
+Raw trace validation ValueErrors now identify the raw trace and preserve the original cause; synthetic case/sweep regression checks fail-closed aggregation. Other exception types and gates unchanged. Regression execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending.
+
 ## v0.99.136 combined trace numeric overflow localization
 Combined trace numeric overflow now retains trace identity and original exception; synthetic case/sweep regression checks fail-closed aggregation. Raw behavior and gates unchanged. Regression execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending.
 
