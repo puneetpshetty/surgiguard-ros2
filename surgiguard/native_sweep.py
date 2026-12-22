@@ -137,7 +137,7 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
         raise ValueError('invalid audit protocol')
     try:
         summary_text = (root/'summary.json').read_text(encoding='utf-8')
-    except OSError as exc:
+    except (OSError, UnicodeError) as exc:
         raise ValueError(f'{exc} [evidence: summary]') from exc
     report = json.loads(summary_text,
                         object_pairs_hook=_unique_object, parse_constant=_reject_constant,

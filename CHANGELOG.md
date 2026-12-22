@@ -1,3 +1,6 @@
+## v0.99.132 summary encoding failure localization
+Invalid UTF-8 summary evidence now retains the summary identifier and original decoding exception; add a synthetic case/sweep regression for fail-closed aggregation. Gates unchanged. Regression execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending.
+
 ## v0.99.131 summary evidence read failure localization
 Summary evidence read failures now carry an explicit evidence identifier; synthetic case/sweep regression checks fail-closed aggregation. Gates unchanged. Regression execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending.
 

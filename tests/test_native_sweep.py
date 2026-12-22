@@ -914,3 +914,16 @@ def test_case_localizes_summary_read_failure(tmp_path, monkeypatch):
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     assert sweep['cases']['nominal']['reason'] == diagnostic
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+def test_case_localizes_invalid_summary_encoding(tmp_path):
+    p = tmp_path/'nominal'
+    make_case(p)
+    (p/'summary.json').write_bytes(b'\xff')
+    with pytest.raises(ValueError, match=r'\[evidence: summary\]') as exc:
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    assert isinstance(exc.value.__cause__, UnicodeDecodeError)
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['status'] == 'incomplete'
+    assert sweep['cases']['nominal']['reason'] == str(exc.value)
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
