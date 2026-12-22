@@ -178,9 +178,7 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
         try:
             actual_hash = digest(path)
         except OSError as exc:
-            if mode == 'combined':
-                raise ValueError(f'{exc} [trace: combined]') from exc
-            raise
+            raise ValueError(f'{exc} [trace: {mode}]') from exc
         if report['telemetry_sha256'][mode] != actual_hash:
             raise ValueError(f'telemetry hash mismatch: {mode}')
         try:
@@ -188,9 +186,7 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
         except ValueError as exc:
             raise ValueError(f'{exc} [trace: {mode}]') from exc
         except (csv.Error, OSError, OverflowError) as exc:
-            if mode == 'combined':
-                raise ValueError(f'{exc} [trace: combined]') from exc
-            raise
+            raise ValueError(f'{exc} [trace: {mode}]') from exc
         if mode == 'raw' and measured['feedback_hold_samples'] != 0:
             raise ValueError('feedback hold in raw mode')
         masks.append(mask)

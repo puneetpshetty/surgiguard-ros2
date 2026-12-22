@@ -1012,3 +1012,24 @@ def test_case_localizes_raw_trace_validation_failure(tmp_path):
     assert sweep['cases']['nominal']['status'] == 'incomplete'
     assert sweep['cases']['nominal']['reason'] == str(exc.value)
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
+
+
+@pytest.mark.parametrize('stage', ['hash', 'audit'])
+def test_case_localizes_raw_trace_io_failure(tmp_path, monkeypatch, stage):
+    import surgiguard.native_sweep as sweep_module
+    p = tmp_path/'nominal'
+    make_case(p)
+    name = 'digest' if stage == 'hash' else 'audit_trace'
+    original = getattr(sweep_module, name)
+    def fail_raw(path, *args, **kwargs):
+        if path.name == 'raw.csv':
+            raise OSError('synthetic raw I/O failure')
+        return original(path, *args, **kwargs)
+    monkeypatch.setattr(sweep_module, name, fail_raw)
+    with pytest.raises(ValueError, match=r'\[trace: raw\]') as exc:
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    assert isinstance(exc.value.__cause__, OSError)
+    sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert sweep['cases']['nominal']['status'] == 'incomplete'
+    assert sweep['cases']['nominal']['reason'] == str(exc.value)
+    assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
