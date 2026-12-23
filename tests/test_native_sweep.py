@@ -182,11 +182,13 @@ def test_sweep_isolates_csv_parser_error(tmp_path, monkeypatch, malformed):
     monkeypatch.setattr(native_sweep, 'audit_case', audit)
     previous_limit = csv.field_size_limit(131072)
     try:
-        with pytest.raises(csv.Error):
+        with pytest.raises(ValueError, match=r'\[trace: raw\]') as caught:
             original(p, source_sha=SHA, scenario='nominal')
+        assert isinstance(caught.value.__cause__, csv.Error)
         result = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
     finally:
         csv.field_size_limit(previous_limit)
+    assert '[trace: raw]' in result['cases']['nominal']['reason']
     assert result['cases']['nominal']['status'] == 'incomplete'
     assert result['cases']['noisy']['status'] == 'audited'
     assert result['cases']['outage']['status'] == 'audited'

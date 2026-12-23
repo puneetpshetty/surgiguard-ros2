@@ -767,3 +767,7 @@ Reject noncanonical contact counts with leading zeros in native trace evidence, 
 
 ## v0.99.141 contact count regression alignment
 Align long contact-count regression expectations with canonical integer validation; explicitly distinguish malformed counts from canonical zero with positive force. Simplify zero-contact check after canonical validation. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending; gates unchanged.
+
+
+## v0.99.142 CSV diagnostic regression alignment
+Consolidate equivalent trace exception localization handlers and align malformed CSV regressions with contextual ValueError, original csv.Error cause and sweep diagnostic. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending; gates unchanged.
