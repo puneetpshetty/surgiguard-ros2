@@ -775,3 +775,7 @@ Consolidate equivalent trace exception localization handlers and align malformed
 
 ## Integration checkpoint v0.99.143
 Localize prohibited raw-mode feedback hold diagnostics with trace identity and add a synthetic sweep regression for fail-closed aggregation. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending; gates unchanged.
+
+
+## Integration checkpoint v0.99.144
+Align legacy raw trace sweep regression assertions with contextual trace diagnostics; reuse the validated feedback-hold Boolean when accumulating metrics. Regression execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending; gates unchanged.

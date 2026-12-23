@@ -92,7 +92,7 @@ def audit_trace(path, scenario, *, validate_hold=False):
                                       rel_tol=1e-8, abs_tol=1e-9):
                 raise ValueError(f'actual speed inconsistent with position samples at row {i+1}')
             previous_position = position
-            missing.append(absent); hold.append(row['feedback_hold']=='True')
+            missing.append(absent); hold.append(held)
             force.append(f); tension.append(t); clearance.append(c); error.append(e); speed.append(s)
             contact_phase += int(row['phase']=='contact' and f>0)
         if reader.line_num != len(force) + 1:

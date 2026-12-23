@@ -452,7 +452,7 @@ def test_case_rejects_malformed_numeric_trace(tmp_path, field):
     with pytest.raises(ValueError, match=diagnostic):
         audit_case(p, source_sha=SHA, scenario='nominal')
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
-    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert sweep['cases']['nominal']['reason'] == diagnostic + ' [trace: raw]'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
 
 
@@ -468,7 +468,7 @@ def test_case_rejects_nonfinite_numeric_trace(tmp_path, field, sample):
     with pytest.raises(ValueError, match=diagnostic):
         audit_case(p, source_sha=SHA, scenario='nominal')
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
-    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert sweep['cases']['nominal']['reason'] == diagnostic + ' [trace: raw]'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
 
 
@@ -491,7 +491,7 @@ def test_case_rejects_ragged_trace_row(tmp_path, extra):
     with pytest.raises(ValueError, match=diagnostic):
         audit_case(p, source_sha=SHA, scenario='nominal')
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
-    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert sweep['cases']['nominal']['reason'] == diagnostic + ' [trace: raw]'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
 
 
@@ -507,7 +507,7 @@ def test_case_rejects_clock_mismatch_with_row(tmp_path, timestamp):
     with pytest.raises(ValueError, match=diagnostic):
         audit_case(p, source_sha=SHA, scenario='nominal')
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
-    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert sweep['cases']['nominal']['reason'] == diagnostic + ' [trace: raw]'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
 
 
@@ -523,7 +523,7 @@ def test_case_rejects_sequence_mismatch_with_row(tmp_path, field, value):
     with pytest.raises(ValueError, match=diagnostic):
         audit_case(p, source_sha=SHA, scenario='nominal')
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
-    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert sweep['cases']['nominal']['reason'] == diagnostic + ' [trace: raw]'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
 
 
@@ -539,7 +539,7 @@ def test_case_rejects_invalid_discrete_trace_sample(tmp_path, field, value, reas
     with pytest.raises(ValueError, match=diagnostic):
         audit_case(p, source_sha=SHA, scenario='nominal')
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
-    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert sweep['cases']['nominal']['reason'] == diagnostic + ' [trace: raw]'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
 
  
@@ -566,7 +566,7 @@ def test_case_rejects_invalid_reaction_or_norm_with_row(tmp_path, mutation):
     with pytest.raises(ValueError, match=diagnostic):
         audit_case(p, source_sha=SHA, scenario='nominal')
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
-    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert sweep['cases']['nominal']['reason'] == diagnostic + ' [trace: raw]'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
 
 
@@ -582,7 +582,7 @@ def test_case_rejects_position_inconsistency_with_row(tmp_path, mutation, reason
     with pytest.raises(ValueError, match=diagnostic):
         audit_case(p, source_sha=SHA, scenario='nominal')
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
-    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert sweep['cases']['nominal']['reason'] == diagnostic + ' [trace: raw]'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
 
 
@@ -598,7 +598,7 @@ def test_case_rejects_phase_or_speed_violation_with_row(tmp_path, mutation, reas
     with pytest.raises(ValueError, match=diagnostic):
         audit_case(p, source_sha=SHA, scenario='nominal')
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
-    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert sweep['cases']['nominal']['reason'] == diagnostic + ' [trace: raw]'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
 
 
@@ -624,7 +624,7 @@ def test_case_rejects_dropout_violation_with_row(tmp_path, index, mutation, reas
     with pytest.raises(ValueError, match=diagnostic):
         audit_case(p, source_sha=SHA, scenario='nominal')
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
-    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert sweep['cases']['nominal']['reason'] == diagnostic + ' [trace: raw]'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
 
 
@@ -645,7 +645,7 @@ def test_case_rejects_command_change_with_row(tmp_path):
     with pytest.raises(ValueError, match=diagnostic):
         audit_case(p, source_sha=SHA, scenario='nominal')
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
-    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert sweep['cases']['nominal']['reason'] == diagnostic + ' [trace: raw]'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
 
 
@@ -716,7 +716,7 @@ def test_case_rejects_blank_physical_trace_record(tmp_path, trailing):
     with pytest.raises(ValueError, match=diagnostic):
         audit_case(p, source_sha=SHA, scenario='nominal')
     sweep = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
-    assert sweep['cases']['nominal']['reason'] == diagnostic
+    assert sweep['cases']['nominal']['reason'] == diagnostic + ' [trace: raw]'
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
 
 
