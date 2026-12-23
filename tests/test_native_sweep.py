@@ -1066,3 +1066,24 @@ def test_native_contact_count_canonical(tmp_path, count):
     else:
         with pytest.raises(ValueError, match='invalid contact count at row 751'):
             audit_trace(p, 'nominal')
+
+
+def test_raw_hold_diagnostic_is_localized_in_sweep(tmp_path, monkeypatch):
+    import surgiguard.native_sweep as sweep_module
+    p = tmp_path/'nominal'
+    make_case(p)
+    original = sweep_module.audit_trace
+    def audit(path, scenario, **kwargs):
+        measured, mask = original(path, scenario, **kwargs)
+        if path.name == 'raw.csv':
+            measured['feedback_hold_samples'] = 1
+        return measured, mask
+    monkeypatch.setattr(sweep_module, 'audit_trace', audit)
+    diagnostic = 'feedback hold in raw mode [trace: raw]'
+    with pytest.raises(ValueError) as exc:
+        audit_case(p, source_sha=SHA, scenario='nominal')
+    assert str(exc.value) == diagnostic
+    result = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert result['cases']['nominal']['status'] == 'incomplete'
+    assert result['cases']['nominal']['reason'] == diagnostic
+    assert not result['all_traces_audited'] and not result['all_contact_qualified']

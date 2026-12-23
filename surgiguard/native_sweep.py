@@ -187,7 +187,7 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
         except (ValueError, csv.Error, OSError, OverflowError) as exc:
             raise ValueError(f'{exc} [trace: {mode}]') from exc
         if mode == 'raw' and measured['feedback_hold_samples'] != 0:
-            raise ValueError('feedback hold in raw mode')
+            raise ValueError('feedback hold in raw mode [trace: raw]')
         masks.append(mask)
         for key,value in measured.items():
             if key not in report['metrics'][mode]:
