@@ -1,3 +1,6 @@
+## v0.99.145 bounded evidence hashing
+Stream native evidence SHA-256 in bounded 64 KiB chunks instead of loading entire evidence files into memory. Add empty, exact-boundary and multi-chunk digest regressions; digest semantics and release gates unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending.
+
 ## v0.99.144 raw trace regression alignment
 Align legacy raw trace sweep regression assertions with contextual trace diagnostics; reuse the validated feedback-hold Boolean when accumulating metrics. Regression execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending; gates unchanged.
 

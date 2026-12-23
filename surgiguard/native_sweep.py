@@ -16,7 +16,11 @@ FIELDS = ('tick substep phase time_s missing feedback_hold native_force_N analyt
 
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    hasher = hashlib.sha256()
+    with path.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(65536), b''):
+            hasher.update(chunk)
+    return hasher.hexdigest()
 
 
 def audit_trace(path, scenario, *, validate_hold=False):

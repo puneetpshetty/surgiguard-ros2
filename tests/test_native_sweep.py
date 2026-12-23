@@ -1087,3 +1087,16 @@ def test_raw_hold_diagnostic_is_localized_in_sweep(tmp_path, monkeypatch):
     assert result['cases']['nominal']['status'] == 'incomplete'
     assert result['cases']['nominal']['reason'] == diagnostic
     assert not result['all_traces_audited'] and not result['all_contact_qualified']
+
+
+@pytest.mark.parametrize('size', [0, 65536, 65537, 131089])
+def test_evidence_digest_chunk_boundaries(tmp_path, monkeypatch, size):
+    import hashlib
+    from pathlib import Path
+    path = tmp_path/'evidence.bin'
+    payload = (bytes(range(256)) * ((size + 255)//256))[:size]
+    path.write_bytes(payload)
+    def reject_full_read(self):
+        raise AssertionError('evidence hashing must not use read_bytes')
+    monkeypatch.setattr(Path, 'read_bytes', reject_full_read)
+    assert digest(path) == hashlib.sha256(payload).hexdigest()
