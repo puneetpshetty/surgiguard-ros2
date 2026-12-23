@@ -1053,3 +1053,14 @@ def test_first_native_speed_uses_registered_origin(tmp_path, reported_speed):
             audit_trace(p, 'nominal')
     else:
         assert audit_trace(p, 'nominal')[0]['peak_actual_speed_m_s'] == pytest.approx(.005)
+
+
+@pytest.mark.parametrize('count', ['01', '00', '1'])
+def test_native_contact_count_canonical(tmp_path, count):
+    p = tmp_path/'trace.csv'
+    fixture_trace(p, {'contacts': count})
+    if count == '1':
+        assert audit_trace(p, 'nominal')[0]['contact_phase_observed']
+    else:
+        with pytest.raises(ValueError, match='invalid contact count at row 751'):
+            audit_trace(p, 'nominal')

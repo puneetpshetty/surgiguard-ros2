@@ -759,3 +759,7 @@ Raw trace hash/read, CSV and overflow failures now retain trace identity and ori
 
 ## Integration checkpoint v0.99.139
 Audit first native speed sample against the registered task origin, closing the initial-sample consistency gap. Update synthetic fixtures and add valid/invalid first-sample regression parameters. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Existing gates and dimension-aware interfaces retained; integrated native matrix and release acceptance pending.
+
+
+## Integration checkpoint v0.99.140
+Reject noncanonical contact counts with leading zeros in native trace evidence, matching integer CSV producer output. Add synthetic regression coverage for canonical and noncanonical counts. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Existing gates and dimension-aware interfaces retained; integrated native matrix and release acceptance pending.
