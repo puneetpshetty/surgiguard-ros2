@@ -1,3 +1,6 @@
+## v0.99.141 contact count regression alignment
+Align long contact-count regression expectations with canonical integer validation; explicitly distinguish malformed counts from canonical zero with positive force. Simplify zero-contact check after canonical validation. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending; gates unchanged.
+
 ## v0.99.140 canonical native contact counts
 Reject noncanonical contact counts with leading zeros in native trace evidence, matching integer CSV producer output. Add synthetic regression coverage for canonical and noncanonical counts. Execution pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Existing gates and dimension-aware interfaces retained; integrated native matrix and release acceptance pending.
 

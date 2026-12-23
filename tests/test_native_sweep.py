@@ -541,12 +541,12 @@ def test_case_rejects_invalid_discrete_trace_sample(tmp_path, field, value, reas
     assert not sweep['all_traces_audited'] and not sweep['all_contact_qualified']
 
  
-@pytest.mark.parametrize('count, rejected', [('0'*5000, True), ('0'*5000+'1', False)])
-def test_trace_long_contact_count(tmp_path, count, rejected):
+@pytest.mark.parametrize('count, diagnostic', [('0'*5000, 'invalid contact count'), ('0'*5000+'1', 'invalid contact count'), ('0', 'invalid measured reaction or norm'), ('1', None)])
+def test_trace_long_contact_count(tmp_path, count, diagnostic):
     trace = tmp_path/'raw.csv'
     fixture_trace(trace, {'contacts': count, 'native_force_N': .05})
-    if rejected:
-        with pytest.raises(ValueError, match='invalid measured reaction or norm'):
+    if diagnostic:
+        with pytest.raises(ValueError, match=diagnostic):
             audit_trace(trace, 'nominal')
     else:
         audit_trace(trace, 'nominal')
