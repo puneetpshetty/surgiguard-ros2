@@ -1100,3 +1100,16 @@ def test_evidence_digest_chunk_boundaries(tmp_path, monkeypatch, size):
         raise AssertionError('evidence hashing must not use read_bytes')
     monkeypatch.setattr(Path, 'read_bytes', reject_full_read)
     assert digest(path) == hashlib.sha256(payload).hexdigest()
+
+
+def test_model_hash_mismatch_localizes_sweep_failure(tmp_path):
+    root = tmp_path/'nominal'
+    make_case(root)
+    (root/'contact.xml').write_text('<changed/>')
+    with pytest.raises(ValueError, match=r'model hash mismatch \[evidence: model\]'):
+        audit_case(root, source_sha=SHA, scenario='nominal')
+    result = run_sweep(tmp_path, source_sha=SHA, audit_only=True)
+    assert result['cases']['nominal']['status'] == 'incomplete'
+    assert result['cases']['nominal']['reason'] == 'model hash mismatch [evidence: model]'
+    assert not result['all_traces_audited']
+    assert not result['all_contact_qualified']

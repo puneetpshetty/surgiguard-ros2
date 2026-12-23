@@ -176,7 +176,7 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
     except OSError as exc:
         raise ValueError(f'{exc} [evidence: model]') from exc
     if report['model_sha256'] != model_hash:
-        raise ValueError('model hash mismatch')
+        raise ValueError('model hash mismatch [evidence: model]')
     metrics = {}; masks = []
     for mode in MODES:
         path = root/f'{mode}.csv'
