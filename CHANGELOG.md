@@ -1,3 +1,6 @@
+## v0.99.147 telemetry integrity diagnostics
+Localize telemetry digest mismatches consistently with trace read failures; update parameterized tampering regression expectations for raw and combined traces. Gates unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending.
+
 ## v0.99.146 model integrity diagnostic
 Localize model hash mismatch diagnostics consistently with model read failures; add synthetic case and sweep regression for tampered model evidence. Existing gates unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending.
 

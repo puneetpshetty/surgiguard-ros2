@@ -185,7 +185,7 @@ def audit_case(root, *, source_sha, scenario, seed=3700):
         except OSError as exc:
             raise ValueError(f'{exc} [trace: {mode}]') from exc
         if report['telemetry_sha256'][mode] != actual_hash:
-            raise ValueError(f'telemetry hash mismatch: {mode}')
+            raise ValueError(f'telemetry hash mismatch: {mode} [trace: {mode}]')
         try:
             measured, mask = audit_trace(path,scenario,validate_hold=(mode == 'combined'))
         except (ValueError, csv.Error, OSError, OverflowError) as exc:
