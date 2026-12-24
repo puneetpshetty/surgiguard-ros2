@@ -1,3 +1,6 @@
+## v0.99.150 finite derived needle metrics
+Reject nonfinite derived needle force integral and spring load, scaling force samples before summation to avoid premature overflow. Add synthetic overflow regressions. Existing gates and interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.
+
 ## v0.99.149 needle force trace consistency
 Reject negative or fractional contact counts and positive normal force with zero contacts in the physics-rate needle force audit; add synthetic regressions. Existing gates and interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.
 

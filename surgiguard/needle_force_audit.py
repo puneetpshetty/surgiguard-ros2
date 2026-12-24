@@ -13,11 +13,16 @@ def metrics(c, dt):
     counts=c[:,1]
     if np.any(counts<0) or np.any(counts!=np.floor(counts)) or np.any((counts==0)&(c[:,2]>0)):
         raise ValueError("invalid contact count or inconsistent force")
+    with np.errstate(over='ignore', invalid='ignore'):
+        integral=float(np.sum(c[:,2]*dt))
+        spring=float(80*np.abs(c[:,3]).max())
+    if not np.isfinite([integral,spring]).all():
+        raise ValueError("nonfinite derived contact metrics")
     return dict(samples=len(c), peak_force_N=float(c[:,2].max()),
-                normal_force_time_integral_Ns=float(c[:,2].sum()*dt),
+                normal_force_time_integral_Ns=integral,
                 contact_duration_s=float(np.count_nonzero(c[:,1])*dt),
                 peak_displacement_m=float(np.abs(c[:,3]).max()),
-                peak_spring_load_N=float(80*np.abs(c[:,3]).max()))
+                peak_spring_load_N=spring)
 
 def main():
     import subprocess

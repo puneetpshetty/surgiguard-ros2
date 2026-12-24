@@ -28,3 +28,9 @@ def test_invalid_contact_counts(count,force):
     c=np.array([[.002,count,force,0],[.004,0,0,0]])
     with pytest.raises(ValueError,match="invalid contact count"):
         metrics(c,.002)
+
+@pytest.mark.parametrize("force,displacement,dt", [(1e308,0,2.),(0,1e308,.002)])
+def test_nonfinite_derived_metrics(force,displacement,dt):
+    c=np.array([[dt,1,force,displacement],[2*dt,1,force,displacement]])
+    with pytest.raises(ValueError,match="nonfinite derived contact metrics"):
+        metrics(c,dt)
