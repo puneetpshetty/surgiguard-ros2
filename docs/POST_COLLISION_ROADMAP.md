@@ -790,3 +790,7 @@ Localize model hash mismatch diagnostics consistently with model read failures; 
 
 ## Integration checkpoint v0.99.147
 Localize telemetry digest mismatches consistently with trace read failures; update parameterized tampering regression expectations for raw and combined traces. Gates unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence: 33 passed, not native physics. Integrated native matrix and release acceptance pending.
+
+
+## v0.99.148 grasp evidence CSV strictness
+Reject malformed CSV quoting in the free-needle contact evidence auditor and handle parser errors at its CLI boundary. Add a synthetic malformed-quote regression. Existing qualification gates unchanged. Tests pending; prior v0.99.45 isolated native-audit synthetic evidence (33 passed) is not physical validation. Integrated native matrix and release acceptance pending.

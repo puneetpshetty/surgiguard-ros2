@@ -24,7 +24,7 @@ def audit_trace(path, mode):
         raise ValueError('unknown mode')
     rows = []
     with Path(path).open(encoding='utf-8', newline='') as stream:
-        reader = csv.DictReader(stream)
+        reader = csv.DictReader(stream, strict=True)
         if reader.fieldnames != FIELDS:
             raise ValueError('invalid trace header')
         for i, row in enumerate(reader):
@@ -154,7 +154,7 @@ def main(argv=None):
     a=p.parse_args(argv)
     try:
         result=audit(a.root,source_sha=a.source_sha,base_model=a.base_model)
-    except (OSError,ValueError,KeyError,TypeError,OverflowError) as exc:
+    except (OSError,ValueError,KeyError,TypeError,OverflowError,csv.Error) as exc:
         p.error(str(exc))
     print(json.dumps(result,indent=2,sort_keys=True,allow_nan=False))
     return 0 if result['performance']['qualified'] else 1

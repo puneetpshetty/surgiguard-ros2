@@ -154,3 +154,11 @@ def test_near_open_exercised(tmp_path,field,value):
     cases['near']['open'][field]=value
     result=a.qualify(cases)
     assert not result['qualified'] and 'near_open_exercised' in result['blockers']
+
+
+def test_malformed_csv_quoting(tmp_path):
+    p=tmp_path/'trace.csv'; make_trace(p,'closed')
+    original=p.read_text()
+    p.write_text(original.replace('closure', '\"closure\"x', 1))
+    with pytest.raises(csv.Error):
+        a.audit_trace(p,'closed')
