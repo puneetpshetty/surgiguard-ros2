@@ -5,6 +5,10 @@ import numpy as np
 from surgiguard.needle_mount import contact_model, measure
 
 def metrics(c, dt):
+    timestep=np.asarray(dt)
+    if timestep.ndim!=0 or timestep.dtype.kind not in 'iuf':
+        raise ValueError("invalid contact timestep")
+    dt=float(timestep)
     c=np.asarray(c)
     if c.dtype.kind not in 'iuf':
         raise ValueError("invalid contact trace dtype")

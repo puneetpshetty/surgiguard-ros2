@@ -86,3 +86,15 @@ def test_complex_contact_trace_rejected():
     c=np.array([[1,1,1,1j],[2,1,1,0]])
     with pytest.raises(ValueError,match="invalid contact trace dtype"):
         metrics(c,1.)
+
+
+@pytest.mark.parametrize("dt", [True, "1", 1+0j, np.array([1.]), np.array([1., 1.])])
+def test_invalid_timestep_representation(dt):
+    c=np.array([[1,1,1,0],[2,1,1,0]])
+    with pytest.raises(ValueError,match="invalid contact timestep"):
+        metrics(c,dt)
+
+
+def test_numpy_scalar_timestep_accepted():
+    c=np.array([[1,1,1,0],[2,1,1,0]])
+    assert metrics(c,np.float64(1.))["samples"]==2

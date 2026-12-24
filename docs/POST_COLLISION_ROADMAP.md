@@ -822,3 +822,7 @@ Convert timestamp samples to floating point before differencing to prevent unsig
 
 ## v0.99.155 integration checkpoint
 Normalize real numeric contact traces to float64 before arithmetic to prevent signed minimum displacement overflow; reject complex and nonnumeric trace dtypes. Add synthetic signed-integer and complex regressions. Existing qualification gates and dimension-aware interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.
+
+
+## v0.99.156 integration checkpoint
+Require a real numeric scalar physics timestep before needle audit arithmetic; reject boolean, string, complex and nonscalar inputs with deterministic diagnostics. Add five rejection cases and a NumPy scalar positive regression. Existing gates and dimension-aware interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.
