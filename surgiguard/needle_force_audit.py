@@ -10,6 +10,9 @@ def metrics(c, dt):
         raise ValueError("invalid contact trace")
     if not np.allclose(np.diff(c[:,0]),dt,rtol=1e-6,atol=1e-10) or np.any(c[:,2]<0):
         raise ValueError("invalid time or force")
+    counts=c[:,1]
+    if np.any(counts<0) or np.any(counts!=np.floor(counts)) or np.any((counts==0)&(c[:,2]>0)):
+        raise ValueError("invalid contact count or inconsistent force")
     return dict(samples=len(c), peak_force_N=float(c[:,2].max()),
                 normal_force_time_integral_Ns=float(c[:,2].sum()*dt),
                 contact_duration_s=float(np.count_nonzero(c[:,1])*dt),

@@ -1,3 +1,6 @@
+## v0.99.149 needle force trace consistency
+Reject negative or fractional contact counts and positive normal force with zero contacts in the physics-rate needle force audit; add synthetic regressions. Existing gates and interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.
+
 ## v0.99.148 grasp evidence CSV strictness
 Reject malformed CSV quoting in the free-needle contact evidence auditor and handle parser errors at its CLI boundary. Add a synthetic malformed-quote regression. Existing qualification gates unchanged. Tests pending; prior v0.99.45 isolated native-audit synthetic evidence (33 passed) is not physical validation. Integrated native matrix and release acceptance pending.
 

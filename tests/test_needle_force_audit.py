@@ -22,3 +22,9 @@ def test_physics_rate(tmp_path,offset,positive):
     assert a["peak_displacement_m"]<.016
     _,old=measure(mj,m)
     np.testing.assert_allclose(c[19::20],old)
+
+@pytest.mark.parametrize("count,force", [(-1,0),(.5,0),(0,1)])
+def test_invalid_contact_counts(count,force):
+    c=np.array([[.002,count,force,0],[.004,0,0,0]])
+    with pytest.raises(ValueError,match="invalid contact count"):
+        metrics(c,.002)
