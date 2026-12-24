@@ -81,3 +81,16 @@ def test_run_mount_rejects_missing_tip_site(monkeypatch):
                        mjtObj=SimpleNamespace(mjOBJ_SITE=0))
     with pytest.raises(RuntimeError, match="missing needle tip site"):
         run_mount(mj, None)
+
+
+def test_contact_model_rejects_missing_tip_site(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    data=SimpleNamespace(qpos=np.zeros(16), mocap_pos=np.zeros((2,3)))
+    mj=SimpleNamespace(MjData=lambda model: data, mj_forward=lambda *args: None,
+                       mj_name2id=lambda *args: -1,
+                       mjtObj=SimpleNamespace(mjOBJ_SITE=0))
+    monkeypatch.setattr(needle_mount, "build", lambda path: None)
+    monkeypatch.setattr(needle_mount, "setup", lambda path: (mj, None))
+    with pytest.raises(RuntimeError, match="missing needle tip site"):
+        contact_model(tmp_path/"mount.xml")

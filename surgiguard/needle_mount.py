@@ -14,7 +14,10 @@ def contact_model(path, offset=(0.,0.,.006)):
     d=mj.MjData(m); d.qpos[:16]=HOME
     d.mocap_pos[:]=[[0,.3,.15],[0,-.3,.15]]
     mj.mj_forward(m,d)
-    tip=d.site_xpos[mj.mj_name2id(m,mj.mjtObj.mjOBJ_SITE,"needle_tip")].copy()
+    site=mj.mj_name2id(m,mj.mjtObj.mjOBJ_SITE,"needle_tip")
+    if site < 0:
+        raise RuntimeError("missing needle tip site")
+    tip=d.site_xpos[site].copy()
     root=ET.parse(path).getroot()
     for g in root.findall(".//body[@name='virtual_needle']/geom"):
         g.set("contype","4"); g.set("conaffinity","4")

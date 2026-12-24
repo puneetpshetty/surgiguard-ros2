@@ -1,3 +1,6 @@
+## v0.99.161 contact model tip identity
+Reject missing needle tip site during contact-model construction before indexing site positions or placing the synthetic obstacle. Add a mocked regression. Existing gates and dimension-aware interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.
+
 ## v0.99.160 needle tip identity
 Reject a missing needle tip site before indexing the native mount simulation site array; MuJoCo returns -1 for missing names, which otherwise selects the last site. Add a mocked regression. Existing gates and dimension-aware interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.
 
