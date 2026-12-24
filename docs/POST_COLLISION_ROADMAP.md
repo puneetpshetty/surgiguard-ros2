@@ -838,3 +838,7 @@ Reject missing contact surrogate geometry before simulation telemetry collection
 
 ## v0.99.159 integration checkpoint
 Reject empty needle contact telemetry when the simulation observer never runs; an empty array must not pass the finite-value check. Add a mocked missing-observer regression. Existing gates and dimension-aware interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.
+
+
+## v0.99.160 integration checkpoint
+Reject a missing needle tip site before indexing the native mount simulation site array; MuJoCo returns -1 for missing names, which otherwise selects the last site. Add a mocked regression. Existing gates and dimension-aware interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.

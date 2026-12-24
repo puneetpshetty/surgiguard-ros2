@@ -70,3 +70,14 @@ def test_measure_rejects_missing_contact_samples(monkeypatch):
     monkeypatch.setattr(needle_mount, "run_mount", lambda *args, **kwargs: np.zeros((1,8)))
     with pytest.raises(RuntimeError, match="missing contact telemetry samples"):
         measure(mj, None, physics_rate=True)
+
+
+def test_run_mount_rejects_missing_tip_site(monkeypatch):
+    from types import SimpleNamespace
+    from surgiguard.needle_mount import run_mount
+    data=SimpleNamespace(qpos=np.zeros(17), mocap_pos=np.zeros((2,3)))
+    mj=SimpleNamespace(MjData=lambda model: data, mj_forward=lambda *args: None,
+                       mj_name2id=lambda *args: -1,
+                       mjtObj=SimpleNamespace(mjOBJ_SITE=0))
+    with pytest.raises(RuntimeError, match="missing needle tip site"):
+        run_mount(mj, None)

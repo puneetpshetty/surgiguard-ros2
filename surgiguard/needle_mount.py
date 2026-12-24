@@ -64,6 +64,8 @@ def run_mount(mj,m,frame=None,*,observe_every=20):
     d.mocap_pos[:]=[[0,.3,.15],[0,-.3,.15]]
     mj.mj_forward(m,d)
     s=mj.mj_name2id(m,mj.mjtObj.mjOBJ_SITE,"needle_tip")
+    if s < 0:
+        raise RuntimeError("missing needle tip site")
     start=d.site_xpos[s].copy()
     ref=mj.MjData(m); ref.qpos[:16]=HOME; ref.mocap_pos[:]=d.mocap_pos
     rows=[]
