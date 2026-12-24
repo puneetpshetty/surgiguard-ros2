@@ -44,7 +44,10 @@ def measure(mj,m,frame=None,*,physics_rate=False):
             c=d.contact[i]
             if obstacle not in (c.geom1,c.geom2): continue
             wrench=np.zeros(6); mj.mj_contactForce(m,d,i,wrench)
-            force+=max(0.,float(wrench[0])); count+=1
+            normal=float(wrench[0])
+            if not np.isfinite(normal):
+                raise RuntimeError("nonfinite contact normal force")
+            force+=max(0.,normal); count+=1
         samples.append([d.time,count,force,d.qpos[-1]])
         if frame and (not physics_rate or len(samples)%20==0): frame(d)
     trace=run_mount(mj,m,frame=observe,observe_every=1 if physics_rate else 20)

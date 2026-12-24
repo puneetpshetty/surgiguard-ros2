@@ -25,3 +25,26 @@ def test_robot_only_loader_rejects_passive_mount(tmp_path):
     assert np.array_equal(m.actuator_trnid[:,0],np.arange(16))
     with pytest.raises(ValueError,match='unexpected modular model layout'):
         setup(path)
+
+
+@pytest.mark.parametrize("normal", [np.nan, -np.inf, np.inf, -1., 2.])
+def test_measure_normal_force_validation(monkeypatch, normal):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    def contact_force(model, data, index, wrench):
+        wrench[0]=normal
+    mj=SimpleNamespace(mj_name2id=lambda *args: 3,
+                       mjtObj=SimpleNamespace(mjOBJ_GEOM=0),
+                       mj_contactForce=contact_force)
+    data=SimpleNamespace(ncon=1, contact=[SimpleNamespace(geom1=3, geom2=4)],
+                         time=.002, qpos=[0.])
+    def run(model_api, model, frame, observe_every):
+        frame(data)
+        return np.zeros((1,8))
+    monkeypatch.setattr(needle_mount, "run_mount", run)
+    if not np.isfinite(normal):
+        with pytest.raises(RuntimeError, match="nonfinite contact normal force"):
+            measure(mj, None, physics_rate=True)
+    else:
+        _, contacts=measure(mj, None, physics_rate=True)
+        assert contacts[0,2]==max(0.,normal)
