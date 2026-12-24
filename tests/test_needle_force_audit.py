@@ -48,3 +48,15 @@ def test_contact_time_must_advance(second_time):
     c=np.array([[1e-12,1,1,0],[second_time,1,1,0]])
     with pytest.raises(ValueError,match="invalid time or force"):
         metrics(c,1e-12)
+
+
+@pytest.mark.parametrize("step", [1e-13, 5e-11])
+def test_small_timestep_rejects_large_relative_error(step):
+    c=np.array([[0,1,1,0],[step,1,1,0]])
+    with pytest.raises(ValueError,match="invalid time or force"):
+        metrics(c,1e-12)
+
+
+def test_small_timestep_accepts_consistent_samples():
+    c=np.array([[0,1,1,0],[1e-12,1,1,0]])
+    assert metrics(c,1e-12)["samples"]==2

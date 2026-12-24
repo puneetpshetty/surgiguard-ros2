@@ -9,7 +9,7 @@ def metrics(c, dt):
     if c.ndim!=2 or c.shape[1]!=4 or len(c)<2 or not np.isfinite(c).all() or dt<=0 or not np.isfinite(dt):
         raise ValueError("invalid contact trace")
     steps=np.diff(c[:,0])
-    if np.any(steps<=0) or not np.allclose(steps,dt,rtol=1e-6,atol=1e-10) or np.any(c[:,2]<0):
+    if np.any(steps<=0) or not np.allclose(steps,dt,rtol=1e-6,atol=min(1e-10, dt*1e-6)) or np.any(c[:,2]<0):
         raise ValueError("invalid time or force")
     counts=c[:,1]
     if np.any(counts<0) or np.any(counts!=np.floor(counts)) or np.any((counts==0)&(c[:,2]>0)):
