@@ -37,6 +37,8 @@ def contact_model(path, offset=(0.,0.,.006)):
 
 def measure(mj,m,frame=None,*,physics_rate=False):
     obstacle=mj.mj_name2id(m,mj.mjtObj.mjOBJ_GEOM,"contact_surrogate")
+    if obstacle < 0:
+        raise RuntimeError("missing contact surrogate geometry")
     samples=[]
     def observe(d):
         force=0.; count=0

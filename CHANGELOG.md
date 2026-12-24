@@ -1,3 +1,6 @@
+## v0.99.158 contact geometry identity
+Reject missing contact surrogate geometry before simulation telemetry collection, preventing a missing MuJoCo geometry ID from being interpreted as a valid no-contact control. Add mocked regression ensuring the simulation is not started. Existing gates and dimension-aware interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.
+
 ## v0.99.157 raw contact force validation
 Reject nonfinite raw normal force before clipping in needle mount telemetry; Python max can otherwise mask NaN or negative infinity. Add five mocked observer regressions covering nonfinite rejection and finite clipping. Existing gates and dimension-aware interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.
 

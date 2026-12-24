@@ -48,3 +48,15 @@ def test_measure_normal_force_validation(monkeypatch, normal):
     else:
         _, contacts=measure(mj, None, physics_rate=True)
         assert contacts[0,2]==max(0.,normal)
+
+
+def test_measure_rejects_missing_contact_geometry(monkeypatch):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    mj=SimpleNamespace(mj_name2id=lambda *args: -1,
+                       mjtObj=SimpleNamespace(mjOBJ_GEOM=0))
+    def unexpected_run(*args, **kwargs):
+        pytest.fail("simulation started without contact surrogate")
+    monkeypatch.setattr(needle_mount, "run_mount", unexpected_run)
+    with pytest.raises(RuntimeError, match="missing contact surrogate geometry"):
+        measure(mj, None, physics_rate=True)
