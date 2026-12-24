@@ -16,11 +16,12 @@ def metrics(c, dt):
     with np.errstate(over='ignore', invalid='ignore'):
         integral=float(np.sum(c[:,2]*dt))
         spring=float(80*np.abs(c[:,3]).max())
-    if not np.isfinite([integral,spring]).all():
+    duration=float(np.count_nonzero(c[:,1]))*float(dt)
+    if not np.isfinite([integral,spring,duration]).all():
         raise ValueError("nonfinite derived contact metrics")
     return dict(samples=len(c), peak_force_N=float(c[:,2].max()),
                 normal_force_time_integral_Ns=integral,
-                contact_duration_s=float(np.count_nonzero(c[:,1])*dt),
+                contact_duration_s=duration,
                 peak_displacement_m=float(np.abs(c[:,3]).max()),
                 peak_spring_load_N=spring)
 

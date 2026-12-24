@@ -34,3 +34,10 @@ def test_nonfinite_derived_metrics(force,displacement,dt):
     c=np.array([[dt,1,force,displacement],[2*dt,1,force,displacement]])
     with pytest.raises(ValueError,match="nonfinite derived contact metrics"):
         metrics(c,dt)
+
+
+def test_nonfinite_contact_duration():
+    dt=1e308
+    c=np.array([[-dt,1,0,0],[0,1,0,0]])
+    with pytest.raises(ValueError,match="nonfinite derived contact metrics"):
+        metrics(c,dt)

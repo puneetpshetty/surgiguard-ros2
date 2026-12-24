@@ -802,3 +802,7 @@ Reject negative or fractional contact counts and positive normal force with zero
 
 ## v0.99.150
 Reject nonfinite derived needle force integral and spring load, scaling force samples before summation to avoid premature overflow. Add synthetic overflow regressions. Existing gates and interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.
+
+
+## v0.99.151 finite contact duration
+Reject nonfinite derived contact duration in the physics-rate needle audit; add a synthetic overflow regression. Existing gates and interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.
