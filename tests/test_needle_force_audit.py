@@ -71,3 +71,18 @@ def test_unsigned_timestamp_wraparound_rejected():
 def test_unsigned_advancing_timestamps_accepted():
     c=np.array([[1,1,1,0],[2,1,1,0]],dtype=np.uint8)
     assert metrics(c,1.)["samples"]==2
+
+
+@pytest.mark.parametrize("dtype", [np.int8, np.int16])
+def test_signed_minimum_displacement_magnitude(dtype):
+    minimum=np.iinfo(dtype).min
+    c=np.array([[1,1,1,minimum],[2,1,1,0]],dtype=dtype)
+    a=metrics(c,1.)
+    assert a["peak_displacement_m"]==float(-int(minimum))
+    assert a["peak_spring_load_N"]==80.*(-int(minimum))
+
+
+def test_complex_contact_trace_rejected():
+    c=np.array([[1,1,1,1j],[2,1,1,0]])
+    with pytest.raises(ValueError,match="invalid contact trace dtype"):
+        metrics(c,1.)

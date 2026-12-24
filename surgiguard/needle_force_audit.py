@@ -6,6 +6,9 @@ from surgiguard.needle_mount import contact_model, measure
 
 def metrics(c, dt):
     c=np.asarray(c)
+    if c.dtype.kind not in 'iuf':
+        raise ValueError("invalid contact trace dtype")
+    c=c.astype(np.float64)
     if c.ndim!=2 or c.shape[1]!=4 or len(c)<2 or not np.isfinite(c).all() or dt<=0 or not np.isfinite(dt):
         raise ValueError("invalid contact trace")
     steps=np.diff(c[:,0].astype(np.float64))
