@@ -1,3 +1,6 @@
+## v0.99.152 strictly advancing needle timestamps
+Reject duplicate or decreasing physics-rate needle timestamps even when absolute timestep tolerance would mask them; add two synthetic regressions. Existing gates and dimension-aware interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.
+
 ## v0.99.151 finite contact duration
 Reject nonfinite derived contact duration in the physics-rate needle audit; add a synthetic overflow regression. Existing gates and interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.
 

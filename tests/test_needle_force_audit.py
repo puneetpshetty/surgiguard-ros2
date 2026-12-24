@@ -41,3 +41,10 @@ def test_nonfinite_contact_duration():
     c=np.array([[-dt,1,0,0],[0,1,0,0]])
     with pytest.raises(ValueError,match="nonfinite derived contact metrics"):
         metrics(c,dt)
+
+
+@pytest.mark.parametrize("second_time", [1e-12, 0.0])
+def test_contact_time_must_advance(second_time):
+    c=np.array([[1e-12,1,1,0],[second_time,1,1,0]])
+    with pytest.raises(ValueError,match="invalid time or force"):
+        metrics(c,1e-12)
