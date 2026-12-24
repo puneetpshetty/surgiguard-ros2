@@ -60,3 +60,13 @@ def test_measure_rejects_missing_contact_geometry(monkeypatch):
     monkeypatch.setattr(needle_mount, "run_mount", unexpected_run)
     with pytest.raises(RuntimeError, match="missing contact surrogate geometry"):
         measure(mj, None, physics_rate=True)
+
+
+def test_measure_rejects_missing_contact_samples(monkeypatch):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    mj=SimpleNamespace(mj_name2id=lambda *args: 3,
+                       mjtObj=SimpleNamespace(mjOBJ_GEOM=0))
+    monkeypatch.setattr(needle_mount, "run_mount", lambda *args, **kwargs: np.zeros((1,8)))
+    with pytest.raises(RuntimeError, match="missing contact telemetry samples"):
+        measure(mj, None, physics_rate=True)

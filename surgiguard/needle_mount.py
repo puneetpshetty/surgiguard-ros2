@@ -53,6 +53,8 @@ def measure(mj,m,frame=None,*,physics_rate=False):
         samples.append([d.time,count,force,d.qpos[-1]])
         if frame and (not physics_rate or len(samples)%20==0): frame(d)
     trace=run_mount(mj,m,frame=observe,observe_every=1 if physics_rate else 20)
+    if not samples:
+        raise RuntimeError("missing contact telemetry samples")
     contacts=np.asarray(samples)
     if not np.isfinite(contacts).all(): raise RuntimeError("nonfinite contact telemetry")
     return trace,contacts
