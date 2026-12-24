@@ -60,3 +60,14 @@ def test_small_timestep_rejects_large_relative_error(step):
 def test_small_timestep_accepts_consistent_samples():
     c=np.array([[0,1,1,0],[1e-12,1,1,0]])
     assert metrics(c,1e-12)["samples"]==2
+
+
+def test_unsigned_timestamp_wraparound_rejected():
+    c=np.array([[255,1,1,0],[0,1,1,0]],dtype=np.uint8)
+    with pytest.raises(ValueError,match="invalid time or force"):
+        metrics(c,1.)
+
+
+def test_unsigned_advancing_timestamps_accepted():
+    c=np.array([[1,1,1,0],[2,1,1,0]],dtype=np.uint8)
+    assert metrics(c,1.)["samples"]==2

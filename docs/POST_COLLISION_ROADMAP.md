@@ -814,3 +814,7 @@ Reject duplicate or decreasing physics-rate needle timestamps even when absolute
 
 ## v0.99.153 integration checkpoint
 Cap absolute needle timestamp tolerance relative to the registered timestep so small positive but inconsistent intervals cannot pass. Add two rejection cases and one positive synthetic regression. Existing qualification gates and dimension-aware interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.
+
+
+## v0.99.154 integration checkpoint
+Convert timestamp samples to floating point before differencing to prevent unsigned integer wraparound from masking reversed time. Add rejection and positive synthetic regressions. Existing gates and dimension-aware interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.
