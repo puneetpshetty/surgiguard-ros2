@@ -63,6 +63,8 @@ def measure(mj,m,frame=None,*,physics_rate=False):
     return trace,contacts
 
 def run_mount(mj,m,frame=None,*,observe_every=20):
+    if isinstance(observe_every, (bool, np.bool_)) or not isinstance(observe_every, (int, np.integer)) or observe_every <= 0:
+        raise ValueError("observe_every must be a positive integer")
     d=mj.MjData(m); d.qpos[:16]=HOME
     d.mocap_pos[:]=[[0,.3,.15],[0,-.3,.15]]
     mj.mj_forward(m,d)

@@ -846,3 +846,7 @@ Reject a missing needle tip site before indexing the native mount simulation sit
 
 ## v0.99.161 integration checkpoint
 Reject missing needle tip site during contact-model construction before indexing site positions or placing the synthetic obstacle. Add a mocked regression. Existing gates and dimension-aware interfaces unchanged. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics validation. Integrated native matrix and release acceptance pending.
+
+
+## v0.99.162 observation stride validation
+Reject invalid observation strides before native mount initialization; zero, negative, boolean and fractional strides cannot silently suppress or distort telemetry. Four parameterized regression cases added. Existing gates and dimension-aware interfaces unchanged. Tests pending; integrated native matrix and release acceptance pending.

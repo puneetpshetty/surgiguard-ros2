@@ -94,3 +94,10 @@ def test_contact_model_rejects_missing_tip_site(monkeypatch, tmp_path):
     monkeypatch.setattr(needle_mount, "setup", lambda path: (mj, None))
     with pytest.raises(RuntimeError, match="missing needle tip site"):
         contact_model(tmp_path/"mount.xml")
+
+
+@pytest.mark.parametrize("stride", [0, -1, True, 1.5])
+def test_run_mount_rejects_invalid_observation_stride(stride):
+    from surgiguard.needle_mount import run_mount
+    with pytest.raises(ValueError, match="observe_every must be a positive integer"):
+        run_mount(None, None, observe_every=stride)
