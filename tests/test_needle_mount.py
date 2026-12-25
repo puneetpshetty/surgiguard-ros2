@@ -80,7 +80,7 @@ def test_run_mount_rejects_missing_tip_site(monkeypatch):
                        mj_name2id=lambda *args: -1,
                        mjtObj=SimpleNamespace(mjOBJ_SITE=0))
     with pytest.raises(RuntimeError, match="missing needle tip site"):
-        run_mount(mj, None)
+        run_mount(mj, SimpleNamespace(opt=SimpleNamespace(timestep=.002)))
 
 
 def test_contact_model_rejects_missing_tip_site(monkeypatch, tmp_path):
@@ -101,3 +101,12 @@ def test_run_mount_rejects_invalid_observation_stride(stride):
     from surgiguard.needle_mount import run_mount
     with pytest.raises(ValueError, match="observe_every must be a positive integer"):
         run_mount(None, None, observe_every=stride)
+
+
+@pytest.mark.parametrize("dt", [0., -0.002, np.nan, np.inf])
+def test_run_mount_rejects_invalid_timestep(dt):
+    from types import SimpleNamespace
+    from surgiguard.needle_mount import run_mount
+    model=SimpleNamespace(opt=SimpleNamespace(timestep=dt))
+    with pytest.raises(ValueError, match="mount timestep must be finite and positive"):
+        run_mount(None, model)

@@ -65,6 +65,9 @@ def measure(mj,m,frame=None,*,physics_rate=False):
 def run_mount(mj,m,frame=None,*,observe_every=20):
     if isinstance(observe_every, (bool, np.bool_)) or not isinstance(observe_every, (int, np.integer)) or observe_every <= 0:
         raise ValueError("observe_every must be a positive integer")
+    dt=m.opt.timestep
+    if not np.isfinite(dt) or dt <= 0:
+        raise ValueError("mount timestep must be finite and positive")
     d=mj.MjData(m); d.qpos[:16]=HOME
     d.mocap_pos[:]=[[0,.3,.15],[0,-.3,.15]]
     mj.mj_forward(m,d)
@@ -75,7 +78,7 @@ def run_mount(mj,m,frame=None,*,observe_every=20):
     ref=mj.MjData(m); ref.qpos[:16]=HOME; ref.mocap_pos[:]=d.mocap_pos
     rows=[]
     for k in range(2000):
-        t=(k+1)*m.opt.timestep
+        t=(k+1)*dt
         desired=cartesian_target(start,t)
         target=solve_tip(mj,m,ref,s,desired)[:16]
         d.ctrl[:]=np.clip(d.qfrc_bias[:16]-d.qfrc_passive[:16]+KP*(target-d.qpos[:16])-KD*d.qvel[:16],m.actuator_ctrlrange[:,0],m.actuator_ctrlrange[:,1])

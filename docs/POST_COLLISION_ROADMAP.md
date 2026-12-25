@@ -850,3 +850,7 @@ Reject missing needle tip site during contact-model construction before indexing
 
 ## v0.99.162 observation stride validation
 Reject invalid observation strides before native mount initialization; zero, negative, boolean and fractional strides cannot silently suppress or distort telemetry. Four parameterized regression cases added. Existing gates and dimension-aware interfaces unchanged. Tests pending; integrated native matrix and release acceptance pending.
+
+
+## v0.99.163 mount timestep validation
+Reject nonfinite or nonpositive native mount timestep before simulation initialization; reuse the validated timestep for reference timestamps. Four mocked regression cases added and existing missing-site fixture updated. Tests pending; integrated native matrix and release acceptance pending. Existing gates and dimension-aware interfaces unchanged.
