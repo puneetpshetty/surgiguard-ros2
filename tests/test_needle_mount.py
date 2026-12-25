@@ -214,3 +214,26 @@ def test_measure_surrogate_count_consistency(monkeypatch, physics_rate, total):
     else:
         _, contacts=measure(mj, None, physics_rate=physics_rate)
         assert np.all(contacts[:,1] == 1)
+
+
+@pytest.mark.parametrize("physics_rate", [True, False])
+@pytest.mark.parametrize("total", [-1., .5, np.nan, np.inf, 0., 2.])
+def test_measure_total_count_validity(monkeypatch, physics_rate, total):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    mj=SimpleNamespace(mj_name2id=lambda *args: 3,
+                       mjtObj=SimpleNamespace(mjOBJ_GEOM=0))
+    def run(model_api, model, frame, observe_every):
+        trace=np.zeros((40,8))
+        trace[:,0]=np.arange(1,41)*.002
+        trace[:,7]=total
+        for t in trace[observe_every-1::observe_every,0]:
+            frame(SimpleNamespace(ncon=0, time=t, qpos=[0.]))
+        return trace
+    monkeypatch.setattr(needle_mount, "run_mount", run)
+    if not np.isfinite(total) or total < 0 or total != np.floor(total):
+        with pytest.raises(RuntimeError, match="invalid total trajectory contact count"):
+            measure(mj, None, physics_rate=physics_rate)
+    else:
+        _, contacts=measure(mj, None, physics_rate=physics_rate)
+        assert np.all(contacts[:,1] == 0)

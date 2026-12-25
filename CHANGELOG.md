@@ -1,3 +1,6 @@
+## v0.99.170 mount total contact count validity
+Reject nonfinite, negative or fractional total trajectory contact counts at sampled rows before checking surrogate count consistency. Twelve mocked cases cover both sampling modes, including valid zero and positive counts. Tests pending; existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
+
 ## v0.99.169 mount contact count consistency
 Reject surrogate contact counts exceeding the corresponding total trajectory contact count in both sampling modes. Six mocked regression cases cover impossible, equal and subset counts; update normal-force fixture. Tests pending; existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
 
