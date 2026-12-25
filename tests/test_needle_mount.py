@@ -40,7 +40,7 @@ def test_measure_normal_force_validation(monkeypatch, normal):
                          time=.002, qpos=[0.])
     def run(model_api, model, frame, observe_every):
         frame(data)
-        trace=np.zeros((1,8)); trace[0,0]=data.time
+        trace=np.zeros((1,8)); trace[0,0]=data.time; trace[0,7]=data.ncon
         return trace
     monkeypatch.setattr(needle_mount, "run_mount", run)
     if not np.isfinite(normal):
@@ -189,3 +189,28 @@ def test_native_mount_sampling_parity(tmp_path, offset):
     assert sparse.shape == (100,4)
     np.testing.assert_allclose(dense_trace,sparse_trace,rtol=0.,atol=1e-9)
     np.testing.assert_allclose(dense[19::20],sparse,rtol=0.,atol=1e-9)
+
+
+@pytest.mark.parametrize("physics_rate", [True, False])
+@pytest.mark.parametrize("total", [0, 1, 2])
+def test_measure_surrogate_count_consistency(monkeypatch, physics_rate, total):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    mj=SimpleNamespace(mj_name2id=lambda *args: 3,
+                       mjtObj=SimpleNamespace(mjOBJ_GEOM=0),
+                       mj_contactForce=lambda *args: None)
+    def run(model_api, model, frame, observe_every):
+        trace=np.zeros((40,8))
+        trace[:,0]=np.arange(1,41)*.002
+        trace[:,7]=total
+        for t in trace[observe_every-1::observe_every,0]:
+            frame(SimpleNamespace(ncon=1, time=t, qpos=[0.],
+                                  contact=[SimpleNamespace(geom1=3, geom2=4)]))
+        return trace
+    monkeypatch.setattr(needle_mount, "run_mount", run)
+    if total == 0:
+        with pytest.raises(RuntimeError, match="surrogate contact count exceeds total"):
+            measure(mj, None, physics_rate=physics_rate)
+    else:
+        _, contacts=measure(mj, None, physics_rate=physics_rate)
+        assert np.all(contacts[:,1] == 1)

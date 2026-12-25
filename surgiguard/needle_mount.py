@@ -68,6 +68,8 @@ def measure(mj,m,frame=None,*,physics_rate=False):
         raise RuntimeError("incomplete contact telemetry samples")
     if not np.allclose(contacts[:,0], trace[stride-1::stride,0], rtol=0., atol=1e-9):
         raise RuntimeError("contact telemetry timestamps do not match trajectory")
+    if np.any(contacts[:,1] > trace[stride-1::stride,7]):
+        raise RuntimeError("surrogate contact count exceeds total trajectory contacts")
     return trace,contacts
 
 def run_mount(mj,m,frame=None,*,observe_every=20):

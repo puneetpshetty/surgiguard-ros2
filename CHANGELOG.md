@@ -1,3 +1,6 @@
+## v0.99.169 mount contact count consistency
+Reject surrogate contact counts exceeding the corresponding total trajectory contact count in both sampling modes. Six mocked regression cases cover impossible, equal and subset counts; update normal-force fixture. Tests pending; existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
+
 ## v0.99.168 native mount sampling parity
 Use one observation stride for contact count and timestamp alignment. Add native positive and negative control regressions comparing full trajectories and every twentieth physics-rate contact sample against decimated telemetry. Execution pending; prior native evidence does not qualify this version. Existing gates and dimension-aware interfaces unchanged; integrated native matrix and release acceptance pending.
 
