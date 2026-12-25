@@ -862,3 +862,7 @@ Reject nonfinite needle tip positions before constructing synthetic obstacle geo
 
 ## v0.99.165 initial mount trajectory origin
 Reject nonfinite initial needle-tip coordinates before trajectory generation or IK in the native mount simulation. Three mocked regression cases added; execution pending. Existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
+
+
+## v0.99.166 contact telemetry completeness
+Reject partial or excess contact observations relative to trajectory length and sampling stride in both native sampling modes. Add two mocked partial-observation regressions. Tests pending; existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.

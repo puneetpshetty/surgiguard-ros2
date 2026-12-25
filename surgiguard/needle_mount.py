@@ -62,6 +62,9 @@ def measure(mj,m,frame=None,*,physics_rate=False):
         raise RuntimeError("missing contact telemetry samples")
     contacts=np.asarray(samples)
     if not np.isfinite(contacts).all(): raise RuntimeError("nonfinite contact telemetry")
+    expected = len(trace) if physics_rate else len(trace)//20
+    if len(contacts) != expected:
+        raise RuntimeError("incomplete contact telemetry samples")
     return trace,contacts
 
 def run_mount(mj,m,frame=None,*,observe_every=20):

@@ -138,3 +138,18 @@ def test_run_mount_rejects_nonfinite_initial_tip(bad):
                        mjtObj=SimpleNamespace(mjOBJ_SITE=0))
     with pytest.raises(RuntimeError, match="nonfinite initial needle tip position"):
         run_mount(mj, SimpleNamespace(opt=SimpleNamespace(timestep=.002)))
+
+
+@pytest.mark.parametrize("physics_rate,rows", [(True, 2), (False, 40)])
+def test_measure_rejects_partial_contact_samples(monkeypatch, physics_rate, rows):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    mj=SimpleNamespace(mj_name2id=lambda *args: 3,
+                       mjtObj=SimpleNamespace(mjOBJ_GEOM=0))
+    data=SimpleNamespace(ncon=0, time=.002, qpos=[0.])
+    def run(model_api, model, frame, observe_every):
+        frame(data)
+        return np.zeros((rows,8))
+    monkeypatch.setattr(needle_mount, "run_mount", run)
+    with pytest.raises(RuntimeError, match="incomplete contact telemetry samples"):
+        measure(mj, None, physics_rate=physics_rate)
