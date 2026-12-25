@@ -65,6 +65,8 @@ def measure(mj,m,frame=None,*,physics_rate=False):
     expected = len(trace) if physics_rate else len(trace)//20
     if len(contacts) != expected:
         raise RuntimeError("incomplete contact telemetry samples")
+    if not np.allclose(contacts[:,0], trace[(0 if physics_rate else 19)::(1 if physics_rate else 20),0], rtol=0., atol=1e-9):
+        raise RuntimeError("contact telemetry timestamps do not match trajectory")
     return trace,contacts
 
 def run_mount(mj,m,frame=None,*,observe_every=20):

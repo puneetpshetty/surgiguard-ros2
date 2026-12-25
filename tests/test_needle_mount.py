@@ -40,7 +40,8 @@ def test_measure_normal_force_validation(monkeypatch, normal):
                          time=.002, qpos=[0.])
     def run(model_api, model, frame, observe_every):
         frame(data)
-        return np.zeros((1,8))
+        trace=np.zeros((1,8)); trace[0,0]=data.time
+        return trace
     monkeypatch.setattr(needle_mount, "run_mount", run)
     if not np.isfinite(normal):
         with pytest.raises(RuntimeError, match="nonfinite contact normal force"):
@@ -153,3 +154,26 @@ def test_measure_rejects_partial_contact_samples(monkeypatch, physics_rate, rows
     monkeypatch.setattr(needle_mount, "run_mount", run)
     with pytest.raises(RuntimeError, match="incomplete contact telemetry samples"):
         measure(mj, None, physics_rate=physics_rate)
+
+
+@pytest.mark.parametrize("physics_rate", [True, False])
+@pytest.mark.parametrize("shift", [0., .002])
+def test_measure_contact_timestamp_alignment(monkeypatch, physics_rate, shift):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    mj=SimpleNamespace(mj_name2id=lambda *args: 3,
+                       mjtObj=SimpleNamespace(mjOBJ_GEOM=0))
+    def run(model_api, model, frame, observe_every):
+        trace=np.zeros((40,8))
+        trace[:,0]=np.arange(1,41)*.002
+        for t in trace[observe_every-1::observe_every,0]:
+            frame(SimpleNamespace(ncon=0, time=t+shift, qpos=[0.]))
+        return trace
+    monkeypatch.setattr(needle_mount, "run_mount", run)
+    if shift:
+        with pytest.raises(RuntimeError, match="contact telemetry timestamps do not match trajectory"):
+            measure(mj, None, physics_rate=physics_rate)
+    else:
+        trace, contacts=measure(mj, None, physics_rate=physics_rate)
+        stride=1 if physics_rate else 20
+        np.testing.assert_allclose(contacts[:,0], trace[stride-1::stride,0])

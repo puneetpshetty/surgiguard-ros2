@@ -866,3 +866,7 @@ Reject nonfinite initial needle-tip coordinates before trajectory generation or 
 
 ## v0.99.166 contact telemetry completeness
 Reject partial or excess contact observations relative to trajectory length and sampling stride in both native sampling modes. Add two mocked partial-observation regressions. Tests pending; existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
+
+
+## v0.99.167 contact telemetry time alignment
+Validate contact sample timestamps against the corresponding trajectory rows in both sampling modes, with absolute tolerance 1e-9 s for floating-point accumulation. Four mocked regression cases cover aligned and shifted timestamps; update the existing normal-force fixture. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics qualification. Existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
