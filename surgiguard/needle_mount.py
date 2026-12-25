@@ -18,6 +18,8 @@ def contact_model(path, offset=(0.,0.,.006)):
     if site < 0:
         raise RuntimeError("missing needle tip site")
     tip=d.site_xpos[site].copy()
+    if not np.isfinite(tip).all():
+        raise RuntimeError("nonfinite needle tip position")
     root=ET.parse(path).getroot()
     for g in root.findall(".//body[@name='virtual_needle']/geom"):
         g.set("contype","4"); g.set("conaffinity","4")

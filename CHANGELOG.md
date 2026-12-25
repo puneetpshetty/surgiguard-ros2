@@ -1,3 +1,6 @@
+## v0.99.164 finite contact model origin
+Reject nonfinite needle tip positions before constructing synthetic obstacle geometry. Three mocked regression cases added; execution pending. Existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
+
 ## v0.99.163 mount timestep validation
 Reject nonfinite or nonpositive native mount timestep before simulation initialization; reuse the validated timestep for reference timestamps. Four mocked regression cases added and existing missing-site fixture updated. Tests pending; integrated native matrix and release acceptance pending. Existing gates and dimension-aware interfaces unchanged.
 

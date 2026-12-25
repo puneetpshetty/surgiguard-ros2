@@ -110,3 +110,18 @@ def test_run_mount_rejects_invalid_timestep(dt):
     model=SimpleNamespace(opt=SimpleNamespace(timestep=dt))
     with pytest.raises(ValueError, match="mount timestep must be finite and positive"):
         run_mount(None, model)
+
+
+@pytest.mark.parametrize("bad", [np.nan, np.inf, -np.inf])
+def test_contact_model_rejects_nonfinite_tip(monkeypatch, tmp_path, bad):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    data=SimpleNamespace(qpos=np.zeros(16), mocap_pos=np.zeros((2,3)),
+                         site_xpos=np.array([[bad, 0., 0.]]))
+    mj=SimpleNamespace(MjData=lambda model: data, mj_forward=lambda *args: None,
+                       mj_name2id=lambda *args: 0,
+                       mjtObj=SimpleNamespace(mjOBJ_SITE=0))
+    monkeypatch.setattr(needle_mount, "build", lambda path: None)
+    monkeypatch.setattr(needle_mount, "setup", lambda path: (mj, None))
+    with pytest.raises(RuntimeError, match="nonfinite needle tip position"):
+        contact_model(tmp_path/"mount.xml")
