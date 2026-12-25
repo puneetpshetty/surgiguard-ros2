@@ -77,6 +77,8 @@ def run_mount(mj,m,frame=None,*,observe_every=20):
     if s < 0:
         raise RuntimeError("missing needle tip site")
     start=d.site_xpos[s].copy()
+    if not np.isfinite(start).all():
+        raise RuntimeError("nonfinite initial needle tip position")
     ref=mj.MjData(m); ref.qpos[:16]=HOME; ref.mocap_pos[:]=d.mocap_pos
     rows=[]
     for k in range(2000):

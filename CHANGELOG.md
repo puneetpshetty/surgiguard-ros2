@@ -1,3 +1,6 @@
+## v0.99.165 initial mount trajectory origin
+Reject nonfinite initial needle-tip coordinates before trajectory generation or IK in the native mount simulation. Three mocked regression cases added; execution pending. Existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
+
 ## v0.99.164 finite contact model origin
 Reject nonfinite needle tip positions before constructing synthetic obstacle geometry. Three mocked regression cases added; execution pending. Existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
 

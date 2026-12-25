@@ -125,3 +125,16 @@ def test_contact_model_rejects_nonfinite_tip(monkeypatch, tmp_path, bad):
     monkeypatch.setattr(needle_mount, "setup", lambda path: (mj, None))
     with pytest.raises(RuntimeError, match="nonfinite needle tip position"):
         contact_model(tmp_path/"mount.xml")
+
+
+@pytest.mark.parametrize("bad", [np.nan, np.inf, -np.inf])
+def test_run_mount_rejects_nonfinite_initial_tip(bad):
+    from types import SimpleNamespace
+    from surgiguard.needle_mount import run_mount
+    data=SimpleNamespace(qpos=np.zeros(17), mocap_pos=np.zeros((2,3)),
+                         site_xpos=np.array([[bad, 0., 0.]]))
+    mj=SimpleNamespace(MjData=lambda model: data, mj_forward=lambda *args: None,
+                       mj_name2id=lambda *args: 0,
+                       mjtObj=SimpleNamespace(mjOBJ_SITE=0))
+    with pytest.raises(RuntimeError, match="nonfinite initial needle tip position"):
+        run_mount(mj, SimpleNamespace(opt=SimpleNamespace(timestep=.002)))
