@@ -177,3 +177,15 @@ def test_measure_contact_timestamp_alignment(monkeypatch, physics_rate, shift):
         trace, contacts=measure(mj, None, physics_rate=physics_rate)
         stride=1 if physics_rate else 20
         np.testing.assert_allclose(contacts[:,0], trace[stride-1::stride,0])
+
+
+@pytest.mark.parametrize("offset", [(0.,0.,.006), (0.,0.,.15)])
+def test_native_mount_sampling_parity(tmp_path, offset):
+    pytest.importorskip("mujoco")
+    mj,m=contact_model(tmp_path/"parity.xml", offset)
+    dense_trace,dense=measure(mj,m,physics_rate=True)
+    sparse_trace,sparse=measure(mj,m)
+    assert dense.shape == (2000,4)
+    assert sparse.shape == (100,4)
+    np.testing.assert_allclose(dense_trace,sparse_trace,rtol=0.,atol=1e-9)
+    np.testing.assert_allclose(dense[19::20],sparse,rtol=0.,atol=1e-9)

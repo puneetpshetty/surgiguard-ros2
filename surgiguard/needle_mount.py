@@ -62,10 +62,11 @@ def measure(mj,m,frame=None,*,physics_rate=False):
         raise RuntimeError("missing contact telemetry samples")
     contacts=np.asarray(samples)
     if not np.isfinite(contacts).all(): raise RuntimeError("nonfinite contact telemetry")
-    expected = len(trace) if physics_rate else len(trace)//20
+    stride = 1 if physics_rate else 20
+    expected = len(trace)//stride
     if len(contacts) != expected:
         raise RuntimeError("incomplete contact telemetry samples")
-    if not np.allclose(contacts[:,0], trace[(0 if physics_rate else 19)::(1 if physics_rate else 20),0], rtol=0., atol=1e-9):
+    if not np.allclose(contacts[:,0], trace[stride-1::stride,0], rtol=0., atol=1e-9):
         raise RuntimeError("contact telemetry timestamps do not match trajectory")
     return trace,contacts
 

@@ -1,3 +1,6 @@
+## v0.99.168 native mount sampling parity
+Use one observation stride for contact count and timestamp alignment. Add native positive and negative control regressions comparing full trajectories and every twentieth physics-rate contact sample against decimated telemetry. Execution pending; prior native evidence does not qualify this version. Existing gates and dimension-aware interfaces unchanged; integrated native matrix and release acceptance pending.
+
 ## v0.99.167 contact telemetry time alignment
 Validate contact sample timestamps against the corresponding trajectory rows in both sampling modes, with absolute tolerance 1e-9 s for floating-point accumulation. Four mocked regression cases cover aligned and shifted timestamps; update the existing normal-force fixture. Tests pending; prior v0.99.45 isolated synthetic audit evidence (33 passed) is not native physics qualification. Existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
 
