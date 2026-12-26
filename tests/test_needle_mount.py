@@ -282,3 +282,27 @@ def test_measure_rejects_invalid_unsampled_timestamps(monkeypatch, bad_time):
     else:
         with pytest.raises(RuntimeError, match="invalid trajectory timestamps"):
             measure(mj, None)
+
+
+@pytest.mark.parametrize("column", [1, 4, 6])
+@pytest.mark.parametrize("value", [np.nan, np.inf, -np.inf, .01])
+def test_measure_validates_unsampled_positions(monkeypatch, column, value):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    mj=SimpleNamespace(mj_name2id=lambda *args: 3,
+                       mjtObj=SimpleNamespace(mjOBJ_GEOM=0))
+    def run(model_api, model, frame, observe_every):
+        trace=np.zeros((40,8))
+        trace[:,0]=np.arange(1,41)*.002
+        trace[0,column]=value
+        for t in trace[observe_every-1::observe_every,0]:
+            frame(SimpleNamespace(ncon=0, time=t, qpos=[0.]))
+        return trace
+    monkeypatch.setattr(needle_mount, "run_mount", run)
+    if not np.isfinite(value):
+        with pytest.raises(RuntimeError, match="nonfinite trajectory positions"):
+            measure(mj, None)
+    else:
+        trace, contacts=measure(mj, None)
+        assert trace[0,column] == value
+        assert contacts.shape == (2,4)

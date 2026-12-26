@@ -890,3 +890,7 @@ Validate total contact counts on every trajectory row, including unsampled rows 
 
 ## v0.99.172 full trajectory timestamp ordering
 Reject nonfinite, duplicate or decreasing trajectory timestamps, including unsampled rows in decimated mode. Five mocked regression cases include a valid control. Tests pending; existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
+
+
+## v0.99.173 mount trajectory position integrity
+Validate finite desired and measured Cartesian trajectory positions at the measurement boundary, including unsampled rows. Twelve mocked regression cases cover nonfinite values and finite controls. Tests pending; existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.

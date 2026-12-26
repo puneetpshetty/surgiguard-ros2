@@ -70,6 +70,8 @@ def measure(mj,m,frame=None,*,physics_rate=False):
         raise RuntimeError("contact telemetry timestamps do not match trajectory")
     if not np.isfinite(trace[:,0]).all() or np.any(np.diff(trace[:,0]) <= 0):
         raise RuntimeError("invalid trajectory timestamps")
+    if not np.isfinite(trace[:,1:7]).all():
+        raise RuntimeError("nonfinite trajectory positions")
     totals = trace[:,7]
     if not np.isfinite(totals).all() or np.any(totals < 0) or np.any(totals != np.floor(totals)):
         raise RuntimeError("invalid total trajectory contact count")
