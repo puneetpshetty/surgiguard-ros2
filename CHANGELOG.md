@@ -1,3 +1,6 @@
+## v0.99.171 full trajectory contact count validity
+Validate total contact counts on every trajectory row, including unsampled rows in decimated mode; retain sampled surrogate subset comparison. Six mocked regression cases added. Tests pending; existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
+
 ## v0.99.170 mount total contact count validity
 Reject nonfinite, negative or fractional total trajectory contact counts at sampled rows before checking surrogate count consistency. Twelve mocked cases cover both sampling modes, including valid zero and positive counts. Tests pending; existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
 
