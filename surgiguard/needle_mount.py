@@ -109,7 +109,9 @@ def run_mount(mj,m,frame=None,*,observe_every=20):
         target=solve_tip(mj,m,ref,s,desired)[:16]
         d.ctrl[:]=np.clip(d.qfrc_bias[:16]-d.qfrc_passive[:16]+KP*(target-d.qpos[:16])-KD*d.qvel[:16],m.actuator_ctrlrange[:,0],m.actuator_ctrlrange[:,1])
         mj.mj_step(m,d); mj.mj_forward(m,d)
-        rows.append(np.r_[t,desired,d.site_xpos[s],d.ncon])
+        if not np.isclose(d.time,t,rtol=0.,atol=dt*1e-6):
+            raise RuntimeError("mount simulation clock diverged from expected timestep")
+        rows.append(np.r_[d.time,desired,d.site_xpos[s],d.ncon])
         if frame is not None and (k+1)%observe_every==0: frame(d)
     x=np.asarray(rows)
     if not np.isfinite(x).all(): raise RuntimeError("nonfinite trace")

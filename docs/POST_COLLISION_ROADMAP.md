@@ -914,3 +914,7 @@ Reject nonfinite or incorrectly shaped Cartesian mount offsets before model gene
 
 ## v0.99.178 complete mount observation intervals
 Reject truncated decimated trajectories whose trailing physics steps have no corresponding observation interval. Three mocked regression cases cover incomplete and complete intervals. Execution pending; native parity and integrated release acceptance pending. Existing gates and dimension-aware interfaces unchanged.
+
+
+## v0.99.179 mount simulation clock integrity
+Validate native simulation clock against the expected timestep at every physics step and record actual simulation time. Three mocked regression cases cover stalled, correct and double-speed clocks. Tests pending; native parity and integrated acceptance pending. Existing gates and dimension-aware interfaces unchanged.

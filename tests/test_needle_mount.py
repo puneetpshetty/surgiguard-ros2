@@ -412,3 +412,32 @@ def test_measure_requires_complete_decimation_interval(monkeypatch, rows):
     else:
         trace, contacts=measure(mj, None)
         assert contacts.shape == (2,4)
+
+
+@pytest.mark.parametrize("clock_scale", [0., 1., 2.])
+def test_run_mount_checks_native_clock(monkeypatch, clock_scale):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    dt=.002
+    def data(model):
+        return SimpleNamespace(qpos=np.zeros(17), qvel=np.zeros(17),
+                               mocap_pos=np.zeros((2,3)), site_xpos=np.zeros((1,3)),
+                               ctrl=np.zeros(16), qfrc_bias=np.zeros(17),
+                               qfrc_passive=np.zeros(17), ncon=0, time=0.)
+    def step(model, d):
+        d.time += dt*clock_scale
+    mj=SimpleNamespace(MjData=data, mj_forward=lambda *args: None,
+                       mj_step=step, mj_name2id=lambda *args: 0,
+                       mjtObj=SimpleNamespace(mjOBJ_SITE=0))
+    model=SimpleNamespace(opt=SimpleNamespace(timestep=dt),
+                          actuator_ctrlrange=np.tile([-1.,1.], (16,1)))
+    monkeypatch.setattr(needle_mount, "cartesian_target", lambda start,t: start)
+    monkeypatch.setattr(needle_mount, "solve_tip", lambda *args: np.zeros(16))
+    if clock_scale != 1.:
+        with pytest.raises(RuntimeError, match="mount simulation clock diverged"):
+            needle_mount.run_mount(mj,model)
+    else:
+        times=[]
+        trace=needle_mount.run_mount(mj,model,lambda d: times.append(d.time))
+        np.testing.assert_array_equal(trace[19::20,0],times)
+        np.testing.assert_allclose(trace[:,0],np.arange(1,2001)*dt,rtol=0.,atol=1e-9)
