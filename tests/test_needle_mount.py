@@ -330,3 +330,26 @@ def test_measure_trajectory_layout(monkeypatch, shape):
         trace, contacts=measure(mj, None)
         assert trace.shape == (40,8)
         assert contacts.shape == (2,4)
+
+
+@pytest.mark.parametrize("first_time", [-.002, 0., .002])
+def test_measure_requires_positive_first_timestamp(monkeypatch, first_time):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    mj=SimpleNamespace(mj_name2id=lambda *args: 3,
+                       mjtObj=SimpleNamespace(mjOBJ_GEOM=0))
+    def run(model_api, model, frame, observe_every):
+        trace=np.zeros((40,8))
+        trace[:,0]=np.arange(1,41)*.002
+        trace[0,0]=first_time
+        for t in trace[observe_every-1::observe_every,0]:
+            frame(SimpleNamespace(ncon=0, time=t, qpos=[0.]))
+        return trace
+    monkeypatch.setattr(needle_mount, "run_mount", run)
+    if first_time <= 0:
+        with pytest.raises(RuntimeError, match="invalid trajectory timestamps"):
+            measure(mj, None)
+    else:
+        trace, contacts=measure(mj, None)
+        assert trace[0,0] == first_time
+        assert contacts.shape == (2,4)

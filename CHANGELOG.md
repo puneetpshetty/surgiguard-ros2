@@ -1,3 +1,6 @@
+## v0.99.175 mount timestamp origin
+Require a positive initial post-step trajectory timestamp, including unsampled rows; reject zero and negative origins even when ordering is otherwise valid. Three mocked regression cases. Tests pending; native parity and integrated release acceptance pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.174 mount trajectory layout validation
 Reject malformed trajectory column layouts before telemetry indexing, retaining the eight-column dimension-aware contract. Four mocked regression cases cover malformed and valid layouts. Tests pending; native parity and integrated release acceptance pending.
 
