@@ -391,3 +391,24 @@ def test_contact_model_rejects_invalid_offset_before_build(monkeypatch, tmp_path
     monkeypatch.setattr(needle_mount, "build", unexpected_build)
     with pytest.raises(ValueError, match="mount offset must be a finite Cartesian three-vector"):
         contact_model(tmp_path / "mount.xml", offset)
+
+
+@pytest.mark.parametrize("rows", [39, 40, 41])
+def test_measure_requires_complete_decimation_interval(monkeypatch, rows):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    mj=SimpleNamespace(mj_name2id=lambda *args: 3,
+                       mjtObj=SimpleNamespace(mjOBJ_GEOM=0))
+    def run(model_api, model, frame, observe_every):
+        trace=np.zeros((rows,8))
+        trace[:,0]=np.arange(1,rows+1)*.002
+        for t in trace[observe_every-1::observe_every,0]:
+            frame(SimpleNamespace(ncon=0, time=t, qpos=[0.]))
+        return trace
+    monkeypatch.setattr(needle_mount, "run_mount", run)
+    if rows % 20:
+        with pytest.raises(RuntimeError, match="incomplete mount observation interval"):
+            measure(mj, None)
+    else:
+        trace, contacts=measure(mj, None)
+        assert contacts.shape == (2,4)

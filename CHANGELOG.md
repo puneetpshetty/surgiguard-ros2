@@ -1,3 +1,6 @@
+## v0.99.178 complete mount observation intervals
+Reject truncated decimated trajectories whose trailing physics steps have no corresponding observation interval. Three mocked regression cases cover incomplete and complete intervals. Execution pending; native parity and integrated release acceptance pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.177 mount offset validation
 Reject nonfinite or incorrectly shaped Cartesian mount offsets before model generation, preventing scalar broadcasting and malformed synthetic obstacle geometry. Six mocked regression cases added; execution pending. Existing native positive/negative controls, gates and dimension-aware interfaces unchanged. Native sampling parity and integrated release acceptance pending.
 

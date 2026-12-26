@@ -69,6 +69,8 @@ def measure(mj,m,frame=None,*,physics_rate=False):
         raise RuntimeError("invalid mount trajectory layout")
     stride = 1 if physics_rate else 20
     expected = len(trace)//stride
+    if len(trace) % stride:
+        raise RuntimeError("incomplete mount observation interval")
     if len(contacts) != expected:
         raise RuntimeError("incomplete contact telemetry samples")
     if not np.allclose(contacts[:,0], trace[stride-1::stride,0], rtol=0., atol=1e-9):
