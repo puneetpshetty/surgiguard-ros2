@@ -1,3 +1,6 @@
+## v0.99.177 mount offset validation
+Reject nonfinite or incorrectly shaped Cartesian mount offsets before model generation, preventing scalar broadcasting and malformed synthetic obstacle geometry. Six mocked regression cases added; execution pending. Existing native positive/negative controls, gates and dimension-aware interfaces unchanged. Native sampling parity and integrated release acceptance pending.
+
 ## v0.99.176 mount frame callback parity
 Honor supplied callable frame observers even when falsey, preserving every-twentieth-step rendering cadence in dense and decimated measurement modes. Two mocked regression cases added; execution pending. Native parity and integrated release acceptance pending. Existing gates and dimension-aware interfaces unchanged.
 

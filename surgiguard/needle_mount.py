@@ -9,6 +9,9 @@ from surgiguard.needle_task import build, cartesian_target, solve_tip
 from surgiguard.modular_twin import setup, HOME, KP, KD, NAMES
 
 def contact_model(path, offset=(0.,0.,.006)):
+    offset = np.asarray(offset, dtype=float)
+    if offset.shape != (3,) or not np.isfinite(offset).all():
+        raise ValueError("mount offset must be a finite Cartesian three-vector")
     build(path)
     mj,m=setup(path)
     d=mj.MjData(m); d.qpos[:16]=HOME

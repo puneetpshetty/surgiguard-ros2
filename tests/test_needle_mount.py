@@ -379,3 +379,15 @@ def test_measure_preserves_falsey_frame_callback_cadence(monkeypatch, physics_ra
     trace, contacts=measure(mj, None, callback, physics_rate=physics_rate)
     np.testing.assert_array_equal(callback.times, trace[19::20,0])
     assert len(contacts) == (40 if physics_rate else 2)
+
+
+@pytest.mark.parametrize("offset", [0.006, [0., 0.], [[0., 0., .006]],
+                                    [0., 0., 0., 0.], [0., np.nan, 0.],
+                                    [0., 0., np.inf]])
+def test_contact_model_rejects_invalid_offset_before_build(monkeypatch, tmp_path, offset):
+    from surgiguard import needle_mount
+    def unexpected_build(path):
+        pytest.fail("invalid offset reached model generation")
+    monkeypatch.setattr(needle_mount, "build", unexpected_build)
+    with pytest.raises(ValueError, match="mount offset must be a finite Cartesian three-vector"):
+        contact_model(tmp_path / "mount.xml", offset)
