@@ -62,6 +62,8 @@ def measure(mj,m,frame=None,*,physics_rate=False):
         raise RuntimeError("missing contact telemetry samples")
     contacts=np.asarray(samples)
     if not np.isfinite(contacts).all(): raise RuntimeError("nonfinite contact telemetry")
+    if trace.ndim != 2 or trace.shape[1] != 8:
+        raise RuntimeError("invalid mount trajectory layout")
     stride = 1 if physics_rate else 20
     expected = len(trace)//stride
     if len(contacts) != expected:

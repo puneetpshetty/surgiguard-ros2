@@ -306,3 +306,27 @@ def test_measure_validates_unsampled_positions(monkeypatch, column, value):
         trace, contacts=measure(mj, None)
         assert trace[0,column] == value
         assert contacts.shape == (2,4)
+
+
+@pytest.mark.parametrize("shape", [(40,), (40,7), (40,9), (40,8)])
+def test_measure_trajectory_layout(monkeypatch, shape):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    mj=SimpleNamespace(mj_name2id=lambda *args: 3,
+                       mjtObj=SimpleNamespace(mjOBJ_GEOM=0))
+    def run(model_api, model, frame, observe_every):
+        trace=np.zeros(shape)
+        times=np.arange(1,41)*.002
+        if shape == (40,8):
+            trace[:,0]=times
+        for t in times[observe_every-1::observe_every]:
+            frame(SimpleNamespace(ncon=0, time=t, qpos=[0.]))
+        return trace
+    monkeypatch.setattr(needle_mount, "run_mount", run)
+    if shape != (40,8):
+        with pytest.raises(RuntimeError, match="invalid mount trajectory layout"):
+            measure(mj, None)
+    else:
+        trace, contacts=measure(mj, None)
+        assert trace.shape == (40,8)
+        assert contacts.shape == (2,4)

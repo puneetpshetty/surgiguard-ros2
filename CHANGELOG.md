@@ -1,3 +1,6 @@
+## v0.99.174 mount trajectory layout validation
+Reject malformed trajectory column layouts before telemetry indexing, retaining the eight-column dimension-aware contract. Four mocked regression cases cover malformed and valid layouts. Tests pending; native parity and integrated release acceptance pending.
+
 ## v0.99.173 mount trajectory position integrity
 Validate finite desired and measured Cartesian trajectory positions at the measurement boundary, including unsampled rows. Twelve mocked regression cases cover nonfinite values and finite controls. Tests pending; existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
 
