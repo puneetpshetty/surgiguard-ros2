@@ -260,3 +260,25 @@ def test_measure_validates_unsampled_total_counts(monkeypatch, total):
         trace, contacts=measure(mj, None)
         assert trace[0,7] == total
         assert contacts.shape == (2,4)
+
+
+@pytest.mark.parametrize("bad_time", [0., .004, .006, np.nan, np.inf])
+def test_measure_rejects_invalid_unsampled_timestamps(monkeypatch, bad_time):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    mj=SimpleNamespace(mj_name2id=lambda *args: 3,
+                       mjtObj=SimpleNamespace(mjOBJ_GEOM=0))
+    def run(model_api, model, frame, observe_every):
+        trace=np.zeros((40,8))
+        trace[:,0]=np.arange(1,41)*.002
+        trace[1,0]=bad_time
+        for t in trace[observe_every-1::observe_every,0]:
+            frame(SimpleNamespace(ncon=0, time=t, qpos=[0.]))
+        return trace
+    monkeypatch.setattr(needle_mount, "run_mount", run)
+    if bad_time == .004:
+        trace, contacts=measure(mj, None)
+        assert contacts.shape == (2,4)
+    else:
+        with pytest.raises(RuntimeError, match="invalid trajectory timestamps"):
+            measure(mj, None)

@@ -886,3 +886,7 @@ Reject nonfinite, negative or fractional total trajectory contact counts at samp
 
 ## v0.99.171 full trajectory contact count validity
 Validate total contact counts on every trajectory row, including unsampled rows in decimated mode; retain sampled surrogate subset comparison. Six mocked regression cases added. Tests pending; existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
+
+
+## v0.99.172 full trajectory timestamp ordering
+Reject nonfinite, duplicate or decreasing trajectory timestamps, including unsampled rows in decimated mode. Five mocked regression cases include a valid control. Tests pending; existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
