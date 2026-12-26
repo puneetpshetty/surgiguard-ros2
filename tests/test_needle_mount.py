@@ -353,3 +353,29 @@ def test_measure_requires_positive_first_timestamp(monkeypatch, first_time):
         trace, contacts=measure(mj, None)
         assert trace[0,0] == first_time
         assert contacts.shape == (2,4)
+
+
+@pytest.mark.parametrize("physics_rate", [True, False])
+def test_measure_preserves_falsey_frame_callback_cadence(monkeypatch, physics_rate):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    mj=SimpleNamespace(mj_name2id=lambda *args: 3,
+                       mjtObj=SimpleNamespace(mjOBJ_GEOM=0))
+    class Frame:
+        def __init__(self):
+            self.times=[]
+        def __bool__(self):
+            return False
+        def __call__(self, data):
+            self.times.append(data.time)
+    callback=Frame()
+    def run(model_api, model, frame, observe_every):
+        trace=np.zeros((40,8))
+        trace[:,0]=np.arange(1,41)*.002
+        for t in trace[observe_every-1::observe_every,0]:
+            frame(SimpleNamespace(ncon=0, time=t, qpos=[0.]))
+        return trace
+    monkeypatch.setattr(needle_mount, "run_mount", run)
+    trace, contacts=measure(mj, None, callback, physics_rate=physics_rate)
+    np.testing.assert_array_equal(callback.times, trace[19::20,0])
+    assert len(contacts) == (40 if physics_rate else 2)

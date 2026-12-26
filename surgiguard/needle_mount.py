@@ -56,7 +56,7 @@ def measure(mj,m,frame=None,*,physics_rate=False):
                 raise RuntimeError("nonfinite contact normal force")
             force+=max(0.,normal); count+=1
         samples.append([d.time,count,force,d.qpos[-1]])
-        if frame and (not physics_rate or len(samples)%20==0): frame(d)
+        if frame is not None and (not physics_rate or len(samples)%20==0): frame(d)
     trace=run_mount(mj,m,frame=observe,observe_every=1 if physics_rate else 20)
     if not samples:
         raise RuntimeError("missing contact telemetry samples")
@@ -105,7 +105,7 @@ def run_mount(mj,m,frame=None,*,observe_every=20):
         d.ctrl[:]=np.clip(d.qfrc_bias[:16]-d.qfrc_passive[:16]+KP*(target-d.qpos[:16])-KD*d.qvel[:16],m.actuator_ctrlrange[:,0],m.actuator_ctrlrange[:,1])
         mj.mj_step(m,d); mj.mj_forward(m,d)
         rows.append(np.r_[t,desired,d.site_xpos[s],d.ncon])
-        if frame and (k+1)%observe_every==0: frame(d)
+        if frame is not None and (k+1)%observe_every==0: frame(d)
     x=np.asarray(rows)
     if not np.isfinite(x).all(): raise RuntimeError("nonfinite trace")
     return x

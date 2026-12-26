@@ -902,3 +902,7 @@ Reject malformed trajectory column layouts before telemetry indexing, retaining 
 
 ## v0.99.175 mount timestamp origin
 Require a positive initial post-step trajectory timestamp, including unsampled rows; reject zero and negative origins even when ordering is otherwise valid. Three mocked regression cases. Tests pending; native parity and integrated release acceptance pending. Existing gates and dimension-aware interfaces unchanged.
+
+
+## v0.99.176 mount frame callback parity
+Honor supplied callable frame observers even when falsey, preserving every-twentieth-step rendering cadence in dense and decimated measurement modes. Two mocked regression cases added; execution pending. Native parity and integrated release acceptance pending. Existing gates and dimension-aware interfaces unchanged.
