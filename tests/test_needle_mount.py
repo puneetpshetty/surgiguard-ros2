@@ -501,6 +501,7 @@ def test_run_mount_validates_command_before_clipping(monkeypatch, bias):
 def test_validate_contact_control(force, expected):
     from surgiguard.needle_mount import validate_contact_control
     contacts=np.zeros((2,4))
+    contacts[:,0]=[.04,.08]
     contacts[1,2]=force
     contacts[1,1]=int(force > 0)
     if bool(force > 0) == expected:
@@ -537,3 +538,17 @@ def test_contact_control_count_consistency(count, force, valid):
     else:
         with pytest.raises(RuntimeError, match="invalid contact control count"):
             validate_contact_control(contacts, force > 0)
+
+
+@pytest.mark.parametrize("times,valid", [([0.,.04],False), ([-.04,.04],False), ([.04,.04],False), ([.08,.04],False), ([.04,.08],True)])
+@pytest.mark.parametrize("expected", [True,False])
+def test_contact_control_timestamp_order(times, valid, expected):
+    from surgiguard.needle_mount import validate_contact_control
+    contacts=np.zeros((2,4))
+    contacts[:,0]=times
+    contacts[1,1:3]=int(expected)
+    if valid:
+        validate_contact_control(contacts, expected)
+    else:
+        with pytest.raises(RuntimeError, match="invalid contact control timestamps"):
+            validate_contact_control(contacts, expected)

@@ -131,6 +131,9 @@ def validate_contact_control(contacts, expected):
     counts = contacts[:,1]
     if np.any(counts < 0) or np.any(counts != np.floor(counts)) or np.any((counts == 0) & (contacts[:,2] > 0)):
         raise RuntimeError("invalid contact control count")
+    times = contacts[:,0]
+    if times[0] <= 0 or np.any(times[1:] <= times[:-1]):
+        raise RuntimeError("invalid contact control timestamps")
     if bool(np.any(contacts[:,2] > 0)) != expected:
         raise RuntimeError("positive contact control failed" if expected
                            else "negative contact control failed")

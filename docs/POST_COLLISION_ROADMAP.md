@@ -938,3 +938,7 @@ Reject empty or malformed contact-control samples and nonfinite or negative forc
 
 ## v0.99.184 contact count qualification consistency
 Reject negative or fractional contact counts and positive force without any recorded contact before evaluating qualification. Six synthetic regression cases added; existing force-control fixture aligned with contact counts. Tests pending; native parity and integrated release acceptance pending. Existing gates and dimension-aware interfaces unchanged.
+
+
+## v0.99.185 integration checkpoint
+Require positive, strictly increasing contact-control timestamps before evaluating either force outcome; add ten synthetic regression cases and align the existing valid fixture. Tests pending; existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
