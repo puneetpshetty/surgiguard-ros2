@@ -565,6 +565,12 @@ def test_mount_main_qualifies_before_publishing_evidence(monkeypatch, tmp_path, 
         previous = tmp_path / "results" / "needle_mount" / "summary.json"
         previous.parent.mkdir(parents=True)
         previous.write_text("{}")
+        for name in ("contact.csv", "trace.csv"):
+            (previous.parent / name).write_text("stale")
+        old_media = tmp_path / "media" / "needle_mount"
+        old_media.mkdir(parents=True)
+        (old_media / "v0.42.1_needle_mount.mp4").write_bytes(b"stale video")
+        (old_media / "unrelated.txt").write_text("preserve")
     camera=SimpleNamespace(lookat=np.zeros(3))
     renderer=SimpleNamespace(close=lambda: None)
     mj=SimpleNamespace(MjvCamera=lambda: camera, mjv_defaultCamera=lambda c: None,
@@ -586,5 +592,9 @@ def test_mount_main_qualifies_before_publishing_evidence(monkeypatch, tmp_path, 
     for name in ("contact.csv", "trace.csv", "summary.json"):
         assert (tmp_path / "results" / "needle_mount" / name).exists() == qualified
     media = tmp_path / "media" / "needle_mount"
-    assert sorted(p.name for p in media.iterdir()) == (
-        ["v0.42.1_needle_mount.mp4"] if qualified else [])
+    expected = (["v0.42.1_needle_mount.mp4"] if qualified else []) + (["unrelated.txt"] if stale_summary else [])
+    assert sorted(p.name for p in media.iterdir()) == sorted(expected)
+    if qualified:
+        assert (media / "v0.42.1_needle_mount.mp4").read_bytes() == b"mock video"
+    if stale_summary:
+        assert (media / "unrelated.txt").read_text() == "preserve"

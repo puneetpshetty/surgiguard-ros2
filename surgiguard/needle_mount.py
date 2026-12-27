@@ -145,6 +145,8 @@ def main():
     media=Path("media/needle_mount"); media.mkdir(parents=True,exist_ok=True)
     # Invalidate previous qualification evidence before starting a new run.
     (out/"summary.json").unlink(missing_ok=True)
+    for artifact in (out/"contact.csv", out/"trace.csv", media/"v0.42.1_needle_mount.mp4"):
+        artifact.unlink(missing_ok=True)
     mj,m=contact_model(out/"contact.xml")
     cam=mj.MjvCamera(); mj.mjv_defaultCamera(cam)
     cam.lookat[:]=[-.09,0,.12]; cam.distance=.30; cam.azimuth=90; cam.elevation=-15
