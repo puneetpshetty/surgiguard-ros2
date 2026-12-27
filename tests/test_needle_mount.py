@@ -507,3 +507,21 @@ def test_validate_contact_control(force, expected):
     else:
         with pytest.raises(RuntimeError, match="contact control failed"):
             validate_contact_control(contacts, expected)
+
+
+@pytest.mark.parametrize("contacts", [np.empty((0,4)), np.zeros((2,3)), np.zeros(4)])
+def test_contact_control_rejects_invalid_layout(contacts):
+    from surgiguard.needle_mount import validate_contact_control
+    with pytest.raises(RuntimeError, match="invalid contact control layout"):
+        validate_contact_control(contacts, False)
+
+
+@pytest.mark.parametrize("force", [np.nan, np.inf, -np.inf, -1.])
+@pytest.mark.parametrize("expected", [True, False])
+def test_contact_control_rejects_invalid_force(force, expected):
+    from surgiguard.needle_mount import validate_contact_control
+    contacts=np.zeros((2,4))
+    contacts[0,2]=1.
+    contacts[1,2]=force
+    with pytest.raises(RuntimeError, match="invalid contact control telemetry"):
+        validate_contact_control(contacts, expected)

@@ -1,3 +1,6 @@
+## v0.99.183 contact qualification evidence integrity
+Reject empty or malformed contact-control samples and nonfinite or negative force telemetry before evaluating positive/negative qualification, preventing invalid evidence from passing either gate. Eleven synthetic regression cases added. Tests pending; native parity and integrated release acceptance pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.182 native contact control qualification
 Require expected positive or negative force outcomes in both native sampling parity modes, reusing the existing positive demonstration gate. Four synthetic control cases added. Tests pending; native parity and integrated release acceptance pending. Existing gates and dimension-aware interfaces unchanged.
 

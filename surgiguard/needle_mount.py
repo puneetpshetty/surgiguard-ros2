@@ -124,6 +124,10 @@ def run_mount(mj,m,frame=None,*,observe_every=20):
 
 def validate_contact_control(contacts, expected):
     """Require the expected force outcome for a synthetic contact control."""
+    if contacts.ndim != 2 or contacts.shape[1] != 4 or len(contacts) == 0:
+        raise RuntimeError("invalid contact control layout")
+    if not np.isfinite(contacts).all() or np.any(contacts[:,2] < 0):
+        raise RuntimeError("invalid contact control telemetry")
     if bool(np.any(contacts[:,2] > 0)) != expected:
         raise RuntimeError("positive contact control failed" if expected
                            else "negative contact control failed")
