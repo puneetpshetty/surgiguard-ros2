@@ -441,3 +441,24 @@ def test_run_mount_checks_native_clock(monkeypatch, clock_scale):
         trace=needle_mount.run_mount(mj,model,lambda d: times.append(d.time))
         np.testing.assert_array_equal(trace[19::20,0],times)
         np.testing.assert_allclose(trace[:,0],np.arange(1,2001)*dt,rtol=0.,atol=1e-9)
+
+
+@pytest.mark.parametrize("bad", [np.nan, np.inf, -np.inf])
+def test_run_mount_rejects_nonfinite_ik_before_step(monkeypatch, bad):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    def data(model):
+        return SimpleNamespace(qpos=np.zeros(17), mocap_pos=np.zeros((2,3)),
+                               site_xpos=np.zeros((1,3)))
+    def unexpected_step(*args):
+        pytest.fail("invalid IK target reached physics step")
+    mj=SimpleNamespace(MjData=data, mj_forward=lambda *args: None,
+                       mj_step=unexpected_step, mj_name2id=lambda *args: 0,
+                       mjtObj=SimpleNamespace(mjOBJ_SITE=0))
+    model=SimpleNamespace(opt=SimpleNamespace(timestep=.002))
+    monkeypatch.setattr(needle_mount, "cartesian_target", lambda start,t: start)
+    target=np.zeros(16)
+    target[15]=bad
+    monkeypatch.setattr(needle_mount, "solve_tip", lambda *args: target)
+    with pytest.raises(RuntimeError, match="nonfinite mount IK target"):
+        needle_mount.run_mount(mj,model)

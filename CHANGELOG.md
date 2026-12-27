@@ -1,3 +1,6 @@
+## v0.99.180 mount IK integration integrity
+Reject nonfinite robot IK targets before controller arithmetic or native physics stepping, preventing clipping from concealing infinite commands. Three mocked regression cases cover NaN and both infinities. Tests pending; native sampling parity and integrated release acceptance pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.179 mount simulation clock integrity
 Validate native simulation clock against the expected timestep at every physics step and record actual simulation time. Three mocked regression cases cover stalled, correct and double-speed clocks. Tests pending; native parity and integrated acceptance pending. Existing gates and dimension-aware interfaces unchanged.
 
