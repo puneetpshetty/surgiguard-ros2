@@ -109,7 +109,10 @@ def run_mount(mj,m,frame=None,*,observe_every=20):
         target=solve_tip(mj,m,ref,s,desired)[:16]
         if not np.isfinite(target).all():
             raise RuntimeError("nonfinite mount IK target")
-        d.ctrl[:]=np.clip(d.qfrc_bias[:16]-d.qfrc_passive[:16]+KP*(target-d.qpos[:16])-KD*d.qvel[:16],m.actuator_ctrlrange[:,0],m.actuator_ctrlrange[:,1])
+        command=d.qfrc_bias[:16]-d.qfrc_passive[:16]+KP*(target-d.qpos[:16])-KD*d.qvel[:16]
+        if not np.isfinite(command).all():
+            raise RuntimeError("nonfinite mount controller command")
+        d.ctrl[:]=np.clip(command,m.actuator_ctrlrange[:,0],m.actuator_ctrlrange[:,1])
         mj.mj_step(m,d); mj.mj_forward(m,d)
         if not np.isclose(d.time,t,rtol=0.,atol=dt*1e-6):
             raise RuntimeError("mount simulation clock diverged from expected timestep")

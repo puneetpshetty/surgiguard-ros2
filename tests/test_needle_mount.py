@@ -462,3 +462,33 @@ def test_run_mount_rejects_nonfinite_ik_before_step(monkeypatch, bad):
     monkeypatch.setattr(needle_mount, "solve_tip", lambda *args: target)
     with pytest.raises(RuntimeError, match="nonfinite mount IK target"):
         needle_mount.run_mount(mj,model)
+
+
+@pytest.mark.parametrize("bias", [np.nan, np.inf, -np.inf, 10., -10.])
+def test_run_mount_validates_command_before_clipping(monkeypatch, bias):
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    dt=.002
+    def data(model):
+        d=SimpleNamespace(qpos=np.zeros(17), qvel=np.zeros(17),
+                          mocap_pos=np.zeros((2,3)), site_xpos=np.zeros((1,3)),
+                          ctrl=np.zeros(16), qfrc_bias=np.zeros(17),
+                          qfrc_passive=np.zeros(17), ncon=0, time=0.)
+        d.qfrc_bias[15]=bias
+        return d
+    def step(model, d):
+        assert np.isfinite(bias), "invalid command reached physics"
+        assert d.ctrl[15] == np.clip(bias, -1., 1.)
+        d.time += dt
+    mj=SimpleNamespace(MjData=data, mj_forward=lambda *args: None,
+                       mj_step=step, mj_name2id=lambda *args: 0,
+                       mjtObj=SimpleNamespace(mjOBJ_SITE=0))
+    model=SimpleNamespace(opt=SimpleNamespace(timestep=dt),
+                          actuator_ctrlrange=np.tile([-1.,1.], (16,1)))
+    monkeypatch.setattr(needle_mount, "cartesian_target", lambda start,t: start)
+    monkeypatch.setattr(needle_mount, "solve_tip", lambda *args: np.zeros(16))
+    if not np.isfinite(bias):
+        with pytest.raises(RuntimeError, match="nonfinite mount controller command"):
+            needle_mount.run_mount(mj,model)
+    else:
+        assert needle_mount.run_mount(mj,model).shape == (2000,8)
