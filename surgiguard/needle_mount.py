@@ -128,6 +128,9 @@ def validate_contact_control(contacts, expected):
         raise RuntimeError("invalid contact control layout")
     if not np.isfinite(contacts).all() or np.any(contacts[:,2] < 0):
         raise RuntimeError("invalid contact control telemetry")
+    counts = contacts[:,1]
+    if np.any(counts < 0) or np.any(counts != np.floor(counts)) or np.any((counts == 0) & (contacts[:,2] > 0)):
+        raise RuntimeError("invalid contact control count")
     if bool(np.any(contacts[:,2] > 0)) != expected:
         raise RuntimeError("positive contact control failed" if expected
                            else "negative contact control failed")

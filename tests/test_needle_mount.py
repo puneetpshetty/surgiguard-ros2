@@ -502,6 +502,7 @@ def test_validate_contact_control(force, expected):
     from surgiguard.needle_mount import validate_contact_control
     contacts=np.zeros((2,4))
     contacts[1,2]=force
+    contacts[1,1]=int(force > 0)
     if bool(force > 0) == expected:
         validate_contact_control(contacts, expected)
     else:
@@ -525,3 +526,14 @@ def test_contact_control_rejects_invalid_force(force, expected):
     contacts[1,2]=force
     with pytest.raises(RuntimeError, match="invalid contact control telemetry"):
         validate_contact_control(contacts, expected)
+
+
+@pytest.mark.parametrize("count,force,valid", [(-1.,0.,False),(.5,0.,False),(0.,1.,False),(1.,0.,True),(1.,1.,True),(0.,0.,True)])
+def test_contact_control_count_consistency(count, force, valid):
+    from surgiguard.needle_mount import validate_contact_control
+    contacts=np.array([[.04,count,force,0.]])
+    if valid:
+        validate_contact_control(contacts, force > 0)
+    else:
+        with pytest.raises(RuntimeError, match="invalid contact control count"):
+            validate_contact_control(contacts, force > 0)
