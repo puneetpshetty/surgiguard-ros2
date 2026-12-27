@@ -598,3 +598,42 @@ def test_mount_main_qualifies_before_publishing_evidence(monkeypatch, tmp_path, 
         assert (media / "v0.42.1_needle_mount.mp4").read_bytes() == b"mock video"
     if stale_summary:
         assert (media / "unrelated.txt").read_text() == "preserve"
+
+
+@pytest.mark.parametrize("fail_write", [False, True])
+def test_mount_summary_publication_is_atomic(monkeypatch, tmp_path, fail_write):
+    import json
+    import subprocess
+    from pathlib import Path
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    monkeypatch.chdir(tmp_path)
+    camera=SimpleNamespace(lookat=np.zeros(3))
+    mj=SimpleNamespace(MjvCamera=lambda: camera, mjv_defaultCamera=lambda c: None,
+                       Renderer=lambda *args, **kwargs: SimpleNamespace(close=lambda: None))
+    proc=SimpleNamespace(stdin=SimpleNamespace(close=lambda: None), wait=lambda: 0)
+    def popen(args, **kwargs):
+        Path(args[-1]).write_bytes(b"mock video")
+        return proc
+    monkeypatch.setattr(subprocess, "Popen", popen)
+    monkeypatch.setattr(needle_mount, "contact_model", lambda path: (mj, None))
+    monkeypatch.setattr(needle_mount, "measure", lambda *args: (
+        np.zeros((1,8)), np.array([[.04,1.,1.,0.]])))
+    out=tmp_path/"results"/"needle_mount"
+    original=Path.write_text
+    def write_text(path, data, *args, **kwargs):
+        if path.name == "summary.json":
+            assert not (out/"summary.json").exists()
+            if fail_write:
+                original(path, "{", *args, **kwargs)
+                raise OSError("injected summary write failure")
+        return original(path, data, *args, **kwargs)
+    monkeypatch.setattr(Path, "write_text", write_text)
+    if fail_write:
+        with pytest.raises(OSError, match="injected summary write failure"):
+            needle_mount.main()
+        assert not (out/"summary.json").exists()
+    else:
+        needle_mount.main()
+        assert json.loads((out/"summary.json").read_text())["contact_frames"] == 1
+    assert not any(p.is_dir() for p in out.iterdir())

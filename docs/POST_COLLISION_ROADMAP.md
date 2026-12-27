@@ -957,3 +957,7 @@ Invalidate the previous mount qualification summary before model setup so a fail
 
 ## v0.99.189 mount stale raw evidence invalidation
 Invalidate only the known mount CSV and MP4 output paths along with the previous summary before model setup. Extend mocked repeated-run regression to seed stale raw artifacts, verify fresh video on success and preserve unrelated files. Tests pending; native parity and integrated acceptance pending. Existing gates and dimension-aware interfaces unchanged.
+
+
+## v0.99.190 atomic mount summary publication
+Stage the mount qualification summary on the destination filesystem and atomically replace the final marker only after a complete write. Add mocked success and partial-write failure regressions with staging cleanup. Tests pending; native parity and integrated acceptance pending. Existing gates and dimension-aware interfaces unchanged.
