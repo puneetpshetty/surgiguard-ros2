@@ -552,3 +552,23 @@ def test_contact_control_timestamp_order(times, valid, expected):
     else:
         with pytest.raises(RuntimeError, match="invalid contact control timestamps"):
             validate_contact_control(contacts, expected)
+
+
+def test_mount_main_rejects_failed_control_before_publishing_summary(monkeypatch, tmp_path):
+    import subprocess
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    monkeypatch.chdir(tmp_path)
+    camera=SimpleNamespace(lookat=np.zeros(3))
+    renderer=SimpleNamespace(close=lambda: None)
+    mj=SimpleNamespace(MjvCamera=lambda: camera, mjv_defaultCamera=lambda c: None,
+                       Renderer=lambda *args, **kwargs: renderer)
+    proc=SimpleNamespace(stdin=SimpleNamespace(close=lambda: None), wait=lambda: 0)
+    monkeypatch.setattr(subprocess, "Popen", lambda *args, **kwargs: proc)
+    monkeypatch.setattr(needle_mount, "contact_model", lambda path: (mj, None))
+    monkeypatch.setattr(needle_mount, "measure", lambda *args: (
+        np.zeros((1,8)), np.array([[.04,0.,0.,0.]])))
+    with pytest.raises(RuntimeError, match="positive contact control failed"):
+        needle_mount.main()
+    for name in ("contact.csv", "trace.csv", "summary.json"):
+        assert not (tmp_path / "results" / "needle_mount" / name).exists()

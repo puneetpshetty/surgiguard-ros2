@@ -155,10 +155,10 @@ def main():
     finally:
         r.close(); proc.stdin.close(); status=proc.wait()
     if status: raise RuntimeError("video failed")
+    validate_contact_control(c, True)
     np.savetxt(out/"contact.csv",c,delimiter=",",header="time_s,contact_count,normal_force_sum_N,mount_displacement_m",comments="")
     np.savetxt(out/"trace.csv",trace,delimiter=",")
     summary={"sampled_frames":len(c),"contact_frames":int(np.count_nonzero(c[:,1])),"peak_sampled_normal_force_N":float(c[:,2].max()),"peak_mount_displacement_m":float(np.abs(c[:,3]).max()),"tip_rmse_m":float(np.sqrt(np.mean(np.sum((trace[:,1:4]-trace[:,4:7])**2,axis=1)))),"scope":"rigid grasp; spring-mounted sphere; 25 Hz contact sampling; no puncture or tissue mechanics"}
     (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n"); print(json.dumps(summary))
-    validate_contact_control(c, True)
 
 if __name__=="__main__": main()

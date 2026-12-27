@@ -1,3 +1,6 @@
+## v0.99.186 mount evidence publication gate
+Validate the positive native mount control before publishing CSV and summary evidence, rather than after publication. Add a mocked main-entry regression for failed qualification. Existing gates and dimension-aware interfaces unchanged. Tests pending; native parity and integrated release acceptance pending.
+
 ## v0.99.185 contact qualification timestamp ordering
 Require positive, strictly increasing contact-control timestamps before evaluating either force outcome; add ten synthetic regression cases and align the existing valid fixture. Tests pending; existing gates and dimension-aware interfaces unchanged. Integrated native matrix and release acceptance pending.
 
