@@ -122,6 +122,13 @@ def run_mount(mj,m,frame=None,*,observe_every=20):
     if not np.isfinite(x).all(): raise RuntimeError("nonfinite trace")
     return x
 
+def validate_contact_control(contacts, expected):
+    """Require the expected force outcome for a synthetic contact control."""
+    if bool(np.any(contacts[:,2] > 0)) != expected:
+        raise RuntimeError("positive contact control failed" if expected
+                           else "negative contact control failed")
+
+
 def main():
     import subprocess
     out=Path("results/needle_mount"); out.mkdir(parents=True,exist_ok=True)
@@ -142,6 +149,6 @@ def main():
     np.savetxt(out/"trace.csv",trace,delimiter=",")
     summary={"sampled_frames":len(c),"contact_frames":int(np.count_nonzero(c[:,1])),"peak_sampled_normal_force_N":float(c[:,2].max()),"peak_mount_displacement_m":float(np.abs(c[:,3]).max()),"tip_rmse_m":float(np.sqrt(np.mean(np.sum((trace[:,1:4]-trace[:,4:7])**2,axis=1)))),"scope":"rigid grasp; spring-mounted sphere; 25 Hz contact sampling; no puncture or tissue mechanics"}
     (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n"); print(json.dumps(summary))
-    if not np.any(c[:,2]>0): raise RuntimeError("positive contact control failed")
+    validate_contact_control(c, True)
 
 if __name__=="__main__": main()

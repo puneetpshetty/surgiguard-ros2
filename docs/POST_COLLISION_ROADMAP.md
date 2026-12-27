@@ -926,3 +926,7 @@ Reject nonfinite robot IK targets before controller arithmetic or native physics
 
 ## v0.99.181 mount controller command integrity
 Validate raw robot controller commands before actuator clipping so nonfinite dynamics cannot be hidden by saturation. Five mocked integration cases cover NaN, both infinities and finite saturation in both directions. Tests pending; native sampling parity and integrated release acceptance pending. Existing gates and dimension-aware interfaces unchanged.
+
+
+## v0.99.182 native contact control qualification
+Require expected positive or negative force outcomes in both native sampling parity modes, reusing the existing positive demonstration gate. Four synthetic control cases added. Tests pending; native parity and integrated release acceptance pending. Existing gates and dimension-aware interfaces unchanged.

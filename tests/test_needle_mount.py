@@ -179,8 +179,8 @@ def test_measure_contact_timestamp_alignment(monkeypatch, physics_rate, shift):
         np.testing.assert_allclose(contacts[:,0], trace[stride-1::stride,0])
 
 
-@pytest.mark.parametrize("offset", [(0.,0.,.006), (0.,0.,.15)])
-def test_native_mount_sampling_parity(tmp_path, offset):
+@pytest.mark.parametrize("offset,expected", [((0.,0.,.006), True), ((0.,0.,.15), False)])
+def test_native_mount_sampling_parity(tmp_path, offset, expected):
     pytest.importorskip("mujoco")
     mj,m=contact_model(tmp_path/"parity.xml", offset)
     dense_trace,dense=measure(mj,m,physics_rate=True)
@@ -189,6 +189,9 @@ def test_native_mount_sampling_parity(tmp_path, offset):
     assert sparse.shape == (100,4)
     np.testing.assert_allclose(dense_trace,sparse_trace,rtol=0.,atol=1e-9)
     np.testing.assert_allclose(dense[19::20],sparse,rtol=0.,atol=1e-9)
+    from surgiguard.needle_mount import validate_contact_control
+    validate_contact_control(dense, expected)
+    validate_contact_control(sparse, expected)
 
 
 @pytest.mark.parametrize("physics_rate", [True, False])
@@ -492,3 +495,15 @@ def test_run_mount_validates_command_before_clipping(monkeypatch, bias):
             needle_mount.run_mount(mj,model)
     else:
         assert needle_mount.run_mount(mj,model).shape == (2000,8)
+
+
+@pytest.mark.parametrize("force,expected", [(0.,False),(1.,True),(0.,True),(1.,False)])
+def test_validate_contact_control(force, expected):
+    from surgiguard.needle_mount import validate_contact_control
+    contacts=np.zeros((2,4))
+    contacts[1,2]=force
+    if bool(force > 0) == expected:
+        validate_contact_control(contacts, expected)
+    else:
+        with pytest.raises(RuntimeError, match="contact control failed"):
+            validate_contact_control(contacts, expected)
