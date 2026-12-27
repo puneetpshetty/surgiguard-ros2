@@ -555,11 +555,16 @@ def test_contact_control_timestamp_order(times, valid, expected):
 
 
 @pytest.mark.parametrize("qualified", [False, True])
-def test_mount_main_qualifies_before_publishing_evidence(monkeypatch, tmp_path, qualified):
+@pytest.mark.parametrize("stale_summary", [False, True])
+def test_mount_main_qualifies_before_publishing_evidence(monkeypatch, tmp_path, qualified, stale_summary):
     import subprocess
     from types import SimpleNamespace
     from surgiguard import needle_mount
     monkeypatch.chdir(tmp_path)
+    if stale_summary:
+        previous = tmp_path / "results" / "needle_mount" / "summary.json"
+        previous.parent.mkdir(parents=True)
+        previous.write_text("{}")
     camera=SimpleNamespace(lookat=np.zeros(3))
     renderer=SimpleNamespace(close=lambda: None)
     mj=SimpleNamespace(MjvCamera=lambda: camera, mjv_defaultCamera=lambda c: None,

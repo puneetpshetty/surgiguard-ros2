@@ -1,3 +1,6 @@
+## v0.99.188 mount stale summary invalidation
+Invalidate the previous mount qualification summary before model setup so a failed rerun cannot retain a stale success marker. Extend mocked entry-point coverage to pre-existing summaries for both qualification outcomes. Raw prior artifacts may remain; consumers must require a fresh summary. Tests pending; native parity and integrated acceptance pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.187 mount media qualification gate
 Stage native mount MP4 in a temporary directory and publish only after successful encoding and positive contact qualification. Mocked entry-point regression covers success and failure, including staging cleanup. Tests pending; existing gates and dimension-aware interfaces unchanged. Native parity and integrated release acceptance pending. Prior-run stale evidence remains a separate issue.
 

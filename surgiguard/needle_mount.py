@@ -143,6 +143,8 @@ def main():
     import subprocess
     out=Path("results/needle_mount"); out.mkdir(parents=True,exist_ok=True)
     media=Path("media/needle_mount"); media.mkdir(parents=True,exist_ok=True)
+    # Invalidate previous qualification evidence before starting a new run.
+    (out/"summary.json").unlink(missing_ok=True)
     mj,m=contact_model(out/"contact.xml")
     cam=mj.MjvCamera(); mj.mjv_defaultCamera(cam)
     cam.lookat[:]=[-.09,0,.12]; cam.distance=.30; cam.azimuth=90; cam.elevation=-15
