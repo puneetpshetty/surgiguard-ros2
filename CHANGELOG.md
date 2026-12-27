@@ -1,3 +1,6 @@
+## v0.99.187 mount media qualification gate
+Stage native mount MP4 in a temporary directory and publish only after successful encoding and positive contact qualification. Mocked entry-point regression covers success and failure, including staging cleanup. Tests pending; existing gates and dimension-aware interfaces unchanged. Native parity and integrated release acceptance pending. Prior-run stale evidence remains a separate issue.
+
 ## v0.99.186 mount evidence publication gate
 Validate the positive native mount control before publishing CSV and summary evidence, rather than after publication. Add a mocked main-entry regression for failed qualification. Existing gates and dimension-aware interfaces unchanged. Tests pending; native parity and integrated release acceptance pending.
 

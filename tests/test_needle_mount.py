@@ -554,7 +554,8 @@ def test_contact_control_timestamp_order(times, valid, expected):
             validate_contact_control(contacts, expected)
 
 
-def test_mount_main_rejects_failed_control_before_publishing_summary(monkeypatch, tmp_path):
+@pytest.mark.parametrize("qualified", [False, True])
+def test_mount_main_qualifies_before_publishing_evidence(monkeypatch, tmp_path, qualified):
     import subprocess
     from types import SimpleNamespace
     from surgiguard import needle_mount
@@ -564,11 +565,21 @@ def test_mount_main_rejects_failed_control_before_publishing_summary(monkeypatch
     mj=SimpleNamespace(MjvCamera=lambda: camera, mjv_defaultCamera=lambda c: None,
                        Renderer=lambda *args, **kwargs: renderer)
     proc=SimpleNamespace(stdin=SimpleNamespace(close=lambda: None), wait=lambda: 0)
-    monkeypatch.setattr(subprocess, "Popen", lambda *args, **kwargs: proc)
+    from pathlib import Path
+    def popen(args, **kwargs):
+        Path(args[-1]).write_bytes(b"mock video")
+        return proc
+    monkeypatch.setattr(subprocess, "Popen", popen)
     monkeypatch.setattr(needle_mount, "contact_model", lambda path: (mj, None))
     monkeypatch.setattr(needle_mount, "measure", lambda *args: (
-        np.zeros((1,8)), np.array([[.04,0.,0.,0.]])))
-    with pytest.raises(RuntimeError, match="positive contact control failed"):
+        np.zeros((1,8)), np.array([[.04,float(qualified),float(qualified),0.]])))
+    if qualified:
         needle_mount.main()
+    else:
+        with pytest.raises(RuntimeError, match="positive contact control failed"):
+            needle_mount.main()
     for name in ("contact.csv", "trace.csv", "summary.json"):
-        assert not (tmp_path / "results" / "needle_mount" / name).exists()
+        assert (tmp_path / "results" / "needle_mount" / name).exists() == qualified
+    media = tmp_path / "media" / "needle_mount"
+    assert sorted(p.name for p in media.iterdir()) == (
+        ["v0.42.1_needle_mount.mp4"] if qualified else [])

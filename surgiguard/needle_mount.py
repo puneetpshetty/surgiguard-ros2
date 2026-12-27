@@ -147,15 +147,19 @@ def main():
     cam=mj.MjvCamera(); mj.mjv_defaultCamera(cam)
     cam.lookat[:]=[-.09,0,.12]; cam.distance=.30; cam.azimuth=90; cam.elevation=-15
     r=mj.Renderer(m,height=600,width=800)
-    proc=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","800x600","-r","25","-i","-","-an","-c:v","libx264","-pix_fmt","yuv420p",str(media/"v0.42.1_needle_mount.mp4")],stdin=subprocess.PIPE)
-    try:
-        def frame(d):
-            r.update_scene(d,camera=cam); proc.stdin.write(r.render().tobytes())
-        trace,c=measure(mj,m,frame)
-    finally:
-        r.close(); proc.stdin.close(); status=proc.wait()
-    if status: raise RuntimeError("video failed")
-    validate_contact_control(c, True)
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory(dir=media) as staging:
+        staged_video=Path(staging)/"v0.42.1_needle_mount.mp4"
+        proc=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","800x600","-r","25","-i","-","-an","-c:v","libx264","-pix_fmt","yuv420p",str(staged_video)],stdin=subprocess.PIPE)
+        try:
+            def frame(d):
+                r.update_scene(d,camera=cam); proc.stdin.write(r.render().tobytes())
+            trace,c=measure(mj,m,frame)
+        finally:
+            r.close(); proc.stdin.close(); status=proc.wait()
+        if status: raise RuntimeError("video failed")
+        validate_contact_control(c, True)
+        staged_video.replace(media/"v0.42.1_needle_mount.mp4")
     np.savetxt(out/"contact.csv",c,delimiter=",",header="time_s,contact_count,normal_force_sum_N,mount_displacement_m",comments="")
     np.savetxt(out/"trace.csv",trace,delimiter=",")
     summary={"sampled_frames":len(c),"contact_frames":int(np.count_nonzero(c[:,1])),"peak_sampled_normal_force_N":float(c[:,2].max()),"peak_mount_displacement_m":float(np.abs(c[:,3]).max()),"tip_rmse_m":float(np.sqrt(np.mean(np.sum((trace[:,1:4]-trace[:,4:7])**2,axis=1)))),"scope":"rigid grasp; spring-mounted sphere; 25 Hz contact sampling; no puncture or tissue mechanics"}
