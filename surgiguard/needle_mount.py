@@ -139,6 +139,17 @@ def validate_contact_control(contacts, expected):
                            else "negative contact control failed")
 
 
+def wait_encoder(proc):
+    """Bound normal encoder shutdown and reject timed-out evidence."""
+    import subprocess
+    try:
+        return proc.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait(timeout=10)
+        raise RuntimeError("mount encoder shutdown timed out") from None
+
+
 def main():
     import subprocess
     out=Path("results/needle_mount"); out.mkdir(parents=True,exist_ok=True)
@@ -171,7 +182,7 @@ def main():
                     try:
                         proc.stdin.close()
                     finally:
-                        status=proc.wait()
+                        status=wait_encoder(proc)
             if status: raise RuntimeError("video failed")
             validate_contact_control(c, True)
             staged_video.replace(media/"v0.42.1_needle_mount.mp4")

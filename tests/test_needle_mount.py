@@ -575,7 +575,7 @@ def test_mount_main_qualifies_before_publishing_evidence(monkeypatch, tmp_path, 
     renderer=SimpleNamespace(close=lambda: None)
     mj=SimpleNamespace(MjvCamera=lambda: camera, mjv_defaultCamera=lambda c: None,
                        Renderer=lambda *args, **kwargs: renderer)
-    proc=SimpleNamespace(stdin=SimpleNamespace(close=lambda: None), wait=lambda: 0)
+    proc=SimpleNamespace(stdin=SimpleNamespace(close=lambda: None), wait=lambda timeout: 0)
     from pathlib import Path
     def popen(args, **kwargs):
         Path(args[-1]).write_bytes(b"mock video")
@@ -611,7 +611,7 @@ def test_mount_summary_publication_is_atomic(monkeypatch, tmp_path, fail_write):
     camera=SimpleNamespace(lookat=np.zeros(3))
     mj=SimpleNamespace(MjvCamera=lambda: camera, mjv_defaultCamera=lambda c: None,
                        Renderer=lambda *args, **kwargs: SimpleNamespace(close=lambda: None))
-    proc=SimpleNamespace(stdin=SimpleNamespace(close=lambda: None), wait=lambda: 0)
+    proc=SimpleNamespace(stdin=SimpleNamespace(close=lambda: None), wait=lambda timeout: 0)
     def popen(args, **kwargs):
         Path(args[-1]).write_bytes(b"mock video")
         return proc
@@ -678,7 +678,7 @@ def test_mount_reaps_encoder_on_cleanup_failure(monkeypatch, tmp_path, failure):
     mj=SimpleNamespace(MjvCamera=lambda: camera, mjv_defaultCamera=lambda c: None,
                        Renderer=lambda *args, **kwargs: SimpleNamespace(close=lambda: cleanup("renderer")))
     proc=SimpleNamespace(stdin=SimpleNamespace(close=lambda: cleanup("stdin")),
-                         wait=lambda: calls.append("wait") or 0)
+                         wait=lambda timeout: calls.append("wait") or 0)
     monkeypatch.setattr(subprocess, "Popen", lambda *args, **kwargs: proc)
     monkeypatch.setattr(needle_mount, "contact_model", lambda path: (mj, None))
     monkeypatch.setattr(needle_mount, "measure", lambda *args: (
@@ -688,3 +688,40 @@ def test_mount_reaps_encoder_on_cleanup_failure(monkeypatch, tmp_path, failure):
     assert calls == ["renderer", "stdin", "wait"]
     assert not list((tmp_path/"media"/"needle_mount").iterdir())
     assert not (tmp_path/"results"/"needle_mount"/"summary.json").exists()
+
+
+@pytest.mark.parametrize("hang", [False, True])
+def test_mount_encoder_shutdown_timeout(monkeypatch, tmp_path, hang):
+    import subprocess
+    from pathlib import Path
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    monkeypatch.chdir(tmp_path)
+    calls=[]
+    def wait(timeout):
+        calls.append(timeout)
+        if hang and timeout == 30:
+            raise subprocess.TimeoutExpired("ffmpeg", timeout)
+        return 0
+    proc=SimpleNamespace(stdin=SimpleNamespace(close=lambda: None),
+                         wait=wait, kill=lambda: calls.append("kill"))
+    camera=SimpleNamespace(lookat=np.zeros(3))
+    mj=SimpleNamespace(MjvCamera=lambda: camera, mjv_defaultCamera=lambda c: None,
+                       Renderer=lambda *args, **kwargs: SimpleNamespace(close=lambda: None))
+    def popen(args, **kwargs):
+        Path(args[-1]).write_bytes(b"mock video")
+        return proc
+    monkeypatch.setattr(subprocess, "Popen", popen)
+    monkeypatch.setattr(needle_mount, "contact_model", lambda path: (mj, None))
+    monkeypatch.setattr(needle_mount, "measure", lambda *args: (
+        np.zeros((1,8)), np.array([[.04,1.,1.,0.]])))
+    if hang:
+        with pytest.raises(RuntimeError, match="mount encoder shutdown timed out"):
+            needle_mount.main()
+        assert calls == [30, "kill", 10]
+    else:
+        needle_mount.main()
+        assert calls == [30]
+    for name in ("contact.csv", "trace.csv", "summary.json"):
+        assert (tmp_path/"results"/"needle_mount"/name).exists() == (not hang)
+    assert bool(list((tmp_path/"media"/"needle_mount").iterdir())) == (not hang)

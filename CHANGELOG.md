@@ -1,3 +1,6 @@
+## v0.99.194 bounded mount encoder shutdown
+Bound mount encoder shutdown wait to 30 seconds; kill and attempt bounded reaping on timeout, rejecting evidence. Mocked normal and timeout publication regressions added. Tests pending; native parity and integrated acceptance pending. Stream writes and closure may still block. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.193 mount encoder shutdown cleanup
 Attempt stream closure and encoder wait even if renderer shutdown raises; attempt wait even if stream closure raises. Two mocked failure regressions added. Tests pending; native parity and integrated acceptance pending. Existing gates and dimension-aware interfaces unchanged.
 
