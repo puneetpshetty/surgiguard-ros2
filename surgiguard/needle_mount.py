@@ -165,7 +165,13 @@ def main():
                     r.update_scene(d,camera=cam); proc.stdin.write(r.render().tobytes())
                 trace,c=measure(mj,m,frame)
             finally:
-                r.close(); proc.stdin.close(); status=proc.wait()
+                try:
+                    r.close()
+                finally:
+                    try:
+                        proc.stdin.close()
+                    finally:
+                        status=proc.wait()
             if status: raise RuntimeError("video failed")
             validate_contact_control(c, True)
             staged_video.replace(media/"v0.42.1_needle_mount.mp4")

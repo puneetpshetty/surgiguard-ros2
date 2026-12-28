@@ -661,3 +661,30 @@ def test_mount_closes_renderer_when_encoder_start_fails(monkeypatch, tmp_path):
     assert closed == [True]
     assert not list((tmp_path/"media"/"needle_mount").iterdir())
     assert not (tmp_path/"results"/"needle_mount"/"summary.json").exists()
+
+
+@pytest.mark.parametrize("failure", ["renderer", "stdin"])
+def test_mount_reaps_encoder_on_cleanup_failure(monkeypatch, tmp_path, failure):
+    import subprocess
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    monkeypatch.chdir(tmp_path)
+    calls=[]
+    def cleanup(name):
+        calls.append(name)
+        if name == failure:
+            raise OSError("injected cleanup failure")
+    camera=SimpleNamespace(lookat=np.zeros(3))
+    mj=SimpleNamespace(MjvCamera=lambda: camera, mjv_defaultCamera=lambda c: None,
+                       Renderer=lambda *args, **kwargs: SimpleNamespace(close=lambda: cleanup("renderer")))
+    proc=SimpleNamespace(stdin=SimpleNamespace(close=lambda: cleanup("stdin")),
+                         wait=lambda: calls.append("wait") or 0)
+    monkeypatch.setattr(subprocess, "Popen", lambda *args, **kwargs: proc)
+    monkeypatch.setattr(needle_mount, "contact_model", lambda path: (mj, None))
+    monkeypatch.setattr(needle_mount, "measure", lambda *args: (
+        np.zeros((1,8)), np.array([[.04,1.,1.,0.]])))
+    with pytest.raises(OSError, match="injected cleanup failure"):
+        needle_mount.main()
+    assert calls == ["renderer", "stdin", "wait"]
+    assert not list((tmp_path/"media"/"needle_mount").iterdir())
+    assert not (tmp_path/"results"/"needle_mount"/"summary.json").exists()
