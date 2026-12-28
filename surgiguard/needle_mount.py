@@ -142,8 +142,17 @@ def validate_contact_control(contacts, expected):
 def write_encoder_frame(stream, payload):
     """Complete partial raw writes; reject invalid or nonprogressing writes."""
     remaining = memoryview(payload)
+    interrupted = False
     while remaining:
-        written = stream.write(remaining)
+        try:
+            written = stream.write(remaining)
+        except InterruptedError:
+            # An interrupted raw write reports no progress; retry the same bytes.
+            if interrupted:
+                raise
+            interrupted = True
+            continue
+        interrupted = False
         if not isinstance(written, int) or isinstance(written, bool) or not 0 < written <= len(remaining):
             raise RuntimeError("incomplete mount encoder frame write")
         remaining = remaining[written:]

@@ -745,3 +745,28 @@ def test_mount_encoder_frame_write(counts, valid):
         with pytest.raises(RuntimeError, match="incomplete mount encoder frame write"):
             write_encoder_frame(stream, b"abcd")
     assert calls == [b"abcd"] + ([b"abcd"[counts[0]:]] if len(counts) > 1 else [])
+
+
+def test_mount_encoder_retries_interrupted_write():
+    from types import SimpleNamespace
+    from surgiguard.needle_mount import write_encoder_frame
+    calls = []
+    def write(payload):
+        calls.append(bytes(payload))
+        if len(calls) == 2:
+            raise InterruptedError("injected interruption")
+        return 2
+    write_encoder_frame(SimpleNamespace(write=write), b"abcd")
+    assert calls == [b"abcd", b"cd", b"cd"]
+
+
+def test_mount_encoder_repeated_interruptions_fail():
+    from types import SimpleNamespace
+    from surgiguard.needle_mount import write_encoder_frame
+    calls = []
+    def write(payload):
+        calls.append(bytes(payload))
+        raise InterruptedError("injected interruption")
+    with pytest.raises(InterruptedError):
+        write_encoder_frame(SimpleNamespace(write=write), b"abcd")
+    assert calls == [b"abcd", b"abcd"]

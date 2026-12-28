@@ -1,3 +1,6 @@
+## v0.99.198 interrupted mount encoder writes
+Retry one consecutive interrupted raw encoder write without advancing the frame offset; propagate repeated interruptions. Two mocked regressions cover interruption after partial progress and repeated interruption. Tests pending; blocking raw writes and integrated native acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.197 mount encoder partial-write recovery
 Complete valid partial unbuffered encoder writes without duplicating bytes; reject invalid counts and zero progress. Eight mocked regression scenarios cover complete, partial and invalid writes. Tests pending; blocking raw writes, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 
