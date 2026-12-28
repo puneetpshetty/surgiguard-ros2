@@ -1,3 +1,6 @@
+## v0.99.199 mount encoder exit race
+Reap the encoder after a shutdown timeout even if it exits before the kill request; retain timeout rejection. Add a mocked exit-race regression. Tests pending; blocking raw writes, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.198 interrupted mount encoder writes
 Retry one consecutive interrupted raw encoder write without advancing the frame offset; propagate repeated interruptions. Two mocked regressions cover interruption after partial progress and repeated interruption. Tests pending; blocking raw writes and integrated native acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 

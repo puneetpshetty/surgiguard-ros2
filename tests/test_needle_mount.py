@@ -770,3 +770,23 @@ def test_mount_encoder_repeated_interruptions_fail():
     with pytest.raises(InterruptedError):
         write_encoder_frame(SimpleNamespace(write=write), b"abcd")
     assert calls == [b"abcd", b"abcd"]
+
+
+def test_mount_encoder_exit_race_still_reaps():
+    import subprocess
+    from types import SimpleNamespace
+    from surgiguard.needle_mount import wait_encoder
+    calls = []
+
+    def wait(timeout):
+        calls.append(timeout)
+        if timeout == 30:
+            raise subprocess.TimeoutExpired("ffmpeg", timeout)
+        return 0
+
+    def kill():
+        raise ProcessLookupError("encoder already exited")
+
+    with pytest.raises(RuntimeError, match="mount encoder shutdown timed out"):
+        wait_encoder(SimpleNamespace(wait=wait, kill=kill))
+    assert calls == [30, 10]
