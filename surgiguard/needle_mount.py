@@ -169,7 +169,10 @@ def wait_encoder(proc):
         except ProcessLookupError:
             # The encoder may exit between the timeout and the kill request.
             pass
-        proc.wait(timeout=10)
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError("mount encoder could not be reaped after shutdown timeout") from exc
         raise RuntimeError("mount encoder shutdown timed out") from None
 
 

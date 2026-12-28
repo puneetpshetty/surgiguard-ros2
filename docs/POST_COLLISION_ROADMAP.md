@@ -995,3 +995,7 @@ Retry one consecutive interrupted raw encoder write without advancing the frame 
 
 ## v0.99.199 mount encoder exit race
 Reap the encoder after a shutdown timeout even if it exits before the kill request; retain timeout rejection. Add a mocked exit-race regression. Tests pending; blocking raw writes, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
+
+## v0.99.200 mount encoder reap timeout
+Report a distinct failure when bounded post-kill reaping times out, preserving the underlying timeout cause and rejecting evidence. Add a mocked double-timeout regression. Tests pending; blocking raw writes, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.

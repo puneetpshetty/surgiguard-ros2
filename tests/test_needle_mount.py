@@ -790,3 +790,20 @@ def test_mount_encoder_exit_race_still_reaps():
     with pytest.raises(RuntimeError, match="mount encoder shutdown timed out"):
         wait_encoder(SimpleNamespace(wait=wait, kill=kill))
     assert calls == [30, 10]
+
+
+
+def test_mount_encoder_reap_timeout_is_explicit():
+    import subprocess
+    from types import SimpleNamespace
+    from surgiguard.needle_mount import wait_encoder
+    calls = []
+
+    def wait(timeout):
+        calls.append(timeout)
+        raise subprocess.TimeoutExpired("ffmpeg", timeout)
+
+    with pytest.raises(RuntimeError, match="could not be reaped") as error:
+        wait_encoder(SimpleNamespace(wait=wait, kill=lambda: calls.append("kill")))
+    assert isinstance(error.value.__cause__, subprocess.TimeoutExpired)
+    assert calls == [30, "kill", 10]
