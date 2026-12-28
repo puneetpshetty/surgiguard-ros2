@@ -1,3 +1,6 @@
+## v0.99.192 mount encoder startup cleanup
+Close the native renderer if encoder startup raises and defer renderer creation until staging exists. Add mocked encoder startup failure regression checking renderer closure and absent qualification evidence. Tests pending; native parity and integrated acceptance pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.191 mount evidence failure cleanup
 Remove known mount CSV, MP4 and summary outputs if evidence publication raises, preserving unrelated files and existing qualification gates. Extend injected summary-write failure regression to require raw artifact cleanup. Tests pending; native parity and integrated acceptance pending.
 

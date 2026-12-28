@@ -641,3 +641,23 @@ def test_mount_summary_publication_is_atomic(monkeypatch, tmp_path, fail_write):
     video = tmp_path/"media"/"needle_mount"/"v0.42.1_needle_mount.mp4"
     assert video.exists() == (not fail_write)
     assert not any(p.is_dir() for p in out.iterdir())
+
+
+def test_mount_closes_renderer_when_encoder_start_fails(monkeypatch, tmp_path):
+    import subprocess
+    from types import SimpleNamespace
+    from surgiguard import needle_mount
+    monkeypatch.chdir(tmp_path)
+    closed=[]
+    camera=SimpleNamespace(lookat=np.zeros(3))
+    mj=SimpleNamespace(MjvCamera=lambda: camera, mjv_defaultCamera=lambda c: None,
+                       Renderer=lambda *args, **kwargs: SimpleNamespace(close=lambda: closed.append(True)))
+    monkeypatch.setattr(needle_mount, "contact_model", lambda path: (mj, None))
+    def fail(*args, **kwargs):
+        raise OSError("encoder unavailable")
+    monkeypatch.setattr(subprocess, "Popen", fail)
+    with pytest.raises(OSError, match="encoder unavailable"):
+        needle_mount.main()
+    assert closed == [True]
+    assert not list((tmp_path/"media"/"needle_mount").iterdir())
+    assert not (tmp_path/"results"/"needle_mount"/"summary.json").exists()

@@ -150,12 +150,16 @@ def main():
     mj,m=contact_model(out/"contact.xml")
     cam=mj.MjvCamera(); mj.mjv_defaultCamera(cam)
     cam.lookat[:]=[-.09,0,.12]; cam.distance=.30; cam.azimuth=90; cam.elevation=-15
-    r=mj.Renderer(m,height=600,width=800)
     from tempfile import TemporaryDirectory
     try:
         with TemporaryDirectory(dir=media) as staging:
             staged_video=Path(staging)/"v0.42.1_needle_mount.mp4"
-            proc=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","800x600","-r","25","-i","-","-an","-c:v","libx264","-pix_fmt","yuv420p",str(staged_video)],stdin=subprocess.PIPE)
+            r=mj.Renderer(m,height=600,width=800)
+            try:
+                proc=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","800x600","-r","25","-i","-","-an","-c:v","libx264","-pix_fmt","yuv420p",str(staged_video)],stdin=subprocess.PIPE)
+            except BaseException:
+                r.close()
+                raise
             try:
                 def frame(d):
                     r.update_scene(d,camera=cam); proc.stdin.write(r.render().tobytes())
