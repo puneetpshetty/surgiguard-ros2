@@ -1,3 +1,6 @@
+## v0.99.196 unbuffered mount encoder input
+Use unbuffered encoder stdin so stream closure does not flush queued Python buffer data and frame write counts reflect raw pipe writes. Extend mocked publication regression to require unbuffered pipe setup. Blocking raw writes remain unresolved; tests pending, native parity and integrated acceptance pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.195 mount encoder frame integrity
 Reject short or missing raw encoder frame write counts before evidence publication; add four synthetic regression cases. Tests pending; native parity and integrated acceptance pending. Blocking stream operations remain unresolved. Existing gates and dimension-aware interfaces unchanged.
 

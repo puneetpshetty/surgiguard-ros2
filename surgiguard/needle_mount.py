@@ -173,7 +173,7 @@ def main():
             staged_video=Path(staging)/"v0.42.1_needle_mount.mp4"
             r=mj.Renderer(m,height=600,width=800)
             try:
-                proc=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","800x600","-r","25","-i","-","-an","-c:v","libx264","-pix_fmt","yuv420p",str(staged_video)],stdin=subprocess.PIPE)
+                proc=subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","800x600","-r","25","-i","-","-an","-c:v","libx264","-pix_fmt","yuv420p",str(staged_video)],stdin=subprocess.PIPE,bufsize=0)
             except BaseException:
                 r.close()
                 raise

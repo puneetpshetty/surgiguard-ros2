@@ -578,6 +578,8 @@ def test_mount_main_qualifies_before_publishing_evidence(monkeypatch, tmp_path, 
     proc=SimpleNamespace(stdin=SimpleNamespace(close=lambda: None), wait=lambda timeout: 0)
     from pathlib import Path
     def popen(args, **kwargs):
+        assert kwargs["bufsize"] == 0
+        assert kwargs["stdin"] == subprocess.PIPE
         Path(args[-1]).write_bytes(b"mock video")
         return proc
     monkeypatch.setattr(subprocess, "Popen", popen)
