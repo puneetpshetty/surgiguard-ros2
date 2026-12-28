@@ -140,9 +140,13 @@ def validate_contact_control(contacts, expected):
 
 
 def write_encoder_frame(stream, payload):
-    """Reject incomplete raw frames rather than qualifying corrupted video."""
-    if stream.write(payload) != len(payload):
-        raise RuntimeError("incomplete mount encoder frame write")
+    """Complete partial raw writes; reject invalid or nonprogressing writes."""
+    remaining = memoryview(payload)
+    while remaining:
+        written = stream.write(remaining)
+        if not isinstance(written, int) or isinstance(written, bool) or not 0 < written <= len(remaining):
+            raise RuntimeError("incomplete mount encoder frame write")
+        remaining = remaining[written:]
 
 
 def wait_encoder(proc):

@@ -1,3 +1,6 @@
+## v0.99.197 mount encoder partial-write recovery
+Complete valid partial unbuffered encoder writes without duplicating bytes; reject invalid counts and zero progress. Eight mocked regression scenarios cover complete, partial and invalid writes. Tests pending; blocking raw writes, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.196 unbuffered mount encoder input
 Use unbuffered encoder stdin so stream closure does not flush queued Python buffer data and frame write counts reflect raw pipe writes. Extend mocked publication regression to require unbuffered pipe setup. Blocking raw writes remain unresolved; tests pending, native parity and integrated acceptance pending. Existing gates and dimension-aware interfaces unchanged.
 

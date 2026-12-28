@@ -729,18 +729,19 @@ def test_mount_encoder_shutdown_timeout(monkeypatch, tmp_path, hang):
     assert bool(list((tmp_path/"media"/"needle_mount").iterdir())) == (not hang)
 
 
-@pytest.mark.parametrize("written", [0, 2, None, 4])
-def test_mount_encoder_frame_write(written):
+@pytest.mark.parametrize("counts,valid", [([0],False),([2,0],False),([None],False),([4],True),([2,2],True),([1,3],True),([5],False),([True],False)])
+def test_mount_encoder_frame_write(counts, valid):
     from types import SimpleNamespace
     from surgiguard.needle_mount import write_encoder_frame
     calls = []
+    results = iter(counts)
     def write(payload):
-        calls.append(payload)
-        return written
+        calls.append(bytes(payload))
+        return next(results)
     stream = SimpleNamespace(write=write)
-    if written == 4:
+    if valid:
         write_encoder_frame(stream, b"abcd")
     else:
         with pytest.raises(RuntimeError, match="incomplete mount encoder frame write"):
             write_encoder_frame(stream, b"abcd")
-    assert calls == [b"abcd"]
+    assert calls == [b"abcd"] + ([b"abcd"[counts[0]:]] if len(counts) > 1 else [])
