@@ -977,3 +977,6 @@ Attempt stream closure and encoder wait even if renderer shutdown raises; attemp
 
 ## Integration checkpoint v0.99.194
 Bound mount encoder shutdown wait to 30 seconds; kill and attempt bounded reaping on timeout, rejecting evidence. Mocked normal and timeout publication regressions added. Tests pending; native parity and integrated acceptance pending. Stream writes and closure may still block. Existing gates and dimension-aware interfaces unchanged.
+
+## Integration checkpoint v0.99.195
+Reject short or missing raw encoder frame write counts before evidence publication; add four synthetic regression cases. Tests pending; native parity and integrated acceptance pending. Blocking stream operations remain unresolved. Existing gates and dimension-aware interfaces unchanged.

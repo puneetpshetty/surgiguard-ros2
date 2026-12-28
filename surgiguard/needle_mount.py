@@ -139,6 +139,12 @@ def validate_contact_control(contacts, expected):
                            else "negative contact control failed")
 
 
+def write_encoder_frame(stream, payload):
+    """Reject incomplete raw frames rather than qualifying corrupted video."""
+    if stream.write(payload) != len(payload):
+        raise RuntimeError("incomplete mount encoder frame write")
+
+
 def wait_encoder(proc):
     """Bound normal encoder shutdown and reject timed-out evidence."""
     import subprocess
@@ -173,7 +179,7 @@ def main():
                 raise
             try:
                 def frame(d):
-                    r.update_scene(d,camera=cam); proc.stdin.write(r.render().tobytes())
+                    r.update_scene(d,camera=cam); write_encoder_frame(proc.stdin, r.render().tobytes())
                 trace,c=measure(mj,m,frame)
             finally:
                 try:
