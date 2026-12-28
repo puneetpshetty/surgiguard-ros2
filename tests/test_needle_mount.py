@@ -636,4 +636,8 @@ def test_mount_summary_publication_is_atomic(monkeypatch, tmp_path, fail_write):
     else:
         needle_mount.main()
         assert json.loads((out/"summary.json").read_text())["contact_frames"] == 1
+    for name in ("contact.csv", "trace.csv"):
+        assert (out/name).exists() == (not fail_write)
+    video = tmp_path/"media"/"needle_mount"/"v0.42.1_needle_mount.mp4"
+    assert video.exists() == (not fail_write)
     assert not any(p.is_dir() for p in out.iterdir())
