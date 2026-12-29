@@ -141,9 +141,13 @@ def validate_contact_control(contacts, expected):
 
 def write_encoder_frame(stream, payload):
     """Complete partial raw writes; reject invalid or nonprogressing writes."""
+    import time
+    deadline = time.monotonic() + 30
     remaining = memoryview(payload)
     interrupted = False
     while remaining:
+        if time.monotonic() >= deadline:
+            raise RuntimeError("mount encoder frame write timed out")
         try:
             written = stream.write(remaining)
         except InterruptedError:
@@ -156,6 +160,8 @@ def write_encoder_frame(stream, payload):
         if not isinstance(written, int) or isinstance(written, bool) or not 0 < written <= len(remaining):
             raise RuntimeError("incomplete mount encoder frame write")
         remaining = remaining[written:]
+        if time.monotonic() >= deadline:
+            raise RuntimeError("mount encoder frame write timed out")
 
 
 def wait_encoder(proc):

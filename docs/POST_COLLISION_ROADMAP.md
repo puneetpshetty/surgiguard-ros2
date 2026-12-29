@@ -999,3 +999,7 @@ Reap the encoder after a shutdown timeout even if it exits before the kill reque
 
 ## v0.99.200 mount encoder reap timeout
 Report a distinct failure when bounded post-kill reaping times out, preserving the underlying timeout cause and rejecting evidence. Add a mocked double-timeout regression. Tests pending; blocking raw writes, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
+
+## v0.99.201 mount encoder frame deadline
+Reject encoder frame writes returning after a 30-second monotonic per-frame deadline, including partial and complete late writes; add two mocked regression cases. This detects late returns but cannot interrupt a blocked raw write. Tests pending; native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.

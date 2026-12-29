@@ -807,3 +807,19 @@ def test_mount_encoder_reap_timeout_is_explicit():
         wait_encoder(SimpleNamespace(wait=wait, kill=lambda: calls.append("kill")))
     assert isinstance(error.value.__cause__, subprocess.TimeoutExpired)
     assert calls == [30, "kill", 10]
+
+
+@pytest.mark.parametrize("count", [2, 4])
+def test_mount_encoder_rejects_late_returning_write(monkeypatch, count):
+    import time
+    from types import SimpleNamespace
+    from surgiguard.needle_mount import write_encoder_frame
+    clock = iter([0., 0., 31.])
+    monkeypatch.setattr(time, "monotonic", lambda: next(clock))
+    calls = []
+    def write(payload):
+        calls.append(bytes(payload))
+        return count
+    with pytest.raises(RuntimeError, match="frame write timed out"):
+        write_encoder_frame(SimpleNamespace(write=write), b"abcd")
+    assert calls == [b"abcd"]
