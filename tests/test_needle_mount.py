@@ -855,3 +855,31 @@ def test_mount_encoder_counts_bytes_not_elements(strided):
         write_encoder_frame(stream, payload)
         expected = data.tobytes()
         assert calls == [expected[i:] for i in range(0, len(expected), 3)]
+
+
+
+@pytest.mark.parametrize("blocked", [False, True])
+def test_mount_posix_pipe_deadline(blocked):
+    import os
+    from surgiguard.needle_mount import write_mount_pipe_frame
+    if os.name != "posix":
+        pytest.skip("POSIX nonblocking pipe")
+    reader, writer = os.pipe()
+    try:
+        with os.fdopen(writer, "wb", buffering=0) as stream:
+            if blocked:
+                os.set_blocking(writer, False)
+                while True:
+                    try:
+                        os.write(writer, b"x" * 4096)
+                    except BlockingIOError:
+                        break
+                os.set_blocking(writer, True)
+                with pytest.raises(RuntimeError, match="frame write timed out"):
+                    write_mount_pipe_frame(stream, b"abcd", timeout=.05)
+            else:
+                write_mount_pipe_frame(stream, b"abcd", timeout=1)
+                assert os.read(reader, 4) == b"abcd"
+            assert os.get_blocking(writer)
+    finally:
+        os.close(reader)

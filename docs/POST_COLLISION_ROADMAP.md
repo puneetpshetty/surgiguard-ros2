@@ -1011,3 +1011,7 @@ Reject empty encoder frame payloads before any pipe write, preventing a missing 
 
 ## v0.99.203 mount encoder byte accounting
 Normalize contiguous encoder payloads to byte views before counting partial writes; reject noncontiguous views before transmission. Two mocked regression cases added; execution pending. Blocking raw writes, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
+
+## v0.99.204 POSIX mount encoder pipe deadline
+Use nonblocking POSIX raw pipe writes with readiness polling and a monotonic deadline; restore the original blocking mode on exit. Add real-pipe success and saturation regressions. Tests pending; Windows blocking writes, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.

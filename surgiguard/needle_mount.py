@@ -139,6 +139,42 @@ def validate_contact_control(contacts, expected):
                            else "negative contact control failed")
 
 
+def write_mount_pipe_frame(stream, payload, *, timeout=30):
+    """Bound POSIX raw pipe writes without changing the Windows fallback."""
+    import io
+    import os
+    import select
+    import time
+    if os.name != "posix" or not isinstance(stream, io.FileIO):
+        return write_encoder_frame(stream, payload)
+    fd = stream.fileno()
+    blocking = os.get_blocking(fd)
+    deadline = time.monotonic() + timeout
+    remaining = memoryview(payload)
+    if not remaining.c_contiguous:
+        raise RuntimeError("noncontiguous mount encoder frame")
+    remaining = remaining.cast("B")
+    if not remaining:
+        raise RuntimeError("empty mount encoder frame")
+    os.set_blocking(fd, False)
+    try:
+        while remaining:
+            budget = deadline - time.monotonic()
+            if budget <= 0 or not select.select([], [fd], [], budget)[1]:
+                raise RuntimeError("mount encoder frame write timed out")
+            try:
+                written = os.write(fd, remaining)
+            except (BlockingIOError, InterruptedError):
+                continue
+            if not 0 < written <= len(remaining):
+                raise RuntimeError("incomplete mount encoder frame write")
+            remaining = remaining[written:]
+            if time.monotonic() >= deadline:
+                raise RuntimeError("mount encoder frame write timed out")
+    finally:
+        os.set_blocking(fd, blocking)
+
+
 def write_encoder_frame(stream, payload):
     """Complete partial raw writes; reject invalid or nonprogressing writes."""
     import time
@@ -210,7 +246,7 @@ def main():
                 raise
             try:
                 def frame(d):
-                    r.update_scene(d,camera=cam); write_encoder_frame(proc.stdin, r.render().tobytes())
+                    r.update_scene(d,camera=cam); write_mount_pipe_frame(proc.stdin, r.render().tobytes())
                 trace,c=measure(mj,m,frame)
             finally:
                 try:
