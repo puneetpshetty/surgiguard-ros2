@@ -144,6 +144,8 @@ def write_encoder_frame(stream, payload):
     import time
     deadline = time.monotonic() + 30
     remaining = memoryview(payload)
+    if not remaining:
+        raise RuntimeError("empty mount encoder frame")
     interrupted = False
     while remaining:
         if time.monotonic() >= deadline:

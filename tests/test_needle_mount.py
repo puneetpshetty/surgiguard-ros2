@@ -823,3 +823,13 @@ def test_mount_encoder_rejects_late_returning_write(monkeypatch, count):
     with pytest.raises(RuntimeError, match="frame write timed out"):
         write_encoder_frame(SimpleNamespace(write=write), b"abcd")
     assert calls == [b"abcd"]
+
+
+
+def test_mount_encoder_rejects_empty_frame():
+    from types import SimpleNamespace
+    from surgiguard.needle_mount import write_encoder_frame
+    calls = []
+    with pytest.raises(RuntimeError, match="empty mount encoder frame"):
+        write_encoder_frame(SimpleNamespace(write=lambda payload: calls.append(payload)), b"")
+    assert calls == []

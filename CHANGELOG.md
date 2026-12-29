@@ -1,3 +1,6 @@
+## v0.99.202 empty mount encoder frame
+Reject empty encoder frame payloads before any pipe write, preventing a missing rendered frame from being silently accepted. Add a mocked regression; execution pending. Blocking raw writes, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.201 mount encoder frame deadline
 Reject encoder frame writes returning after a 30-second monotonic per-frame deadline, including partial and complete late writes; add two mocked regression cases. This detects late returns but cannot interrupt a blocked raw write. Tests pending; native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 
