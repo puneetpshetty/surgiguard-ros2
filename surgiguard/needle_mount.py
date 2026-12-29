@@ -160,7 +160,13 @@ def write_mount_pipe_frame(stream, payload, *, timeout=30):
     try:
         while remaining:
             budget = deadline - time.monotonic()
-            if budget <= 0 or not select.select([], [fd], [], budget)[1]:
+            if budget <= 0:
+                raise RuntimeError("mount encoder frame write timed out")
+            try:
+                ready = select.select([], [fd], [], budget)[1]
+            except InterruptedError:
+                continue
+            if not ready:
                 raise RuntimeError("mount encoder frame write timed out")
             try:
                 written = os.write(fd, remaining)

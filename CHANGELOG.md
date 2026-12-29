@@ -1,3 +1,6 @@
+## v0.99.205 POSIX mount readiness interruption
+Retry interrupted readiness polling within the original monotonic frame deadline; reject expired budgets without writing. Two real-pipe regression cases with injected readiness interruptions cover recovery and deadline expiry. Tests pending; Windows blocking writes, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.204 POSIX mount encoder pipe deadline
 Use nonblocking POSIX raw pipe writes with readiness polling and a monotonic deadline; restore the original blocking mode on exit. Add real-pipe success and saturation regressions. Tests pending; Windows blocking writes, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 
