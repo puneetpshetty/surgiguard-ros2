@@ -833,3 +833,25 @@ def test_mount_encoder_rejects_empty_frame():
     with pytest.raises(RuntimeError, match="empty mount encoder frame"):
         write_encoder_frame(SimpleNamespace(write=lambda payload: calls.append(payload)), b"")
     assert calls == []
+
+
+@pytest.mark.parametrize("strided", [False, True])
+def test_mount_encoder_counts_bytes_not_elements(strided):
+    from array import array
+    from types import SimpleNamespace
+    from surgiguard.needle_mount import write_encoder_frame
+    data = array("H", [1, 2, 3, 4])
+    payload = memoryview(data)[::2] if strided else memoryview(data)
+    calls = []
+    def write(chunk):
+        calls.append(bytes(chunk))
+        return min(3, len(chunk))
+    stream = SimpleNamespace(write=write)
+    if strided:
+        with pytest.raises(RuntimeError, match="noncontiguous mount encoder frame"):
+            write_encoder_frame(stream, payload)
+        assert not calls
+    else:
+        write_encoder_frame(stream, payload)
+        expected = data.tobytes()
+        assert calls == [expected[i:] for i in range(0, len(expected), 3)]

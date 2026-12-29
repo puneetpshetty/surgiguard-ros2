@@ -1,3 +1,6 @@
+## v0.99.203 mount encoder byte accounting
+Normalize contiguous encoder payloads to byte views before counting partial writes; reject noncontiguous views before transmission. Two mocked regression cases added; execution pending. Blocking raw writes, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.202 empty mount encoder frame
 Reject empty encoder frame payloads before any pipe write, preventing a missing rendered frame from being silently accepted. Add a mocked regression; execution pending. Blocking raw writes, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 

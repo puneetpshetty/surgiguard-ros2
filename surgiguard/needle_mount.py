@@ -144,6 +144,9 @@ def write_encoder_frame(stream, payload):
     import time
     deadline = time.monotonic() + 30
     remaining = memoryview(payload)
+    if not remaining.c_contiguous:
+        raise RuntimeError("noncontiguous mount encoder frame")
+    remaining = remaining.cast("B")
     if not remaining:
         raise RuntimeError("empty mount encoder frame")
     interrupted = False
