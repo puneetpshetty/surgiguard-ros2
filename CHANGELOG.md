@@ -1,3 +1,6 @@
+## v0.99.208 direct mount encoder timeout validation
+Validate finite positive timeout budgets at the direct synchronous encoder entry point as well as the pipe wrapper, preventing NaN or infinite deadlines from bypassing deadline checks. Five direct-call regression cases added; execution pending. Windows blocked writes remain unresolved; native parity and integrated acceptance pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.207 mount encoder timeout contract
 Reject invalid timeout budgets before transmission and propagate the requested timeout to the synchronous fallback. Five synthetic regression cases added; execution pending. Windows blocked writes remain unresolved; native parity and integrated acceptance pending. Existing gates and dimension-aware interfaces unchanged.
 

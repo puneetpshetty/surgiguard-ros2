@@ -186,6 +186,8 @@ def write_mount_pipe_frame(stream, payload, *, timeout=30):
 def write_encoder_frame(stream, payload, *, timeout=30):
     """Complete partial raw writes; reject invalid or nonprogressing writes."""
     import time
+    if not np.isfinite(timeout) or timeout <= 0:
+        raise ValueError("mount encoder timeout must be finite and positive")
     deadline = time.monotonic() + timeout
     remaining = memoryview(payload)
     if not remaining.c_contiguous:
