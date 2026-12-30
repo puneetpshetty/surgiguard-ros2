@@ -210,12 +210,12 @@ def write_windows_pipe_frame(stream, payload, *, timeout=30):
             if budget <= 0:
                 raise RuntimeError("mount encoder frame write timed out")
             try:
-                written = stream.write(remaining)
+                written = os.write(fd, remaining)
             except (BlockingIOError, InterruptedError):
                 written = None
             if time.monotonic() >= deadline:
                 raise RuntimeError("mount encoder frame write timed out")
-            if written is None:
+            if written is None or (type(written) is int and written == 0):
                 time.sleep(min(.005, max(0., deadline - time.monotonic())))
                 continue
             if not isinstance(written, int) or isinstance(written, bool) or not 0 < written <= len(remaining):

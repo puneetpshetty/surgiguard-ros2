@@ -980,7 +980,8 @@ def test_mount_direct_encoder_rejects_invalid_timeout(timeout):
 
 
 @pytest.mark.parametrize("blocked", [False, True])
-def test_mount_windows_nonblocking_poll(monkeypatch, blocked):
+@pytest.mark.parametrize("no_progress", [None, 0])
+def test_mount_windows_nonblocking_poll(monkeypatch, blocked, no_progress):
     import os
     import time
     from types import SimpleNamespace
@@ -992,12 +993,14 @@ def test_mount_windows_nonblocking_poll(monkeypatch, blocked):
     monkeypatch.setattr(os, "set_blocking", lambda fd, mode: modes.append(mode))
     monkeypatch.setattr(time, "monotonic", lambda: clock[0])
     monkeypatch.setattr(time, "sleep", lambda delay: clock.__setitem__(0, clock[0] + delay))
-    def write(data):
+    def write(fd, data):
+        assert fd == 42
         calls.append(bytes(data))
         if blocked or len(calls) == 1:
-            return None
+            return no_progress
         return min(2, len(data))
-    stream = SimpleNamespace(fileno=lambda: 42, write=write)
+    monkeypatch.setattr(os, "write", write)
+    stream = SimpleNamespace(fileno=lambda: 42)
     if blocked:
         with pytest.raises(RuntimeError, match="frame write timed out"):
             write_windows_pipe_frame(stream, b"abcd", timeout=.01)
@@ -1006,3 +1009,41 @@ def test_mount_windows_nonblocking_poll(monkeypatch, blocked):
         write_windows_pipe_frame(stream, b"abcd", timeout=.02)
         assert calls == [b"abcd", b"abcd", b"cd"]
     assert modes == [False, True]
+
+
+def test_mount_windows_native_pipe_saturation_recovery():
+    import os
+    import sys
+    from surgiguard.needle_mount import write_mount_pipe_frame
+    if os.name != "nt" or sys.version_info < (3, 12):
+        pytest.skip("Windows Python 3.12+ anonymous pipe")
+    reader, writer = os.pipe()
+    try:
+        with os.fdopen(writer, "wb", buffering=0) as stream:
+            os.set_blocking(writer, False)
+            filled = 0
+            while filled < 1024 * 1024:
+                try:
+                    count = os.write(writer, b"x" * 4096)
+                except BlockingIOError:
+                    break
+                if count == 0:
+                    break
+                filled += count
+            assert 0 < filled < 1024 * 1024
+            os.set_blocking(writer, True)
+            with pytest.raises(RuntimeError, match="frame write timed out"):
+                write_mount_pipe_frame(stream, b"abcd", timeout=.05)
+            assert os.get_blocking(writer)
+            os.set_blocking(reader, False)
+            drained = bytearray()
+            while len(drained) < filled:
+                chunk = os.read(reader, min(4096, filled - len(drained)))
+                assert chunk
+                drained.extend(chunk)
+            assert drained == b"x" * filled
+            write_mount_pipe_frame(stream, b"abcd", timeout=1)
+            assert os.read(reader, 4) == b"abcd"
+            assert os.get_blocking(writer)
+    finally:
+        os.close(reader)

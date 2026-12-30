@@ -1035,3 +1035,7 @@ Validate finite positive timeout budgets at the direct synchronous encoder entry
 
 ## v0.99.209 Windows nonblocking mount encoder
 Use nonblocking raw pipe polling on Windows Python 3.12+ with the original frame deadline and blocking-mode restoration. Add two synthetic polling regressions; execution pending. Native Windows pipe behavior and older Python synchronous fallback remain unqualified; native parity and integrated acceptance pending. Existing gates and dimension-aware interfaces unchanged.
+
+
+## v0.99.210 Windows mount pipe saturation
+Use descriptor-level nonblocking Windows writes and treat zero-byte progress as temporary pipe saturation. Add native Windows anonymous-pipe saturation/recovery coverage and mocked zero-progress polling coverage; execution pending. Older Python synchronous fallback, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
