@@ -276,6 +276,14 @@ def wait_encoder(proc):
         raise RuntimeError("mount encoder shutdown timed out") from None
 
 
+def validate_mount_encoder_runtime():
+    """Reject unsupported native encoder runtimes before simulation setup."""
+    import os
+    import sys
+    if os.name == "nt" and sys.version_info < (3, 12):
+        raise RuntimeError("bounded Windows mount encoder requires Python 3.12 or newer")
+
+
 def main():
     import subprocess
     out=Path("results/needle_mount"); out.mkdir(parents=True,exist_ok=True)
@@ -284,6 +292,7 @@ def main():
     (out/"summary.json").unlink(missing_ok=True)
     for artifact in (out/"contact.csv", out/"trace.csv", media/"v0.42.1_needle_mount.mp4"):
         artifact.unlink(missing_ok=True)
+    validate_mount_encoder_runtime()
     mj,m=contact_model(out/"contact.xml")
     cam=mj.MjvCamera(); mj.mjv_defaultCamera(cam)
     cam.lookat[:]=[-.09,0,.12]; cam.distance=.30; cam.azimuth=90; cam.elevation=-15

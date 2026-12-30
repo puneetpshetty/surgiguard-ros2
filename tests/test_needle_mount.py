@@ -1064,3 +1064,34 @@ def test_mount_legacy_windows_raw_pipe_fails_closed(monkeypatch):
             with pytest.raises(RuntimeError, match="requires Python 3.12"):
                 needle_mount.write_mount_pipe_frame(stream, b"abcd")
     assert not calls
+
+
+@pytest.mark.parametrize("platform,version,rejected", [("nt", (3, 11), True), ("nt", (3, 12), False), ("posix", (3, 11), False)])
+def test_mount_encoder_runtime_preflight(monkeypatch, platform, version, rejected):
+    import os
+    import sys
+    from surgiguard import needle_mount
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "name", platform)
+        patch.setattr(sys, "version_info", version)
+        if rejected:
+            with pytest.raises(RuntimeError, match="requires Python 3.12"):
+                needle_mount.validate_mount_encoder_runtime()
+        else:
+            needle_mount.validate_mount_encoder_runtime()
+
+
+def test_mount_preflight_precedes_model_setup(monkeypatch, tmp_path):
+    from surgiguard import needle_mount
+    monkeypatch.chdir(tmp_path)
+    out = tmp_path / "results" / "needle_mount"
+    out.mkdir(parents=True)
+    summary = out / "summary.json"
+    summary.write_text("stale")
+    def reject():
+        raise RuntimeError("unsupported encoder runtime")
+    monkeypatch.setattr(needle_mount, "validate_mount_encoder_runtime", reject)
+    monkeypatch.setattr(needle_mount, "contact_model", lambda *a: pytest.fail("model setup before preflight"))
+    with pytest.raises(RuntimeError, match="unsupported encoder runtime"):
+        needle_mount.main()
+    assert not summary.exists()

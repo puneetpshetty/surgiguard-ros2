@@ -1,3 +1,6 @@
+## v0.99.212 mount encoder runtime preflight
+Reject Windows Python older than 3.12 before native model setup, after invalidating stale evidence. Add three runtime compatibility cases and one entry-point ordering regression. Tests pending; native Windows pipe validation, parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.211 legacy Windows mount pipe fail-closed
 Reject raw Windows encoder transmission on Python older than 3.12 rather than enter an uninterruptible synchronous write. Add a mocked dispatch regression; execution pending. Legacy Windows encoding is unsupported, not repaired; native Windows validation, parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 
