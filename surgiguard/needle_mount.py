@@ -152,6 +152,7 @@ def write_mount_pipe_frame(stream, payload, *, timeout=30):
         import sys
         if sys.version_info >= (3, 12):
             return write_windows_pipe_frame(stream, payload, timeout=timeout)
+        raise RuntimeError("bounded Windows mount encoder requires Python 3.12 or newer")
     if os.name != "posix" or not isinstance(stream, io.FileIO):
         return write_encoder_frame(stream, payload, timeout=timeout)
     fd = stream.fileno()

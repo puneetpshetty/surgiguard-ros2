@@ -1,3 +1,6 @@
+## v0.99.211 legacy Windows mount pipe fail-closed
+Reject raw Windows encoder transmission on Python older than 3.12 rather than enter an uninterruptible synchronous write. Add a mocked dispatch regression; execution pending. Legacy Windows encoding is unsupported, not repaired; native Windows validation, parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.210 Windows mount pipe saturation
 Use descriptor-level nonblocking Windows writes and treat zero-byte progress as temporary pipe saturation. Add native Windows anonymous-pipe saturation/recovery coverage and mocked zero-progress polling coverage; execution pending. Older Python synchronous fallback, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 

@@ -1047,3 +1047,20 @@ def test_mount_windows_native_pipe_saturation_recovery():
             assert os.get_blocking(writer)
     finally:
         os.close(reader)
+
+
+def test_mount_legacy_windows_raw_pipe_fails_closed(monkeypatch):
+    import io
+    import os
+    import sys
+    from surgiguard import needle_mount
+    calls = []
+    with io.FileIO(os.devnull, "wb") as stream:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "name", "nt")
+            patch.setattr(sys, "version_info", (3, 11))
+            patch.setattr(needle_mount, "write_encoder_frame", lambda *a, **kw: calls.append("sync"))
+            patch.setattr(needle_mount, "write_windows_pipe_frame", lambda *a, **kw: calls.append("poll"))
+            with pytest.raises(RuntimeError, match="requires Python 3.12"):
+                needle_mount.write_mount_pipe_frame(stream, b"abcd")
+    assert not calls
