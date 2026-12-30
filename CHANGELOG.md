@@ -1,3 +1,6 @@
+## v0.99.209 Windows nonblocking mount encoder
+Use nonblocking raw pipe polling on Windows Python 3.12+ with the original frame deadline and blocking-mode restoration. Add two synthetic polling regressions; execution pending. Native Windows pipe behavior and older Python synchronous fallback remain unqualified; native parity and integrated acceptance pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.208 direct mount encoder timeout validation
 Validate finite positive timeout budgets at the direct synchronous encoder entry point as well as the pipe wrapper, preventing NaN or infinite deadlines from bypassing deadline checks. Five direct-call regression cases added; execution pending. Windows blocked writes remain unresolved; native parity and integrated acceptance pending. Existing gates and dimension-aware interfaces unchanged.
 

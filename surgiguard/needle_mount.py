@@ -140,13 +140,18 @@ def validate_contact_control(contacts, expected):
 
 
 def write_mount_pipe_frame(stream, payload, *, timeout=30):
-    """Bound POSIX raw pipe writes without changing the Windows fallback."""
+    """Bound raw pipe writes where nonblocking pipe support is available."""
     import io
     import os
     import select
     import time
     if not np.isfinite(timeout) or timeout <= 0:
         raise ValueError("mount encoder timeout must be finite and positive")
+    if os.name == "nt" and isinstance(stream, io.FileIO):
+        # Python 3.12+ supports nonblocking Windows anonymous pipes.
+        import sys
+        if sys.version_info >= (3, 12):
+            return write_windows_pipe_frame(stream, payload, timeout=timeout)
     if os.name != "posix" or not isinstance(stream, io.FileIO):
         return write_encoder_frame(stream, payload, timeout=timeout)
     fd = stream.fileno()
@@ -179,6 +184,43 @@ def write_mount_pipe_frame(stream, payload, *, timeout=30):
             remaining = remaining[written:]
             if time.monotonic() >= deadline:
                 raise RuntimeError("mount encoder frame write timed out")
+    finally:
+        os.set_blocking(fd, blocking)
+
+
+def write_windows_pipe_frame(stream, payload, *, timeout=30):
+    """Poll a nonblocking Windows raw pipe (Python 3.12 or newer)."""
+    import os
+    import time
+    if not np.isfinite(timeout) or timeout <= 0:
+        raise ValueError("mount encoder timeout must be finite and positive")
+    remaining = memoryview(payload)
+    if not remaining.c_contiguous:
+        raise RuntimeError("noncontiguous mount encoder frame")
+    remaining = remaining.cast("B")
+    if not remaining:
+        raise RuntimeError("empty mount encoder frame")
+    fd = stream.fileno()
+    blocking = os.get_blocking(fd)
+    deadline = time.monotonic() + timeout
+    os.set_blocking(fd, False)
+    try:
+        while remaining:
+            budget = deadline - time.monotonic()
+            if budget <= 0:
+                raise RuntimeError("mount encoder frame write timed out")
+            try:
+                written = stream.write(remaining)
+            except (BlockingIOError, InterruptedError):
+                written = None
+            if time.monotonic() >= deadline:
+                raise RuntimeError("mount encoder frame write timed out")
+            if written is None:
+                time.sleep(min(.005, max(0., deadline - time.monotonic())))
+                continue
+            if not isinstance(written, int) or isinstance(written, bool) or not 0 < written <= len(remaining):
+                raise RuntimeError("incomplete mount encoder frame write")
+            remaining = remaining[written:]
     finally:
         os.set_blocking(fd, blocking)
 

@@ -976,3 +976,33 @@ def test_mount_direct_encoder_rejects_invalid_timeout(timeout):
     with pytest.raises(ValueError, match="finite and positive"):
         write_encoder_frame(SimpleNamespace(write=lambda data: calls.append(data)), b"abcd", timeout=timeout)
     assert not calls
+
+
+
+@pytest.mark.parametrize("blocked", [False, True])
+def test_mount_windows_nonblocking_poll(monkeypatch, blocked):
+    import os
+    import time
+    from types import SimpleNamespace
+    from surgiguard.needle_mount import write_windows_pipe_frame
+    clock = [0.]
+    modes = []
+    calls = []
+    monkeypatch.setattr(os, "get_blocking", lambda fd: True)
+    monkeypatch.setattr(os, "set_blocking", lambda fd, mode: modes.append(mode))
+    monkeypatch.setattr(time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(time, "sleep", lambda delay: clock.__setitem__(0, clock[0] + delay))
+    def write(data):
+        calls.append(bytes(data))
+        if blocked or len(calls) == 1:
+            return None
+        return min(2, len(data))
+    stream = SimpleNamespace(fileno=lambda: 42, write=write)
+    if blocked:
+        with pytest.raises(RuntimeError, match="frame write timed out"):
+            write_windows_pipe_frame(stream, b"abcd", timeout=.01)
+        assert calls == [b"abcd", b"abcd"]
+    else:
+        write_windows_pipe_frame(stream, b"abcd", timeout=.02)
+        assert calls == [b"abcd", b"abcd", b"cd"]
+    assert modes == [False, True]
