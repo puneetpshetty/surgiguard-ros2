@@ -1,3 +1,6 @@
+## v0.99.207 mount encoder timeout contract
+Reject invalid timeout budgets before transmission and propagate the requested timeout to the synchronous fallback. Five synthetic regression cases added; execution pending. Windows blocked writes remain unresolved; native parity and integrated acceptance pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.206 POSIX mount late readiness
 Reject readiness returned at or after the original monotonic deadline before writing any frame bytes. Add a real-pipe regression with injected late readiness and blocking-mode restoration. Tests pending; Windows blocking writes, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 

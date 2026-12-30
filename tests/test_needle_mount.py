@@ -946,3 +946,23 @@ def test_mount_posix_late_readiness_does_not_write(monkeypatch):
                 os.read(reader, 4)
     finally:
         os.close(reader)
+
+
+@pytest.mark.parametrize("timeout", [0., -1., float("nan"), float("inf")])
+def test_mount_pipe_rejects_invalid_timeout(timeout):
+    from types import SimpleNamespace
+    from surgiguard.needle_mount import write_mount_pipe_frame
+    calls = []
+    with pytest.raises(ValueError, match="finite and positive"):
+        write_mount_pipe_frame(SimpleNamespace(write=lambda data: calls.append(data)), b"abcd", timeout=timeout)
+    assert not calls
+
+
+def test_mount_fallback_honors_requested_timeout(monkeypatch):
+    import time
+    from types import SimpleNamespace
+    from surgiguard.needle_mount import write_mount_pipe_frame
+    clock = iter([0., 0., .5])
+    monkeypatch.setattr(time, "monotonic", lambda: next(clock))
+    with pytest.raises(RuntimeError, match="frame write timed out"):
+        write_mount_pipe_frame(SimpleNamespace(write=lambda data: len(data)), b"abcd", timeout=.25)

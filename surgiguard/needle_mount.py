@@ -145,8 +145,10 @@ def write_mount_pipe_frame(stream, payload, *, timeout=30):
     import os
     import select
     import time
+    if not np.isfinite(timeout) or timeout <= 0:
+        raise ValueError("mount encoder timeout must be finite and positive")
     if os.name != "posix" or not isinstance(stream, io.FileIO):
-        return write_encoder_frame(stream, payload)
+        return write_encoder_frame(stream, payload, timeout=timeout)
     fd = stream.fileno()
     blocking = os.get_blocking(fd)
     deadline = time.monotonic() + timeout
@@ -181,10 +183,10 @@ def write_mount_pipe_frame(stream, payload, *, timeout=30):
         os.set_blocking(fd, blocking)
 
 
-def write_encoder_frame(stream, payload):
+def write_encoder_frame(stream, payload, *, timeout=30):
     """Complete partial raw writes; reject invalid or nonprogressing writes."""
     import time
-    deadline = time.monotonic() + 30
+    deadline = time.monotonic() + timeout
     remaining = memoryview(payload)
     if not remaining.c_contiguous:
         raise RuntimeError("noncontiguous mount encoder frame")
