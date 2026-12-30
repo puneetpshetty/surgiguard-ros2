@@ -920,3 +920,29 @@ def test_mount_posix_interrupted_readiness(monkeypatch, expire):
             assert os.get_blocking(writer)
     finally:
         os.close(reader)
+
+
+def test_mount_posix_late_readiness_does_not_write(monkeypatch):
+    import os
+    import select
+    import time
+    from surgiguard.needle_mount import write_mount_pipe_frame
+    if os.name != "posix":
+        pytest.skip("POSIX nonblocking pipe")
+    reader, writer = os.pipe()
+    clock = [0.]
+    monkeypatch.setattr(time, "monotonic", lambda: clock[0])
+    def readiness(readers, writers, errors, budget):
+        clock[0] = 1.
+        return [], writers, []
+    monkeypatch.setattr(select, "select", readiness)
+    try:
+        with os.fdopen(writer, "wb", buffering=0) as stream:
+            with pytest.raises(RuntimeError, match="frame write timed out"):
+                write_mount_pipe_frame(stream, b"abcd", timeout=1)
+            assert os.get_blocking(writer)
+            os.set_blocking(reader, False)
+            with pytest.raises(BlockingIOError):
+                os.read(reader, 4)
+    finally:
+        os.close(reader)

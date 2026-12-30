@@ -166,7 +166,7 @@ def write_mount_pipe_frame(stream, payload, *, timeout=30):
                 ready = select.select([], [fd], [], budget)[1]
             except InterruptedError:
                 continue
-            if not ready:
+            if not ready or time.monotonic() >= deadline:
                 raise RuntimeError("mount encoder frame write timed out")
             try:
                 written = os.write(fd, remaining)

@@ -1,3 +1,6 @@
+## v0.99.206 POSIX mount late readiness
+Reject readiness returned at or after the original monotonic deadline before writing any frame bytes. Add a real-pipe regression with injected late readiness and blocking-mode restoration. Tests pending; Windows blocking writes, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.205 POSIX mount readiness interruption
 Retry interrupted readiness polling within the original monotonic frame deadline; reject expired budgets without writing. Two real-pipe regression cases with injected readiness interruptions cover recovery and deadline expiry. Tests pending; Windows blocking writes, native parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 
