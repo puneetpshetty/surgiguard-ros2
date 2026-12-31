@@ -1,3 +1,6 @@
+## v0.99.213 Windows mount regression integration
+Include the mount regression suite in the existing Windows native targeted backlog and add a configuration regression requiring the mount suite and JUnit output in the same pytest invocation. Tests pending; native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.212 mount encoder runtime preflight
 Reject Windows Python older than 3.12 before native model setup, after invalidating stale evidence. Add three runtime compatibility cases and one entry-point ordering regression. Tests pending; native Windows pipe validation, parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 

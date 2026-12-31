@@ -1095,3 +1095,15 @@ def test_mount_preflight_precedes_model_setup(monkeypatch, tmp_path):
     with pytest.raises(RuntimeError, match="unsupported encoder runtime"):
         needle_mount.main()
     assert not summary.exists()
+
+
+def test_windows_native_workflow_includes_mount_regressions():
+    from pathlib import Path
+    import shlex
+    workflow = Path(__file__).resolve().parents[1] / '.github/workflows/windows-native.yml'
+    commands = [shlex.split(line.strip()[len('run: '):])
+                for line in workflow.read_text(encoding='utf-8').splitlines()
+                if line.strip().startswith('run: python -m pytest ')]
+    assert len(commands) == 1
+    assert 'tests/test_needle_mount.py' in commands[0]
+    assert '--junitxml=windows-regression.xml' in commands[0]
