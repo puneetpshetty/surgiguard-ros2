@@ -141,3 +141,10 @@ def test_namespaced_case_identity_is_invalid(tmp_path, attribute):
     path.write_text(f'<testsuite xmlns:x="urn:unexpected"><testcase classname="tests.mount" '
                     f'name="native" x:{attribute}="other"/></testsuite>', encoding="utf-8")
     assert inspect_junit(path, required_cases=[("tests.mount", "native")])["status"] == "invalid"
+
+
+@pytest.mark.parametrize("identity", [(None, None), ("", "native"), ("tests.mount", " "), ("native",)])
+def test_invalid_required_identity(tmp_path, identity):
+    path = tmp_path / "report.xml"
+    path.write_text("<testsuite><testcase/></testsuite>", encoding="utf-8")
+    assert inspect_junit(path, required_cases=[identity])["status"] == "invalid"

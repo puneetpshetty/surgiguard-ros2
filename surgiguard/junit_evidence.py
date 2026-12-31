@@ -9,6 +9,12 @@ def inspect_junit(path, *, required_cases=()):
     Optional required cases are exact (classname, name) pairs, each unique.
     """
     result = dict(status="invalid", tests=0, passed=0, failures=0, errors=0, skipped=0)
+    # Required identities must name real, nonempty testcase attributes.
+    required_cases = tuple(required_cases)
+    if any(not isinstance(identity, tuple) or len(identity) != 2 or
+           any(not isinstance(part, str) or not part.strip() for part in identity)
+           for identity in required_cases):
+        return result
     try:
         root = ET.parse(Path(path)).getroot()
     except FileNotFoundError:
@@ -43,6 +49,8 @@ def inspect_junit(path, *, required_cases=()):
             if node not in parents or parents[node].tag != "testcase":
                 return result
     cases = list(root.iter("testcase"))
+
+
     # Reject ambiguous namespaced identity attributes before qualification.
     for case in cases:
         if any(key.startswith("{") and key.rsplit("}", 1)[-1] in ("classname", "name")
