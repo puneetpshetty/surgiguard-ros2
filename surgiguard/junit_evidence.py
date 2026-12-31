@@ -43,6 +43,11 @@ def inspect_junit(path, *, required_cases=()):
             if node not in parents or parents[node].tag != "testcase":
                 return result
     cases = list(root.iter("testcase"))
+    # Reject ambiguous namespaced identity attributes before qualification.
+    for case in cases:
+        if any(key.startswith("{") and key.rsplit("}", 1)[-1] in ("classname", "name")
+               for key in case.attrib):
+            return result
     result["tests"] = len(cases)
     for case in cases:
         outcomes = [child.tag for child in case if child.tag in ("failure", "error", "skipped")]

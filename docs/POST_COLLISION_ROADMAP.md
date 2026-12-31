@@ -1054,3 +1054,7 @@ Include the mount regression suite in the existing Windows native targeted backl
 
 ## v0.99.214 native mount test identity qualification
 Require exact unique JUnit testcase identity in a dedicated Windows pipe saturation regression gate; preserve aggregate backlog and archive dedicated evidence. Six identity regression cases added; local and native execution pending. Sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
+
+## v0.99.215 ambiguous JUnit identity rejection
+Reject namespaced JUnit testcase identity attributes that conflict with unqualified identities; add two regression cases. Local and native execution pending; sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.

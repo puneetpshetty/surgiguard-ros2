@@ -133,3 +133,11 @@ def test_required_case_identity(tmp_path, body, status):
     path = tmp_path / "report.xml"
     path.write_text(f"<testsuite>{body}</testsuite>", encoding="utf-8")
     assert inspect_junit(path, required_cases=[("tests.mount", "native")])["status"] == status
+
+
+@pytest.mark.parametrize("attribute", ["classname", "name"])
+def test_namespaced_case_identity_is_invalid(tmp_path, attribute):
+    path = tmp_path / "report.xml"
+    path.write_text(f'<testsuite xmlns:x="urn:unexpected"><testcase classname="tests.mount" '
+                    f'name="native" x:{attribute}="other"/></testsuite>', encoding="utf-8")
+    assert inspect_junit(path, required_cases=[("tests.mount", "native")])["status"] == "invalid"
