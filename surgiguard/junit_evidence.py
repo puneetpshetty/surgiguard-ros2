@@ -1,5 +1,6 @@
 """Inspect pytest JUnit evidence without inferring clinical validation."""
 import xml.etree.ElementTree as ET
+from collections.abc import Mapping
 from pathlib import Path
 
 
@@ -10,6 +11,8 @@ def inspect_junit(path, *, required_cases=()):
     """
     result = dict(status="invalid", tests=0, passed=0, failures=0, errors=0, skipped=0)
     # Required identities must name real, nonempty testcase attributes.
+    if isinstance(required_cases, (str, bytes, bytearray, Mapping)):
+        return result
     try:
         required_cases = tuple(required_cases)
     except TypeError:

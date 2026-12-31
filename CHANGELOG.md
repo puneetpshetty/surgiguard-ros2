@@ -1,3 +1,6 @@
+## v0.99.218 malformed empty JUnit requirement containers
+Reject string, bytes and mapping requirement containers before iteration, preventing empty malformed containers from silently disabling required identity qualification. Six regression cases added; execution pending. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.217 malformed JUnit requirement collection
 Reject non-iterable required JUnit testcase collections as invalid evidence instead of raising TypeError. Three regression cases added; execution pending. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 
