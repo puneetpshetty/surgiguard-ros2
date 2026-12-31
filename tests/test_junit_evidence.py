@@ -148,3 +148,11 @@ def test_invalid_required_identity(tmp_path, identity):
     path = tmp_path / "report.xml"
     path.write_text("<testsuite><testcase/></testsuite>", encoding="utf-8")
     assert inspect_junit(path, required_cases=[identity])["status"] == "invalid"
+
+
+@pytest.mark.parametrize("required_cases", [None, 42, False])
+def test_noniterable_required_cases_is_invalid(tmp_path, required_cases):
+    path = tmp_path / "report.xml"
+    path.write_text('<testsuite><testcase classname="tests.mount" name="native"/></testsuite>',
+                    encoding="utf-8")
+    assert inspect_junit(path, required_cases=required_cases)["status"] == "invalid"

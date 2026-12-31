@@ -10,7 +10,10 @@ def inspect_junit(path, *, required_cases=()):
     """
     result = dict(status="invalid", tests=0, passed=0, failures=0, errors=0, skipped=0)
     # Required identities must name real, nonempty testcase attributes.
-    required_cases = tuple(required_cases)
+    try:
+        required_cases = tuple(required_cases)
+    except TypeError:
+        return result
     if any(not isinstance(identity, tuple) or len(identity) != 2 or
            any(not isinstance(part, str) or not part.strip() for part in identity)
            for identity in required_cases):

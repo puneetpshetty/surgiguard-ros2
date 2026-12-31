@@ -1062,3 +1062,7 @@ Reject namespaced JUnit testcase identity attributes that conflict with unqualif
 
 ## v0.99.216 required JUnit identity input validation
 Reject malformed or blank required JUnit testcase identity pairs before qualification, preventing anonymous testcase evidence from satisfying an invalid requirement. Four regression cases added; execution pending. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
+
+## v0.99.217 malformed JUnit requirement collection
+Reject non-iterable required JUnit testcase collections as invalid evidence instead of raising TypeError. Three regression cases added; execution pending. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
