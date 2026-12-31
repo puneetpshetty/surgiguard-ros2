@@ -119,3 +119,17 @@ def test_long_decimal_count(tmp_path, count, status):
     path = tmp_path / "report.xml"
     path.write_text(f'<testsuite tests="{count}"><testcase/></testsuite>', encoding="utf-8")
     assert inspect_junit(path)["status"] == status
+
+
+@pytest.mark.parametrize("body,status", [
+    ('<testcase classname="tests.other" name="native"/>', "incomplete"),
+    ('<testcase classname="tests.mount" name="native_extra"/>', "incomplete"),
+    ('<testcase classname="tests.mount" name="native"/>', "passed"),
+    ('<testcase classname="tests.mount" name="native"/>' * 2, "incomplete"),
+    ('<testcase classname="tests.mount" name="native"><skipped/></testcase>', "incomplete"),
+    ('<testcase classname="tests.mount" name="native"><failure/></testcase>', "failed"),
+])
+def test_required_case_identity(tmp_path, body, status):
+    path = tmp_path / "report.xml"
+    path.write_text(f"<testsuite>{body}</testsuite>", encoding="utf-8")
+    assert inspect_junit(path, required_cases=[("tests.mount", "native")])["status"] == status

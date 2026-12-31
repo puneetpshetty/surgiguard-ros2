@@ -57,6 +57,12 @@ jobs:
       - name: Targeted regression backlog
         id: tests
         run: python -m pytest -q tests/test_modular_twin.py tests/test_needle_grasp_fixture.py tests/test_tissue_surrogate.py tests/test_motion_conditioning.py tests/test_orthopedic_boundary.py tests/test_stereo_geometry.py tests/test_needle_mount.py --junitxml=windows-regression.xml
+      - name: Qualify native mount pipe regression
+        run: |
+          python -m pytest -q tests/test_needle_mount.py::test_mount_windows_native_pipe_saturation_recovery --junitxml=windows-mount-pipe.xml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "from surgiguard.junit_evidence import inspect_junit; import sys; sys.exit(0 if inspect_junit('windows-mount-pipe.xml', required_cases=[('tests.test_needle_mount', 'test_mount_windows_native_pipe_saturation_recovery')])['status'] == 'passed' else 1)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Render native modular robot
         if: always() && steps.tests.outcome != 'skipped' && !cancelled()
         env:
@@ -69,7 +75,7 @@ jobs:
           $root = Join-Path $env:USERPROFILE 'SurgiGuardEvidence'
           $dest = Join-Path $root "$env:GITHUB_SHA-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
           New-Item -ItemType Directory -Path $dest -Force | Out-Null
-          foreach ($relative in @('windows-regression.xml', 'results/modular_twin', 'media/modular_twin')) {
+          foreach ($relative in @('windows-regression.xml', 'windows-mount-pipe.xml', 'results/modular_twin', 'media/modular_twin')) {
             if (Test-Path -LiteralPath $relative) {
               $target = Join-Path $dest $relative
               New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
@@ -84,6 +90,7 @@ jobs:
           name: windows-native-metrics-${{ github.sha }}
           path: |
             windows-regression.xml
+            windows-mount-pipe.xml
             results/modular_twin/
             !results/modular_twin/**/*.mp4
           if-no-files-found: warn

@@ -3,8 +3,11 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
-def inspect_junit(path):
-    """Require nonempty, unskipped, failure-free testcase evidence."""
+def inspect_junit(path, *, required_cases=()):
+    """Require nonempty, unskipped, failure-free testcase evidence.
+
+    Optional required cases are exact (classname, name) pairs, each unique.
+    """
     result = dict(status="invalid", tests=0, passed=0, failures=0, errors=0, skipped=0)
     try:
         root = ET.parse(Path(path)).getroot()
@@ -72,6 +75,9 @@ def inspect_junit(path):
     elif result["failures"] or result["errors"]:
         result["status"] = "failed"
     elif result["skipped"]:
+        result["status"] = "incomplete"
+    elif any(sum((case.get("classname"), case.get("name")) == identity
+                 for case in cases) != 1 for identity in required_cases):
         result["status"] = "incomplete"
     else:
         result["status"] = "passed"

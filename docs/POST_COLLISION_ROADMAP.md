@@ -1051,3 +1051,6 @@ Reject Windows Python older than 3.12 before native model setup, after invalidat
 
 ## v0.99.213 Windows mount regression integration
 Include the mount regression suite in the existing Windows native targeted backlog and add a configuration regression requiring the mount suite and JUnit output in the same pytest invocation. Tests pending; native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
+## v0.99.214 native mount test identity qualification
+Require exact unique JUnit testcase identity in a dedicated Windows pipe saturation regression gate; preserve aggregate backlog and archive dedicated evidence. Six identity regression cases added; local and native execution pending. Sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
