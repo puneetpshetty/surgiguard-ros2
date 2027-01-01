@@ -242,7 +242,7 @@ def test_report_below_regular_file_is_missing(tmp_path):
     assert inspect_junit(parent / "report.xml")["status"] == "missing"
 
 
-@pytest.mark.parametrize("error", [ValueError, RuntimeError])
+@pytest.mark.parametrize("error", [ValueError, RuntimeError, OSError])
 def test_broken_requirement_iterator_is_invalid(tmp_path, error):
     path = tmp_path / "report.xml"
     path.write_text("<testsuite><testcase/></testsuite>", encoding="utf-8")
