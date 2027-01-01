@@ -158,7 +158,7 @@ def test_noniterable_required_cases_is_invalid(tmp_path, required_cases):
     assert inspect_junit(path, required_cases=required_cases)["status"] == "invalid"
 
 
-@pytest.mark.parametrize("required_cases", ["", b"", bytearray(), {}, "native", {("tests.mount", "native"): True}])
+@pytest.mark.parametrize("required_cases", ["", b"", bytearray(), memoryview(b""), memoryview(b"x"), {}, "native", {("tests.mount", "native"): True}])
 def test_invalid_requirement_container(tmp_path, required_cases):
     path = tmp_path / "report.xml"
     path.write_text('<testsuite><testcase classname="tests.mount" name="native"/></testsuite>',

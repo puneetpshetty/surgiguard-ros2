@@ -1103,3 +1103,6 @@ Reject required-case iterators that fail with ValueError or RuntimeError instead
 
 ## v0.99.227 JUnit requirement source I/O failure
 Reject required-case iterators that raise OSError, including after yielding a partial requirement list, rather than aborting integrated evidence qualification. Extend the iterator regression; execution pending. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
+## v0.99.228 JUnit binary requirement container rejection
+Reject memoryview requirement containers, including empty binary views that would otherwise silently disable identity qualification. Add empty and nonempty regressions; execution pending. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
