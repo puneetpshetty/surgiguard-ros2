@@ -228,3 +228,9 @@ def test_deep_nested_suite_counts(tmp_path):
     path.write_text('<testsuite tests="1">' * depth + '<testcase/>' +
                     '</testsuite>' * depth, encoding="utf-8")
     assert inspect_junit(path)["status"] == "passed"
+
+
+@pytest.mark.parametrize("name", ["bad\x00report.xml", "missing/report.xml"])
+def test_report_path_stat_classification(tmp_path, name):
+    expected = "invalid" if "\x00" in name else "missing"
+    assert inspect_junit(tmp_path / name)["status"] == expected

@@ -3,6 +3,7 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 from collections.abc import Mapping
 from pathlib import Path
+from stat import S_ISREG
 
 
 def inspect_junit(path, *, required_cases=()):
@@ -26,8 +27,8 @@ def inspect_junit(path, *, required_cases=()):
         return result
     try:
         report_path = Path(path)
-        if not report_path.is_file():
-            return dict(result, status="missing") if not report_path.exists() else result
+        if not S_ISREG(report_path.stat().st_mode):
+            return result
         root = ET.parse(report_path).getroot()
     except FileNotFoundError:
         return dict(result, status="missing")
