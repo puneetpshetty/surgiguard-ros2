@@ -21,6 +21,8 @@ def inspect_junit(path, *, required_cases=()):
            any(not isinstance(part, str) or not part.strip() for part in identity)
            for identity in required_cases):
         return result
+    if len(set(required_cases)) != len(required_cases):
+        return result
     try:
         root = ET.parse(Path(path)).getroot()
     except FileNotFoundError:

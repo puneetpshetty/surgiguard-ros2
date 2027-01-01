@@ -164,3 +164,16 @@ def test_invalid_requirement_container(tmp_path, required_cases):
     path.write_text('<testsuite><testcase classname="tests.mount" name="native"/></testsuite>',
                     encoding="utf-8")
     assert inspect_junit(path, required_cases=required_cases)["status"] == "invalid"
+
+
+@pytest.mark.parametrize("duplicate", [False, True])
+def test_required_identity_collection_uniqueness(tmp_path, duplicate):
+    path = tmp_path / "report.xml"
+    path.write_text('<testsuite><testcase classname="tests.mount" name="native"/>'
+                    '<testcase classname="tests.mount" name="recovery"/></testsuite>',
+                    encoding="utf-8")
+    identities = [("tests.mount", "native"), ("tests.mount", "recovery")]
+    if duplicate:
+        identities.append(identities[0])
+    assert inspect_junit(path, required_cases=identities)["status"] == (
+        "invalid" if duplicate else "passed")

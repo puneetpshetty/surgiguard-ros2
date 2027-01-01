@@ -1,3 +1,6 @@
+## v0.99.219 duplicate JUnit requirement identities
+Reject duplicate required testcase identities as malformed qualification configuration; retain distinct multi-case qualification. Two regression cases added; execution pending. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.218 malformed empty JUnit requirement containers
 Reject string, bytes and mapping requirement containers before iteration, preventing empty malformed containers from silently disabling required identity qualification. Six regression cases added; execution pending. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 
