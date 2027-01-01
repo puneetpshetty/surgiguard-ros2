@@ -1,3 +1,6 @@
+## v0.99.230 release evidence missing-field handling
+Handle missing-field KeyError from full-regression evidence inspection without aborting independent native and grasp audits. Extend orchestration regression and assert independent performance gates remain available. Runtime execution pending; native Windows pipe recovery, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.229 release regression evidence recursion handling
 Reject recursion failures from the full-regression evidence inspector without aborting release orchestration; retain the failed regression gate and independent native/grasp audits. Add an orchestration regression; execution pending. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 

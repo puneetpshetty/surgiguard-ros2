@@ -54,7 +54,7 @@ def test_native_valid():
     assert r.native_performance(native())['qualified']
 
 
-@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','raw_contact_loss','combined_contact_loss','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_extra_case','native_incomplete_case','native_missing_mode','native_extra_mode','native_invalid_mode','native_missing_model','native_missing_flags','native_trace_flag_false','native_malformed','junit_null','junit_list','junit_oserror','junit_valueerror','junit_typeerror','junit_overflowerror','junit_recursionerror','integrated_nan','integrated_inf','integrated_neg_inf','integrated_duplicate','integrated_float_overflow','integrated_negative_float_overflow','native_oserror','native_valueerror','native_keyerror','native_typeerror','native_overflowerror','native_recursionerror'])
+@pytest.mark.parametrize('failure',[None,'full_regression','integrated','native_sweep','junit','model','contact','raw_contact_loss','combined_contact_loss','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_extra_case','native_incomplete_case','native_missing_mode','native_extra_mode','native_invalid_mode','native_missing_model','native_missing_flags','native_trace_flag_false','native_malformed','junit_null','junit_list','junit_oserror','junit_valueerror','junit_typeerror','junit_keyerror','junit_overflowerror','junit_recursionerror','integrated_nan','integrated_inf','integrated_neg_inf','integrated_duplicate','integrated_float_overflow','integrated_negative_float_overflow','native_oserror','native_valueerror','native_keyerror','native_typeerror','native_overflowerror','native_recursionerror'])
 def test_release_orchestration(tmp_path,monkeypatch,failure):
     root=tmp_path/'repo'; root.mkdir(); out=tmp_path/'results'; calls=[]
     def verify(path,sha):
@@ -124,6 +124,7 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
         if failure=='junit_oserror': raise OSError('unreadable evidence')
         if failure=='junit_valueerror': raise ValueError('invalid evidence')
         if failure=='junit_typeerror': raise TypeError('invalid evidence')
+        if failure=='junit_keyerror': raise KeyError('missing evidence field')
         if failure=='junit_overflowerror': raise OverflowError('invalid evidence')
         if failure=='junit_recursionerror': raise RecursionError('invalid evidence')
         return None if failure=='junit_null' else [] if failure=='junit_list' else dict(status='incomplete' if failure=='junit' else 'passed')
@@ -168,9 +169,11 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
         assert report['checks']['native_trace_integrity'] is True
         assert report['checks']['native_matched_model'] is True
         assert 'native_contact' in report['blockers']
-    if failure in ('junit_null','junit_list','junit_oserror','junit_valueerror','junit_typeerror','junit_overflowerror','junit_recursionerror'):
+    if failure in ('junit_null','junit_list','junit_oserror','junit_valueerror','junit_typeerror','junit_keyerror','junit_overflowerror','junit_recursionerror'):
         assert report['checks']['full_regression'] is False
         assert 'full_regression' in report['blockers']
+        assert report['checks']['native_sample_performance'] is True
+        assert report['checks']['grasp_sample_performance'] is True
     if failure in ('native_oserror','native_valueerror','native_keyerror','native_typeerror','native_overflowerror','native_recursionerror'):
         for key in ('native_trace_integrity','native_matched_model','native_contact','native_sample_performance'):
             assert report['checks'][key] is False and key in report['blockers']
