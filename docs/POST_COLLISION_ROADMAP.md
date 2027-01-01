@@ -1078,3 +1078,7 @@ Reject repeated required testcase identities before parsing evidence so a malfor
 
 ## v0.99.220 JUnit identity counting
 Count testcase identities once rather than rescanning all cases for each required identity; preserve exact uniqueness across nested suites. Two regression cases added; execution pending. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
+
+## v0.99.221 invalid JUnit report path
+Reject unsupported report path types as invalid evidence rather than raising TypeError. Three regression cases added; execution pending. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.

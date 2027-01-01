@@ -188,3 +188,8 @@ def test_required_identity_across_nested_suites(tmp_path, duplicate):
                     '</testsuite></testsuites>', encoding="utf-8")
     assert inspect_junit(path, required_cases=[("tests.mount", "native")])["status"] == (
         "incomplete" if duplicate else "passed")
+
+
+@pytest.mark.parametrize("path", [None, 42, b"report.xml"])
+def test_invalid_report_path_is_invalid(path):
+    assert inspect_junit(path)["status"] == "invalid"
