@@ -1,5 +1,6 @@
 """Inspect pytest JUnit evidence without inferring clinical validation."""
 import xml.etree.ElementTree as ET
+from collections import Counter
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -91,14 +92,14 @@ def inspect_junit(path, *, required_cases=()):
                 if (not declared.isascii() or not declared.isdecimal() or
                         (declared.lstrip("0") or "0") != str(value)):
                     return result
+    identities = Counter((case.get("classname"), case.get("name")) for case in cases)
     if not cases:
         result["status"] = "empty"
     elif result["failures"] or result["errors"]:
         result["status"] = "failed"
     elif result["skipped"]:
         result["status"] = "incomplete"
-    elif any(sum((case.get("classname"), case.get("name")) == identity
-                 for case in cases) != 1 for identity in required_cases):
+    elif any(identities[identity] != 1 for identity in required_cases):
         result["status"] = "incomplete"
     else:
         result["status"] = "passed"

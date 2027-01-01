@@ -177,3 +177,14 @@ def test_required_identity_collection_uniqueness(tmp_path, duplicate):
         identities.append(identities[0])
     assert inspect_junit(path, required_cases=identities)["status"] == (
         "invalid" if duplicate else "passed")
+
+
+@pytest.mark.parametrize("duplicate", [False, True])
+def test_required_identity_across_nested_suites(tmp_path, duplicate):
+    path = tmp_path / "report.xml"
+    case = '<testcase classname="tests.mount" name="native"/>'
+    other = case if duplicate else '<testcase classname="tests.mount" name="recovery"/>'
+    path.write_text(f'<testsuites><testsuite>{case}<testsuite>{other}</testsuite>'
+                    '</testsuite></testsuites>', encoding="utf-8")
+    assert inspect_junit(path, required_cases=[("tests.mount", "native")])["status"] == (
+        "incomplete" if duplicate else "passed")

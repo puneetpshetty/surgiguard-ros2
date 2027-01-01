@@ -1074,3 +1074,7 @@ Reject string, bytes and mapping requirement containers before iteration, preven
 
 ## v0.99.219 duplicate JUnit requirement identities
 Reject repeated required testcase identities before parsing evidence so a malformed qualification configuration cannot pass by counting the same required case twice. Distinct multi-case requirements remain supported. Two regression cases added; local execution and native Windows pipe validation, sampling parity and integrated acceptance pending. No gate relaxation or clinical claim.
+
+
+## v0.99.220 JUnit identity counting
+Count testcase identities once rather than rescanning all cases for each required identity; preserve exact uniqueness across nested suites. Two regression cases added; execution pending. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
