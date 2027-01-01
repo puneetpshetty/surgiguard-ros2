@@ -1106,3 +1106,6 @@ Reject required-case iterators that raise OSError, including after yielding a pa
 
 ## v0.99.228 JUnit binary requirement container rejection
 Reject memoryview requirement containers, including empty binary views that would otherwise silently disable identity qualification. Add empty and nonempty regressions; execution pending. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
+## v0.99.229 release regression evidence recursion handling
+Reject recursion failures from the full-regression evidence inspector without aborting release orchestration; retain the failed regression gate and independent native/grasp audits. Add an orchestration regression; execution pending. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
