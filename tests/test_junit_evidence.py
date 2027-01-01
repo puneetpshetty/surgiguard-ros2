@@ -234,3 +234,9 @@ def test_deep_nested_suite_counts(tmp_path):
 def test_report_path_stat_classification(tmp_path, name):
     expected = "invalid" if "\x00" in name else "missing"
     assert inspect_junit(tmp_path / name)["status"] == expected
+
+
+def test_report_below_regular_file_is_missing(tmp_path):
+    parent = tmp_path / "not_a_directory"
+    parent.write_text("placeholder", encoding="utf-8")
+    assert inspect_junit(parent / "report.xml")["status"] == "missing"

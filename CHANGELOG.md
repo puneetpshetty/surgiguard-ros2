@@ -1,3 +1,6 @@
+## v0.99.225 JUnit missing ancestor classification
+Treat a report path beneath a regular file as missing evidence, including POSIX ENOTDIR, rather than malformed XML. Add a filesystem regression; execution pending. Both missing and invalid remain nonpassing. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.224 JUnit path stat classification
 Use one explicit stat call to distinguish missing reports from malformed or inaccessible paths and reject nonregular files before parsing. Add malformed NUL path and missing nested path regressions; execution pending. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 

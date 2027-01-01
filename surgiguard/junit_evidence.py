@@ -30,7 +30,7 @@ def inspect_junit(path, *, required_cases=()):
         if not S_ISREG(report_path.stat().st_mode):
             return result
         root = ET.parse(report_path).getroot()
-    except FileNotFoundError:
+    except (FileNotFoundError, NotADirectoryError):
         return dict(result, status="missing")
     except (OSError, ET.ParseError, LookupError, ValueError, TypeError):
         return result
