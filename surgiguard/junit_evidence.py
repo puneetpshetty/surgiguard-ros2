@@ -76,14 +76,23 @@ def inspect_junit(path, *, required_cases=()):
         key = {"failure": "failures", "error": "errors", "skipped": "skipped"}.get(
             outcomes[0] if outcomes else None, "passed")
         result[key] += 1
-    for suite in root.iter():
+    # Aggregate each suite once, children before parents, avoiding repeated
+    # descendant scans for deeply nested reports.
+    totals = {}
+    for suite in reversed(list(root.iter())):
         if suite.tag not in ("testsuite", "testsuites"):
             continue
-        suite_cases = list(suite.iter("testcase"))
-        expected = {"tests": len(suite_cases),
-                    "failures": sum(c.find("failure") is not None for c in suite_cases),
-                    "errors": sum(c.find("error") is not None for c in suite_cases),
-                    "skipped": sum(c.find("skipped") is not None for c in suite_cases)}
+        expected = dict(tests=0, failures=0, errors=0, skipped=0)
+        for child in suite:
+            if child.tag == "testcase":
+                expected["tests"] += 1
+                for outcome, key in (("failure", "failures"), ("error", "errors"),
+                                     ("skipped", "skipped")):
+                    expected[key] += child.find(outcome) is not None
+            elif child.tag == "testsuite":
+                for key in expected:
+                    expected[key] += totals[child][key]
+        totals[suite] = expected
         # Namespaced count declarations are ambiguous, not absent counts.
         if any(key.startswith("{") and key.rsplit("}", 1)[-1] in expected
                for key in suite.attrib):

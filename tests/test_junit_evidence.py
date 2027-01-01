@@ -206,3 +206,25 @@ def test_fifo_report_path_is_invalid(tmp_path):
     path = tmp_path / "report.xml"
     os.mkfifo(path)
     assert inspect_junit(path)["status"] == "invalid"
+
+
+@pytest.mark.parametrize("inner_count,status", [(1, "failed"), (2, "invalid")])
+def test_nested_suite_aggregate_outcomes(tmp_path, inner_count, status):
+    path = tmp_path / "report.xml"
+    path.write_text(
+        '<testsuites tests="4" failures="1" errors="1" skipped="1">'
+        '<testsuite tests="4" failures="1" errors="1" skipped="1">'
+        '<testcase/><testcase><error/></testcase><testcase><skipped/></testcase>'
+        f'<testsuite tests="{inner_count}" failures="1" errors="0" skipped="0">'
+        '<testcase><failure/></testcase></testsuite></testsuite></testsuites>',
+        encoding="utf-8")
+    assert inspect_junit(path) == dict(status=status, tests=4, passed=1,
+                                      failures=1, errors=1, skipped=1)
+
+
+def test_deep_nested_suite_counts(tmp_path):
+    path = tmp_path / "report.xml"
+    depth = 1200
+    path.write_text('<testsuite tests="1">' * depth + '<testcase/>' +
+                    '</testsuite>' * depth, encoding="utf-8")
+    assert inspect_junit(path)["status"] == "passed"
