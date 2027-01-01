@@ -240,3 +240,15 @@ def test_report_below_regular_file_is_missing(tmp_path):
     parent = tmp_path / "not_a_directory"
     parent.write_text("placeholder", encoding="utf-8")
     assert inspect_junit(parent / "report.xml")["status"] == "missing"
+
+
+@pytest.mark.parametrize("error", [ValueError, RuntimeError])
+def test_broken_requirement_iterator_is_invalid(tmp_path, error):
+    path = tmp_path / "report.xml"
+    path.write_text("<testsuite><testcase/></testsuite>", encoding="utf-8")
+
+    def requirements():
+        yield ("tests.mount", "native")
+        raise error("broken requirement source")
+
+    assert inspect_junit(path, required_cases=requirements())["status"] == "invalid"

@@ -17,7 +17,7 @@ def inspect_junit(path, *, required_cases=()):
         return result
     try:
         required_cases = tuple(required_cases)
-    except TypeError:
+    except (TypeError, ValueError, RuntimeError):
         return result
     if any(not isinstance(identity, tuple) or len(identity) != 2 or
            any(not isinstance(part, str) or not part.strip() for part in identity)

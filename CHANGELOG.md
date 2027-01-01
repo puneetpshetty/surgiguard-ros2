@@ -1,3 +1,6 @@
+## v0.99.226 JUnit requirement iterator failure
+Reject required-case iterators that fail with ValueError or RuntimeError instead of propagating an exception from evidence qualification. Add two parameterized regressions; execution pending. Existing gates and dimension-aware interfaces unchanged. Native Windows pipe validation, sampling parity and integrated acceptance remain pending.
+
 ## v0.99.225 JUnit missing ancestor classification
 Treat a report path beneath a regular file as missing evidence, including POSIX ENOTDIR, rather than malformed XML. Add a filesystem regression; execution pending. Both missing and invalid remain nonpassing. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 
