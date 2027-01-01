@@ -193,3 +193,16 @@ def test_required_identity_across_nested_suites(tmp_path, duplicate):
 @pytest.mark.parametrize("path", [None, 42, b"report.xml"])
 def test_invalid_report_path_is_invalid(path):
     assert inspect_junit(path)["status"] == "invalid"
+
+
+def test_directory_report_path_is_invalid(tmp_path):
+    assert inspect_junit(tmp_path)["status"] == "invalid"
+
+
+def test_fifo_report_path_is_invalid(tmp_path):
+    import os
+    if not hasattr(os, "mkfifo"):
+        pytest.skip("POSIX FIFO unavailable")
+    path = tmp_path / "report.xml"
+    os.mkfifo(path)
+    assert inspect_junit(path)["status"] == "invalid"

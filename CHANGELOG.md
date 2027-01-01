@@ -1,3 +1,6 @@
+## v0.99.222 nonregular JUnit evidence paths
+Reject existing nonregular report paths before XML parsing, avoiding blocking on a FIFO; preserve missing-file status. Directory and POSIX FIFO regressions added; execution pending. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.221 invalid JUnit report path
 Reject unsupported report path types as invalid evidence rather than raising TypeError. Three regression cases added; execution pending. Native Windows pipe validation, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 

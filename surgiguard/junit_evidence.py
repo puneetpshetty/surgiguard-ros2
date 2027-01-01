@@ -25,7 +25,10 @@ def inspect_junit(path, *, required_cases=()):
     if len(set(required_cases)) != len(required_cases):
         return result
     try:
-        root = ET.parse(Path(path)).getroot()
+        report_path = Path(path)
+        if not report_path.is_file():
+            return dict(result, status="missing") if not report_path.exists() else result
+        root = ET.parse(report_path).getroot()
     except FileNotFoundError:
         return dict(result, status="missing")
     except (OSError, ET.ParseError, LookupError, ValueError, TypeError):
