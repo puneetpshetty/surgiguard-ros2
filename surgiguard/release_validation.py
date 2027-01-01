@@ -164,9 +164,13 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
     from .evidence_inventory import EXPERIMENTS
     budgets = dict.fromkeys(jobs, timeout)
     budgets['integrated'] = timeout * (2 + len(EXPERIMENTS)) + 60
-    outcomes = {name: execute([sys.executable, '-m', *args], cwd=root, env=env,
-                              log=output/f'{name}.log', timeout=budgets[name])
-                for name, args in jobs.items()}
+    outcomes = {}
+    for name, args in jobs.items():
+        try:
+            outcomes[name] = execute([sys.executable, '-m', *args], cwd=root, env=env,
+                                     log=output/f'{name}.log', timeout=budgets[name])
+        except OSError as exc:
+            outcomes[name] = dict(status='execution_error', returncode=None, reason=str(exc))
     verify(root, source_sha)
     try:
         full = junit(output/'full.xml')
