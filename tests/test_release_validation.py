@@ -135,7 +135,7 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
         if failure=='junit_recursionerror': raise RecursionError('invalid evidence')
         return None if failure=='junit_null' else [] if failure=='junit_list' else dict(status='incomplete' if failure=='junit' else 'passed')
     report=r.run_release(root,out,source_sha=SHA,verify=verify,execute=execute,junit=junit)
-    assert calls==['verify','full_regression','integrated','native_sweep','grasp_contact','verify']
+    assert calls==['verify','full_regression','integrated','native_sweep','grasp_contact','verify','verify']
     assert report['automated_checks_complete'] is (failure is None)
     if failure is None:
         assert report['integrated_evidence'] == integrated()
@@ -310,3 +310,21 @@ def test_grasp_audit_recursion_fails_closed(tmp_path, monkeypatch):
     assert report['reason'] == 'invalid grasp evidence'
     assert not any(r.grasp_checks(report, SHA).values())
     assert report['release_ready'] is False
+
+
+def test_release_rejects_checkout_change_during_audits(tmp_path, monkeypatch):
+    root = tmp_path/'repo'; root.mkdir()
+    out = tmp_path/'results'
+    calls = []
+    def verify(path, sha):
+        calls.append((path, sha))
+        if len(calls) == 3:
+            raise ValueError('checkout changed during audit')
+    monkeypatch.setattr(r, 'run_sweep', lambda *a, **k: {})
+    monkeypatch.setattr(r, 'grasp_evidence', lambda *a, **k: {})
+    with pytest.raises(ValueError, match='checkout changed during audit'):
+        r.run_release(root, out, source_sha=SHA, verify=verify,
+                      execute=lambda *a, **k: dict(status='passed', returncode=0),
+                      junit=lambda p: {})
+    assert len(calls) == 3
+    assert not (out/'release_validation.json').exists()

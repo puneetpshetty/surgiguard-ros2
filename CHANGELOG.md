@@ -1,3 +1,6 @@
+## v0.99.233 post-audit checkout verification
+Reverify the pinned checkout after independent audits and before publishing the release report, rejecting changes during audit execution. Add a regression for late checkout mutation and update orchestration verification expectations. Runtime tests pending; native Windows pipe recovery, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.232 release execution outcome consistency
 Reject malformed execution outcomes and contradictory passed statuses without a genuine integer zero exit code; preserve independent native and grasp audits. Four orchestration regressions added; runtime execution pending. Native Windows pipe recovery, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 

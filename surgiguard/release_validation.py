@@ -235,6 +235,8 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
                   blockers=[name for name, passed in checks.items() if not passed],
                   pending_manual_checks=['physical_grasp_integration','video_review','release_acceptance'],
                   release_ready=False, clinical_validation='not_assessed')
+    # Audits also read checkout inputs; verify revision again before publication.
+    verify(root, source_sha)
     (output/'release_validation.json').write_text(json.dumps(result,indent=2,sort_keys=True,allow_nan=False)+'\n',encoding='utf-8')
     return result
 
