@@ -1123,3 +1123,7 @@ Reject malformed execution outcomes and contradictory passed statuses without a 
 
 ## v0.99.233 post-audit checkout verification
 Reverify the pinned checkout after independent audits and before publishing the release report, rejecting changes during audit execution. Add a regression for late checkout mutation and update orchestration verification expectations. Runtime tests pending; native Windows pipe recovery, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
+
+## v0.99.234 atomic release report publication
+Serialize release evidence before writing, stage the report in the output directory and atomically replace the final report; remove staging residue on publication failure. Add a publication-failure regression. Runtime tests pending; native Windows pipe recovery, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.

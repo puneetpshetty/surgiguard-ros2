@@ -328,3 +328,21 @@ def test_release_rejects_checkout_change_during_audits(tmp_path, monkeypatch):
                       junit=lambda p: {})
     assert len(calls) == 3
     assert not (out/'release_validation.json').exists()
+
+
+def test_release_report_publication_failure(tmp_path, monkeypatch):
+    root = tmp_path/'repo'; root.mkdir()
+    out = tmp_path/'results'
+    monkeypatch.setattr(r, 'run_sweep', lambda *a, **k: {})
+    monkeypatch.setattr(r, 'grasp_evidence', lambda *a, **k: {})
+    def fail_replace(self, target):
+        assert self.name == 'release_validation.json.tmp'
+        assert json.loads(self.read_text())['source_sha'] == SHA
+        raise OSError('publication failed')
+    monkeypatch.setattr(Path, 'replace', fail_replace)
+    with pytest.raises(OSError, match='publication failed'):
+        r.run_release(root, out, source_sha=SHA, verify=lambda *a: None,
+                      execute=lambda *a, **k: dict(status='passed', returncode=0),
+                      junit=lambda p: {})
+    assert not (out/'release_validation.json').exists()
+    assert not (out/'release_validation.json.tmp').exists()

@@ -237,7 +237,15 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
                   release_ready=False, clinical_validation='not_assessed')
     # Audits also read checkout inputs; verify revision again before publication.
     verify(root, source_sha)
-    (output/'release_validation.json').write_text(json.dumps(result,indent=2,sort_keys=True,allow_nan=False)+'\n',encoding='utf-8')
+    # Serialize before opening the destination; publish only a complete report.
+    payload = json.dumps(result, indent=2, sort_keys=True, allow_nan=False)+'\n'
+    temporary = output/'release_validation.json.tmp'
+    try:
+        with temporary.open('x', encoding='utf-8') as stream:
+            stream.write(payload)
+        temporary.replace(output/'release_validation.json')
+    finally:
+        temporary.unlink(missing_ok=True)
     return result
 
 
