@@ -5,6 +5,7 @@ import math
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 
@@ -89,6 +90,8 @@ def _read_json(path):
         return result
 
     try:
+        if not stat.S_ISREG(path.stat().st_mode):
+            return None
         return json.loads(path.read_text(encoding='utf-8'), parse_constant=reject_constant,
                           parse_float=finite_float, object_pairs_hook=unique_object)
     except (OSError, ValueError, RecursionError):

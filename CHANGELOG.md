@@ -1,3 +1,6 @@
+## v0.99.238 nonregular integrated evidence rejection
+Reject nonregular integrated JSON evidence paths before reading, preventing a FIFO from blocking release qualification. Add a directory regression that verifies no read is attempted. Runtime tests pending; native Windows pipe recovery, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.237 release publication error preservation
 Preserve the original publication exception if staging cleanup also fails, attaching the cleanup error as an exception note. Add a regression for simultaneous replacement and cleanup failures. Runtime tests pending; native Windows pipe recovery, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 

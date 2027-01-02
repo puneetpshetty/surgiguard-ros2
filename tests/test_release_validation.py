@@ -402,3 +402,12 @@ def test_release_preserves_publication_error_when_cleanup_fails(tmp_path, monkey
     if hasattr(error.value, 'add_note'):
         assert 'cleanup denied' in error.value.__notes__[0]
     assert not (out/'release_validation.json').exists()
+
+
+def test_integrated_json_nonregular_path_not_read(tmp_path, monkeypatch):
+    path = tmp_path / 'validation.json'
+    path.mkdir()
+    def unexpected_read(*args, **kwargs):
+        pytest.fail('nonregular evidence must not be read')
+    monkeypatch.setattr(Path, 'read_text', unexpected_read)
+    assert r._read_json(path) is None
