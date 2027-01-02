@@ -346,3 +346,20 @@ def test_release_report_publication_failure(tmp_path, monkeypatch):
                       junit=lambda p: {})
     assert not (out/'release_validation.json').exists()
     assert not (out/'release_validation.json.tmp').exists()
+
+
+
+def test_release_preserves_existing_staging_file(tmp_path, monkeypatch):
+    root = tmp_path/'repo'; root.mkdir()
+    out = tmp_path/'results'
+    staging = out/'release_validation.json.tmp'
+    def execute(*args, **kwargs):
+        staging.write_text('independent staging file', encoding='utf-8')
+        return dict(status='passed', returncode=0)
+    monkeypatch.setattr(r, 'run_sweep', lambda *a, **k: {})
+    monkeypatch.setattr(r, 'grasp_evidence', lambda *a, **k: {})
+    with pytest.raises(FileExistsError):
+        r.run_release(root, out, source_sha=SHA, verify=lambda *a: None,
+                      execute=execute, junit=lambda p: {})
+    assert staging.read_text(encoding='utf-8') == 'independent staging file'
+    assert not (out/'release_validation.json').exists()

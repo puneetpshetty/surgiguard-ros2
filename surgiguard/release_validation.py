@@ -240,8 +240,10 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
     # Serialize before opening the destination; publish only a complete report.
     payload = json.dumps(result, indent=2, sort_keys=True, allow_nan=False)+'\n'
     temporary = output/'release_validation.json.tmp'
+    # Only clean up a staging file that this invocation actually created.
+    stream = temporary.open('x', encoding='utf-8')
     try:
-        with temporary.open('x', encoding='utf-8') as stream:
+        with stream:
             stream.write(payload)
         temporary.replace(output/'release_validation.json')
     finally:
