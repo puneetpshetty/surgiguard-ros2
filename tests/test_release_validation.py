@@ -411,3 +411,8 @@ def test_integrated_json_nonregular_path_not_read(tmp_path, monkeypatch):
         pytest.fail('nonregular evidence must not be read')
     monkeypatch.setattr(Path, 'read_text', unexpected_read)
     assert r._read_json(path) is None
+
+
+@pytest.mark.parametrize('path', [None, 42, 'validation.json'])
+def test_integrated_json_invalid_path_type(path):
+    assert r._read_json(path) is None
