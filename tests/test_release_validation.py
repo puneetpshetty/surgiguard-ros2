@@ -363,3 +363,22 @@ def test_release_preserves_existing_staging_file(tmp_path, monkeypatch):
                       execute=execute, junit=lambda p: {})
     assert staging.read_text(encoding='utf-8') == 'independent staging file'
     assert not (out/'release_validation.json').exists()
+
+
+def test_release_does_not_unlink_staging_after_success(tmp_path, monkeypatch):
+    root = tmp_path/'repo'; root.mkdir()
+    out = tmp_path/'results'
+    staging = out/'release_validation.json.tmp'
+    monkeypatch.setattr(r, 'run_sweep', lambda *a, **k: {})
+    monkeypatch.setattr(r, 'grasp_evidence', lambda *a, **k: {})
+    replace = Path.replace
+    def replace_and_recreate(self, target):
+        result = replace(self, target)
+        self.write_text('new independent staging file', encoding='utf-8')
+        return result
+    monkeypatch.setattr(Path, 'replace', replace_and_recreate)
+    report = r.run_release(root, out, source_sha=SHA, verify=lambda *a: None,
+                           execute=lambda *a, **k: dict(status='passed', returncode=0),
+                           junit=lambda p: {})
+    assert staging.read_text(encoding='utf-8') == 'new independent staging file'
+    assert json.loads((out/'release_validation.json').read_text()) == report

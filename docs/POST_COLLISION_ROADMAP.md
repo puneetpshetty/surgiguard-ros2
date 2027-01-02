@@ -1131,3 +1131,6 @@ Serialize release evidence before writing, stage the report in the output direct
 
 ## v0.99.235 release staging ownership
 Preserve an existing staging file when exclusive creation fails; only clean up a staging file created by the current invocation. Add a collision regression. Runtime tests pending; native Windows pipe recovery, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
+## v0.99.236 release staging cleanup after publication
+Avoid unlinking the staging pathname after successful atomic replacement, when it may already belong to another writer. Preserve failure cleanup and add a regression for pathname reuse after publication. Runtime tests pending; native Windows pipe recovery, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.

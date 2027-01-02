@@ -246,8 +246,9 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
         with stream:
             stream.write(payload)
         temporary.replace(output/'release_validation.json')
-    finally:
+    except BaseException:
         temporary.unlink(missing_ok=True)
+        raise
     return result
 
 
