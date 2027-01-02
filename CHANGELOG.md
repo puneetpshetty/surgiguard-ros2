@@ -1,3 +1,6 @@
+## v0.99.237 release publication error preservation
+Preserve the original publication exception if staging cleanup also fails, attaching the cleanup error as an exception note. Add a regression for simultaneous replacement and cleanup failures. Runtime tests pending; native Windows pipe recovery, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
 ## v0.99.236 release staging cleanup after publication
 Avoid unlinking the staging pathname after successful atomic replacement, when it may already belong to another writer. Preserve failure cleanup and add a regression for pathname reuse after publication. Runtime tests pending; native Windows pipe recovery, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
 

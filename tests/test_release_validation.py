@@ -382,3 +382,23 @@ def test_release_does_not_unlink_staging_after_success(tmp_path, monkeypatch):
                            junit=lambda p: {})
     assert staging.read_text(encoding='utf-8') == 'new independent staging file'
     assert json.loads((out/'release_validation.json').read_text()) == report
+
+
+def test_release_preserves_publication_error_when_cleanup_fails(tmp_path, monkeypatch):
+    root = tmp_path/'repo'; root.mkdir()
+    out = tmp_path/'results'
+    monkeypatch.setattr(r, 'run_sweep', lambda *a, **k: {})
+    monkeypatch.setattr(r, 'grasp_evidence', lambda *a, **k: {})
+    def fail_replace(self, target):
+        raise OSError('publication failed')
+    def fail_unlink(self, *args, **kwargs):
+        raise PermissionError('cleanup denied')
+    monkeypatch.setattr(Path, 'replace', fail_replace)
+    monkeypatch.setattr(Path, 'unlink', fail_unlink)
+    with pytest.raises(OSError, match='publication failed') as error:
+        r.run_release(root, out, source_sha=SHA, verify=lambda *a: None,
+                      execute=lambda *a, **k: dict(status='passed', returncode=0),
+                      junit=lambda p: {})
+    if hasattr(error.value, 'add_note'):
+        assert 'cleanup denied' in error.value.__notes__[0]
+    assert not (out/'release_validation.json').exists()

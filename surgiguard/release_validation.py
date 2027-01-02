@@ -246,8 +246,12 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
         with stream:
             stream.write(payload)
         temporary.replace(output/'release_validation.json')
-    except BaseException:
-        temporary.unlink(missing_ok=True)
+    except BaseException as exc:
+        try:
+            temporary.unlink(missing_ok=True)
+        except OSError as cleanup_error:
+            if hasattr(exc, 'add_note'):
+                exc.add_note(f'staging cleanup failed: {cleanup_error}')
         raise
     return result
 
