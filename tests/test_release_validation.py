@@ -54,7 +54,7 @@ def test_native_valid():
     assert r.native_performance(native())['qualified']
 
 
-@pytest.mark.parametrize('failure',[None,'full_execution_oserror','full_regression','integrated','native_sweep','junit','model','contact','raw_contact_loss','combined_contact_loss','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_extra_case','native_incomplete_case','native_missing_mode','native_extra_mode','native_invalid_mode','native_missing_model','native_missing_flags','native_trace_flag_false','native_malformed','junit_null','junit_list','junit_oserror','junit_valueerror','junit_typeerror','junit_keyerror','junit_overflowerror','junit_recursionerror','integrated_nan','integrated_inf','integrated_neg_inf','integrated_duplicate','integrated_float_overflow','integrated_negative_float_overflow','native_oserror','native_valueerror','native_keyerror','native_typeerror','native_overflowerror','native_recursionerror'])
+@pytest.mark.parametrize('failure',[None,'full_execution_oserror','full_execution_missing','full_execution_nonzero','full_execution_bool','full_execution_null','full_regression','integrated','native_sweep','junit','model','contact','raw_contact_loss','combined_contact_loss','performance','grasp_contact','grasp_integrity','grasp_performance','grasp_revision','native_revision','native_revision_missing','native_missing_case','native_extra_case','native_incomplete_case','native_missing_mode','native_extra_mode','native_invalid_mode','native_missing_model','native_missing_flags','native_trace_flag_false','native_malformed','junit_null','junit_list','junit_oserror','junit_valueerror','junit_typeerror','junit_keyerror','junit_overflowerror','junit_recursionerror','integrated_nan','integrated_inf','integrated_neg_inf','integrated_duplicate','integrated_float_overflow','integrated_negative_float_overflow','native_oserror','native_valueerror','native_keyerror','native_typeerror','native_overflowerror','native_recursionerror'])
 def test_release_orchestration(tmp_path,monkeypatch,failure):
     root=tmp_path/'repo'; root.mkdir(); out=tmp_path/'results'; calls=[]
     def verify(path,sha):
@@ -68,6 +68,10 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
         if job=='full_regression':
             assert 'tests' in argv and 'addopts=' in argv
             if failure=='full_execution_oserror': raise OSError('log unavailable')
+            if failure=='full_execution_missing': return dict(status='passed')
+            if failure=='full_execution_nonzero': return dict(status='passed',returncode=1)
+            if failure=='full_execution_bool': return dict(status='passed',returncode=False)
+            if failure=='full_execution_null': return None
         if job=='integrated':
             p=out/'integrated'; p.mkdir()
             payload=integrated()
@@ -135,7 +139,8 @@ def test_release_orchestration(tmp_path,monkeypatch,failure):
     assert report['automated_checks_complete'] is (failure is None)
     if failure is None:
         assert report['integrated_evidence'] == integrated()
-    if failure == 'full_execution_oserror':
+    if failure in ('full_execution_oserror','full_execution_missing','full_execution_nonzero',
+                   'full_execution_bool','full_execution_null'):
         assert report['execution']['full_regression']['status'] == 'execution_error'
         assert report['checks']['full_regression'] is False
         assert 'full_regression' in report['blockers']

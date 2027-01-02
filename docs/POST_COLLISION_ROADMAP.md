@@ -1116,3 +1116,6 @@ Handle missing-field KeyError from full-regression evidence inspection without a
 
 ## v0.99.231 release job I/O isolation
 Record job-level OSError (including log-open failures) as a nonpassing execution outcome and continue independent release jobs and audits. Add orchestration regression; runtime execution pending. Native Windows pipe recovery, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.
+
+## v0.99.232 release execution outcome consistency
+Reject malformed execution outcomes and contradictory passed statuses without a genuine integer zero exit code; preserve independent native and grasp audits. Four orchestration regressions added; runtime execution pending. Native Windows pipe recovery, sampling parity and integrated acceptance remain pending. Existing gates and dimension-aware interfaces unchanged.

@@ -171,6 +171,14 @@ def run_release(root, output, *, source_sha, timeout=1800, verify=None, execute=
                                      log=output/f'{name}.log', timeout=budgets[name])
         except OSError as exc:
             outcomes[name] = dict(status='execution_error', returncode=None, reason=str(exc))
+    # A successful execution must carry an actual zero exit code.
+    for name, outcome in outcomes.items():
+        if (not isinstance(outcome, dict) or outcome.get('status') not in
+                ('passed', 'failed', 'timeout', 'execution_error')
+                or (outcome.get('status') == 'passed' and
+                    (type(outcome.get('returncode')) is not int or outcome['returncode'] != 0))):
+            outcomes[name] = dict(status='execution_error', returncode=None,
+                                  reason='invalid execution outcome')
     verify(root, source_sha)
     try:
         full = junit(output/'full.xml')
